@@ -412,7 +412,7 @@ let TRAPS=[];const TSPOT={};
 function trapSpots(t,r){const key=t.id+':'+Math.round(r)+':'+t.x+':'+t.y;if(!TSPOT[key]){const a=[];for(let d=20;d<LEN-20;d+=12){const[x,y]=posAt(d);if(Math.hypot(x-t.x,y-t.y)<r)a.push(d)}TSPOT[key]=a}return TSPOT[key]}
 function buffOf(t){let m=1;for(const o of S.towers){const b=T[o.t];if(!b.buff||o===t||o.stun>0)continue;const s=stat(o);if(Math.hypot(o.x-t.x,o.y-t.y)<=s.range)m=Math.max(m,1+s.buff)}return m}
 const FARM={iv:5,g:l=>10+6*(l-1),far:85};let FLT=[];
-function stat(t){const b=T[t.t],l=t.lv;return{multi:(b.multi||1)+Math.floor((l-1)/2),root:b.root?b.root+.1*(l-1):0,range:b.range+(b.melee||b.aura?6:15)*(l-1),rate:b.rate*Math.pow(.8,l-1),dmg:b.dmg?b.dmg+(l>=3?1:0)+(l>=5?1:0):(l>=4?1:0),pierce:b.pierce+(l>=2?1:0)+(l>=4?1:0),splash:b.splash?b.splash+10*(l-1):0,psp:b.psp,slow:b.slow?b.slow+.5*(l-1):0,chain:2+Math.floor(l/2),gain:b.farm?FARM.g(l):0,buff:b.buff?b.buff+.05*(l-1):0,push:b.tongue?45+10*(l-1):0,traps:b.trap?3+(l-1):0,...(b.snipe?{dmg:b.dmg+2*(l-1),range:b.range}:{}),...(t.t==='kairo'&&l===2?{rate:b.rate*.34,dmg:1}:{})}}
+function stat(t){const b=T[t.t],l=t.lv;return{multi:(b.multi||1)+Math.floor((l-1)/2),root:b.root?b.root+.1*(l-1):0,range:b.range+(b.melee||b.aura?6:15)*(l-1),rate:b.rate*Math.pow(.8,l-1),dmg:b.dmg?b.dmg+(l>=3?1:0)+(l>=5?1:0):(l>=4?1:0),pierce:b.pierce+(l>=2?1:0)+(l>=4?1:0),splash:b.splash?b.splash+(t.t==='mage'?13:10)*(l-1):0,psp:b.psp,slow:b.slow?b.slow+.5*(l-1):0,chain:2+Math.floor(l/2),gain:b.farm?FARM.g(l):0,buff:b.buff?b.buff+.05*(l-1):0,push:b.tongue?45+10*(l-1):0,traps:b.trap?3+(l-1):0,...(b.snipe?{dmg:b.dmg+2*(l-1),range:b.range}:{}),...(t.t==='kairo'&&l===2?{rate:b.rate*.34,dmg:1}:{})}}
 
 /* ---------- Vagues (provisoire) ---------- */
 const WAVES1=[
@@ -718,7 +718,7 @@ function update(dt){
     if(p.elem==='feu'&&E[e.t].onibi&&!e.spl&&!p.splash){oniSplit(e);p.pierce=0;break}
     if(p.splash){
      for(const o of S.enemies){if(o.dead||E[o.t].camo&&!(o.rev>0)||o.under)continue;const[ox,oy]=ep(o);if(Math.hypot(ox-p.x,oy-p.y)<=p.splash){if(p.elem==='feu'&&E[o.t].fireImm){FLT.push({x:ox,y:oy-14,txt:'immunisé',t:.5,plain:1});continue}if(p.elem==='feu'&&E[o.t].onibi&&!o.spl){oniSplit(o);continue}if(p.elem==='feu')o.nr=1;if(p.unsh)o.sh=0;hit(o,p.dmg+((p.vsboat&&E[o.t].boat)?p.vsboat:0),p.src);if(!o.dead&&p.elem==='feu'){o.burn=1;o.burnSrc=p.src}}}
-     S.fx.push({x:p.x,y:p.y,c:'#ff8a3a',t:0,big:p.splash});p.pierce=0;break;
+     S.fx.push({x:p.x,y:p.y,c:'#ff8a3a',t:0,big:p.splash,boom:p.elem==='feu'?1:0});p.pierce=0;break;
     }
     p.hit.push(e.id);
     if(p.slow){const tw2=S.towers.find(q=>q.id===p.src);if(tw2){S.sl=S.sl||{};S.sl[tw2.t]=(S.sl[tw2.t]||0)+Math.max(0,p.slow-Math.max(0,e.slow||0))}e.slow=Math.max(e.slow||0,p.slow);e.slowK=p.k;S.fx.push({x,y,c:'#ffffff',t:0,big:12})}
@@ -1377,6 +1377,7 @@ function draw(){
  for(const f of S.fx){
   if(f.tongue){ctx.globalAlpha=1-f.t/.35;ctx.strokeStyle=f.col||'#ff6f91';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(f.x,f.y-4);ctx.lineTo(f.tx,f.ty);ctx.stroke();ctx.fillStyle=f.col||'#ff4f7a';ctx.beginPath();ctx.arc(f.tx,f.ty,5,0,7);ctx.fill();ctx.lineCap='butt';ctx.globalAlpha=1;continue}
   if(f.slash){const k=f.t/.2;ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,f.big*(.6+k*.4),f.ang-1,f.ang+1);ctx.stroke();ctx.globalAlpha=1;continue}
+  if(f.boom){const k=f.t/.35,R=f.big*(.45+k*.6);ctx.globalAlpha=Math.max(0,1-k*k);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'#fff6c2');g.addColorStop(.35,'#ffc23a');g.addColorStop(.75,'#ff6a1acc');g.addColorStop(1,'#ff3d0000');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#14141a';ctx.beginPath();for(let i=0;i<=20;i++){const a=i/20*6.283,q=R*(i%2?.82:1);ctx.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}ctx.closePath();ctx.stroke();ctx.globalAlpha=1;continue}
   const k=f.t/.35;ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,(f.big||16)*(.4+k*.8),0,7);ctx.stroke();ctx.globalAlpha=1}
  for(const f of FLT){const k=f.t/1.3;ctx.globalAlpha=1-k*k;ctx.font='900 17px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0b2a3a';const tx=f.plain?f.txt:f.txt+' chakra';ctx.strokeText(tx,f.x,f.y-k*30);ctx.fillStyle=f.plain?'#eceff1':'#7fe3ff';ctx.fillText(tx,f.x,f.y-k*30);ctx.globalAlpha=1}
  if(ui.drag&&ui.drag.moved&&ui.hover){
