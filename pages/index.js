@@ -22,7 +22,7 @@ export default function Home() {
   const [visible, setVisible] = useState(true)
 
   const filtered = questions.filter(q => {
-    const catMatch = activeCat === 'all' || q.cat === activeCat
+    const catMatch = activeCat === 'all' ? q.cat !== 'erotique' : q.cat === activeCat
     const levelMatch = activeLevel === 'all' || q.level === activeLevel
     return catMatch && levelMatch
   })
@@ -79,7 +79,7 @@ export default function Home() {
       <div style={s.page}>
         <header style={s.header}>
           <h1 style={s.logo}>Les maximes de Maxime</h1>
-          <span style={s.total}>{questions.length} questions</span>
+          <span style={s.total}>{questions.filter(q => q.cat !== 'erotique').length} questions</span>
         </header>
 
         {/* Category filters */}

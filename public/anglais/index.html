@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon anglais pas à pas</title>
+<meta name="description" content="Application pour apprendre l'anglais depuis zéro, pour le voyage et la vie quotidienne. Un petit test de niveau, puis des leçons courtes : trois phrases à écouter et répéter, des mots à remettre dans l'ordre, un sens à choisir, une phrase à écrire ou à dicter. Explications en français, révisions espacées des erreurs, conversation guidée et suivi des progrès. Présentée comme une carte d'embarquement, en gros caractères.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encourageant, précis, comme un bon prof particulier
+   IDEA: une carte d'embarquement et un carnet de voyage tamponné
+   PICTURE: la carte d'embarquement (série, niveau, départ de la leçon) est l'écran d'accueil
+   COLOUR and TYPE: blanc, bleu mer profond, ciel pâle en soutien, corail en accent ; Archivo 800 + Archivo
+   LAYOUT: une colonne calme de 760px max, la carte en tête, les exercices un par un */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1d24);--ink:light-dark(#10262e,#e8f1f3);--mut:light-dark(#5a6f76,#93aab1);--sea:light-dark(#0f5c75,#3fa3c2);--sky:light-dark(#dcEEF4,#123441);--line:light-dark(#d3e2e7,#21434f);--acc:#ff5a3c;--ok:light-dark(#137a4b,#4fd193);--mid:light-dark(#b26a00,#ffb74a);--card:light-dark(#f4f9fb,#10303b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,16px) 64px}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:22px;margin:32px 0 12px}
+.sub{color:var(--mut);margin:6px 0 0}
+button,.btn{font:600 18px Archivo,sans-serif;min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--sea);background:var(--sea);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--sea)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pass{margin-top:20px;background:var(--sea);color:#fff;border-radius:20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden;position:relative}
+.pass>div{padding:22px 24px}.pass .stub{background:light-dark(#0c4c61,#0e5a73);border-left:3px dashed rgba(255,255,255,.45)}
+.pass small{display:block;font-size:15px;opacity:.8}.pass b{display:block;font-size:clamp(44px,9vw,68px);line-height:1;font-weight:800}
+.pass .lvl{font-size:44px}.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:16px}
+.days i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.18)}.days i.on{background:var(--acc)}.days i.td{outline:2px solid #fff}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px}.kv span:last-child{font-weight:800;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.chip{min-height:46px;padding:8px 16px;border-radius:99px;background:var(--sky);color:var(--ink);border:2px solid transparent;font-weight:600;font-size:17px}
+.chip:disabled{opacity:.25}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:64px;padding:8px 0;margin-top:12px;border-bottom:2px solid var(--line)}
+.chip.sel{border-color:var(--sea);background:var(--bg);color:var(--sea)}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.bar div{height:12px;border-radius:6px;background:var(--sky);overflow:hidden}.bar div i{display:block;height:100%;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.prompt{font-size:clamp(20px,3.6vw,26px);font-weight:600;line-height:1.3;margin:8px 0 4px}
+.tag{display:inline-block;font-size:15px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--sky);color:var(--sea)}
+textarea{width:100%;font:18px/1.5 Archivo,sans-serif;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:110px;resize:vertical;margin:14px 0 10px}
+.dots{display:flex;gap:6px;margin:14px 0}.dots i{flex:1;height:6px;border-radius:3px;background:var(--sky)}.dots i.d{background:var(--sea)}.dots i.c{background:var(--acc)}
+.verdict{font-size:26px;font-weight:800}.v-juste{color:var(--ok)}.v-presque{color:var(--mid)}.v-faux{color:var(--acc)}
+.fix{font-size:21px;font-weight:600;margin:6px 0}.lbl{font-size:15px;color:var(--mut);margin-top:14px}
+.err{border-left:4px solid var(--acc);padding:6px 0 6px 12px;margin:10px 0}.err s{color:var(--acc)}.err strong{color:var(--ok)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-weight:600}
+.opt.good{border-color:var(--ok);color:var(--ok)}.opt.bad{border-color:var(--acc);color:var(--acc)}
+.spin{display:flex;gap:12px;align-items:center;color:var(--mut);margin:20px 0}.spin i{width:22px;height:22px;border-radius:50%;border:3px solid var(--sky);border-top-color:var(--sea);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.spin i{animation:none}}
+.audio{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.rec{background:var(--acc);border-color:var(--acc)}#live{color:var(--mut);font-style:italic;min-height:1.5em;margin:0}
+.msgs{display:flex;flex-direction:column;gap:12px;margin:16px 0}.b{max-width:88%;padding:12px 14px;border-radius:16px;line-height:1.45}
+.b.bot{align-self:flex-start;background:var(--sky);border-bottom-left-radius:4px}.b.me{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:4px}
+.b .fr{font-size:16px;color:var(--mut);margin-top:6px}.b .mini{background:none;border:0;color:var(--sea);padding:4px 0;min-height:32px;font-size:16px;text-decoration:underline;margin-right:12px}
+.cor{align-self:flex-end;max-width:88%;font-size:15px;border-left:4px solid var(--acc);padding:4px 0 4px 10px}.cor.ok{border-color:var(--ok);color:var(--ok)}
+.composer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;border-top:1px solid var(--line)}.composer textarea{min-height:64px;margin:0 0 8px}
+.prog{width:100%;border-collapse:collapse;font-size:15px}.prog th,.prog td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.prog th:first-child,.prog td:first-child{text-align:left}.prog th{font-size:15px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}.prog th{white-space:normal;vertical-align:bottom}.opt.good:disabled,.opt.bad:disabled{opacity:1}
+.note{font-size:16px;color:var(--mut);margin-top:10px}.nb{list-style:none;padding:0;margin:0}.nb li{border-bottom:1px solid var(--line);padding:12px 0}
+.aide{align-self:stretch}.aide summary{cursor:pointer;color:var(--sea);font-weight:600;min-height:44px;padding:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.link{background:none;border:0;color:var(--sea);padding:8px 0;min-height:44px;text-decoration:underline}
+@media(max-width:600px){.pass{grid-template-columns:minmax(0,1fr)}.pass .stub{border-left:0;border-top:3px dashed rgba(255,255,255,.45)}.bar{grid-template-columns:minmax(0,1fr)}.bar{gap:4px}}
+@media(max-width:1040px){.wrap{padding-top:66px}}
+</style>
+<script src="../menu.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Mon anglais pas à pas</h1><p class="sub">Chargement de ta progression…</p></div>
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)};
+const LEVELS=['A1','A2','B1','B2','C1'];
+const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const weekKey=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d)};
+const AUTO='Parcours conseillé';
+const GAPS=[1,3,7];
+/* Une faute demande 3 révisions : 2 nouvelles par jour x 3 = 6 révisions par jour, la file ne grossit pas */
+const REV_DAY=6,NEW_DAY=2,NB_PHRASE=2,NB_MAX=120;
+const LVL_FR={A1:'A1 · débutant',A2:'A2 · élémentaire',B1:'B1 · intermédiaire',B2:'B2 · intermédiaire avancé',C1:'C1 · avancé'};
+const TAGS={temps:'Temps (passé, present perfect…)',articles:'Articles (a, the, rien)',prepositions:'Prépositions',ordre:'Ordre des mots',questions:'Questions et auxiliaires',fauxamis:'Faux amis',vocabulaire:'Vocabulaire',accord:'Accords et 3e personne',modaux:'Modaux et politesse',denombrables:'Dénombrables et pluriels',conditionnel:'Conditionnel et « if »',gerondif:'-ing ou infinitif',orthographe:'Orthographe',comprehension:'Compréhension orale',prononciation:'Prononciation (d\'après la transcription)'};
+const THEMES=[AUTO,'Les bases','Se présenter','Chiffres, heure et prix','Aéroport et avion','Hôtel','Restaurant et café','Transports','Demander son chemin','Pharmacie et santé','Courses et magasins','Petite conversation','Famille et amis','Problème et urgence','Au téléphone'];
+const KEY='anglais-pas-a-pas-v1';
+const blank=()=>({v:1,level:null,streak:0,best:0,lastDay:null,days:[],total:0,good:0,errs:{},nb:[],recent:[],sessions:0,theme:AUTO,learn:{},expr:[],weeks:{},done:{d:null,n:0}});
+let st=blank(),db=null,docRef=null,dbOk=false,S=null,sDone=false,TT=null,DI=null,curTa=null,micOn=false;
+
+/* ---------- stockage ---------- */
+const META=KEY+'-sync',clone=o=>JSON.parse(JSON.stringify(o));
+/* meta.base : dernière version commune avec la base en ligne ; meta.dirty : des réponses locales n'y sont pas encore ; meta.tried : dernier envoi tenté */
+let meta={base:null,dirty:false,tried:null},seq=0,queue=Promise.resolve(),retryT=0,retryMs=15000;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function saveMeta(){try{localStorage.setItem(META,JSON.stringify(meta))}catch(e){}}
+function readLocal(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+const limit=(p,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);ko(e)})});
+function fill(o){
+  const x=Object.assign(blank(),clone(o));x.expr=x.expr||[];x.learn=x.learn||{};x.weeks=x.weeks||{};
+  x.nb.forEach((n,i)=>{if(!n.id)n.id=Date.now().toString(36)+i;if(n.due==null){n.due=today();n.st=0}});return x;
+}
+/* Réunit la version de l'appareil et celle en ligne, sans perdre ni compter deux fois une réponse */
+function merge(loc,rem,base){
+  const a=fill(loc),b=fill(rem),[top,low]=(a.ts||0)>=(b.ts||0)?[a,b]:[b,a],out=Object.assign({},low,top);
+  const num=(x,y,z)=>base?Math.max(0,Math.round(((y||0)+(x||0)-(z||0))*100)/100):Math.max(x||0,y||0);
+  const each=(x,y,z,f)=>Object.fromEntries([...new Set([...Object.keys(x),...Object.keys(y)])].map(k=>[k,f(x[k],y[k],z&&z[k])]));
+  for(const k of ['total','good','sessions'])out[k]=num(a[k],b[k],base&&base[k]);
+  out.errs=each(a.errs,b.errs,base&&base.errs,num);
+  out.learn=each(a.learn,b.learn,base&&base.learn,num);
+  out.weeks=each(a.weeks,b.weeks,base&&base.weeks,(x,y,z)=>each(x||{},y||{},z,num));
+  if(!base||!base.level)out.level=b.level||a.level;
+  out.days=[...new Set([...a.days,...b.days])].sort().slice(-90);
+  out.lastDay=[a.lastDay,b.lastDay].filter(Boolean).sort().pop()||null;
+  let run=0;if(out.lastDay){const d=new Date(out.lastDay+'T12:00');while(out.days.includes(dstr(d))){run++;d.setDate(d.getDate()-1)}}
+  out.streak=Math.max(run,...[a,b].filter(x=>x.lastDay===out.lastDay).map(x=>x.streak||0));
+  out.best=Math.max(a.best||0,b.best||0,out.streak);
+  const had=new Set(((base&&base.nb)||[]).map(n=>n.id)),gone=n=>had.has(n.id)&&!(a.nb.some(x=>x.id===n.id)&&b.nb.some(x=>x.id===n.id));
+  const nb=[],same=n=>n.d+'|'+n.wrong+'|'+n.right;
+  for(const n of [...top.nb,...low.nb]){if(gone(n))continue;const i=nb.findIndex(x=>x.id===n.id||same(x)===same(n));if(i<0)nb.push(n);else if((n.u||0)>(nb[i].u||0))nb[i]=n}
+  out.nb=trimNb(nb.sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0));
+  const da=a.done||{},db=b.done||{};out.done=da.d===db.d?{d:da.d,n:Math.max(da.n||0,db.n||0)}:(da.d||'')>(db.d||'')?da:db;
+  const ex=[...top.expr,...low.expr];out.expr=ex.filter((x,i)=>ex.findIndex(y=>y.en===x.en)===i).sort((x,y)=>(x.d||'')<(y.d||'')?1:(x.d||'')>(y.d||'')?-1:0).slice(0,40);
+  return out;
+}
+async function syncOnce(){
+  if(!docRef)return;
+  const snap=await limit(docRef.get(),10000);
+  if(snap.metadata&&snap.metadata.fromCache)throw new Error('cache');
+  const rem=snap.exists?clone(snap.data()):null;
+  if(rem&&meta.tried&&rem.rev===meta.tried.rev)meta.base=meta.tried;
+  if(rem){st=meta.dirty?merge(st,rem,meta.base):fill(rem);meta.base=rem}
+  else if(st.level)meta.dirty=true;
+  saveLocal();saveMeta();
+  if(meta.dirty){
+    const at=seq,copy=clone(st);copy.rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    meta.tried=copy;saveMeta();
+    await limit(docRef.set(copy),20000);
+    meta.base=copy;if(seq===at)meta.dirty=false;saveMeta();
+  }
+  dbOk=true;
+}
+function sync(){
+  queue=queue.then(async()=>{const was=dbOk;clearTimeout(retryT);
+    try{await syncOnce();retryMs=15000}catch(e){dbOk=false;retryT=setTimeout(sync,retryMs);retryMs=Math.min(retryMs*2,240000)}
+    if(started&&view==='home'&&was!==dbOk)render();
+  });return queue;
+}
+function save(){st.ts=Date.now();seq++;meta.dirty=true;saveLocal();saveMeta();if(docRef)sync()}
+let started=false;
+
+async function init(){
+  const local=readLocal(KEY),m=readLocal(META);
+  if(local)st=fill(local);
+  if(m)meta=Object.assign(meta,m);else if(!local)meta.base=blank();
+  const link=(async()=>{
+    if(!window.__sansClaude)return;
+    db=await claude.use('db');const user=db&&await claude.use('user');if(!db||!user)return;
+    const ref=db.collection('data/users/'+await user.id()).doc('state');
+    if(!m&&local){ /* données d'avant ce suivi : l'appareil en sait-il plus que la version en ligne ? */
+      try{const s=await limit(ref.get(),10000);if(s.exists&&(local.total||0)>(s.data().total||0))meta.dirty=true}catch(e){meta.dirty=true}}
+    docRef=ref;await sync();
+    if(started&&view==='home')render();
+  })().catch(()=>{});
+  await Promise.race([link,new Promise(r=>setTimeout(r,local&&local.level?2500:9000))]);
+  started=true;
+  const again=()=>{if(docRef&&document.visibilityState==='visible'&&(view==='home'||meta.dirty))sync().then(()=>{if(view==='home')render()})};
+  addEventListener('online',again);document.addEventListener('visibilitychange',again);
+  (window.__sansClaude?claude.use('sample'):Promise.resolve(null)).then(s=>{S=s;sDone=true;if(view==='home')render()}).catch(()=>{sDone=true;if(view==='home')render()});
+  if(window.__sansClaude){
+    claude.use('tts').then(t=>{if(t)TT=t}).catch(()=>{});
+    claude.use('dictation').then(d=>{DI=d;if(!d)return;
+      d.onFinal(({text})=>{if(curTa&&text){curTa.value=(curTa.value.trim()+' '+text).trim()}const l=document.getElementById('live');if(l)l.textContent=''});
+      d.onPartial(({text})=>{const l=document.getElementById('live');if(l)l.textContent=text||''});
+      d.onState(({state})=>{micOn=state==='listening';const b=document.getElementById('mic');if(b){b.textContent=micOn?(view==='chat'?'Stop et envoyer':'Arrêter'):'Parler';b.classList.toggle('rec',micOn)}});
+      if(view==='ses')sesView();
+    }).catch(()=>{});
+  }
+  render();
+}
+/* Voix du navigateur, remplacée par celle de Claude quand elle est disponible */
+const webTTS=typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined'?null:{
+  speak(text,o){return new Promise((ok,ko)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));u.lang='en-GB';if(v.length){u.voice=v.find(x=>/en.GB/i.test(x.lang))||v[0];u.lang=u.voice.lang}u.rate=(o&&o.rate)||1;u.onend=()=>ok();u.onerror=ko;speechSynthesis.speak(u)})},
+  stop(){speechSynthesis.cancel()}};
+TT=webTTS;
+function say(text,rate){if(!TT||!text)return;TT.speak(String(text).slice(0,1900),{language:'en',rate:rate||1}).catch(()=>{})}
+function hush(){try{TT&&TT.stop()}catch(e){}try{micOn&&DI&&DI.stop().catch(()=>{})}catch(e){}}
+async function ask(prompt,fresh){
+  if(!S)throw {code:'none',message:"La correction par Claude n'est pas disponible ici. Ouvre l'appli depuis claude.ai."};
+  const v=await S.json(prompt,{modelTier:'default',cache:!fresh});
+  if(!v||typeof v!=='object')throw {message:'Réponse illisible, réessaie.'};
+  return v;
+}
+const errMsg=e=>e&&e.reason==='usage_limit'?'La limite d\'utilisation de ton compte Claude est atteinte. Réessaie dans quelques heures.':e&&e.code==='rate_limited'?'Trop de demandes d\'un coup. Attends une minute puis réessaie.':e&&e.code==='not_granted'?'Tu as refusé l\'accès à Claude : sans lui, pas de correction. Recharge la page pour l\'autoriser.':(e&&e.message)||'Erreur inattendue, réessaie.';
+
+/* ---------- série et adaptation ---------- */
+function liveStreak(){return st.lastDay===today()||st.lastDay===yday()?st.streak:0}
+function markDay(){
+  const t=today();if(st.lastDay===t)return false;
+  st.streak=st.lastDay===yday()?st.streak+1:1;st.best=Math.max(st.best,st.streak);st.lastDay=t;
+  st.days=[...st.days.filter(d=>d!==t),t].slice(-90);return true;
+}
+function weak(n=3){return Object.entries(st.errs).filter(([k,v])=>v>=0.5&&TAGS[k]).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function logResult(score,errors,focus,item,answer,noNb){
+  st.total++;st.good+=score;st.recent=[...st.recent,score].slice(-40);
+  const wk=weekKey(),w=st.weeks[wk]||{n:0,words:0,errs:0,bad:0},ne=(errors||[]).length;
+  w.n++;w.words+=String(answer||'').trim().split(/\s+/).filter(Boolean).length;w.errs+=ne;w.bad+=ne?1:0;st.weeks[wk]=w;
+  const ks=Object.keys(st.weeks).sort();ks.slice(0,-26).forEach(k=>delete st.weeks[k]);
+  for(const e of errors||[]){const t=TAGS[e.tag]?e.tag:'vocabulaire';st.errs[t]=(st.errs[t]||0)+1}
+  if(!noNb)addFaults(errors||[],item);
+  if(score===1&&focus&&st.errs[focus])st.errs[focus]=Math.round(st.errs[focus]*0.6*100)/100;
+}
+/* n.p : faute mise de côté, gardée dans le carnet mais hors révision */
+function addFaults(errors,item){
+  let kept=0;
+  for(const e of errors){
+    if(kept>=NB_PHRASE)break;
+    const wrong=String(e.wrong||'').trim(),right=String(e.right||'').trim(),w=norm(wrong),g=norm(right);
+    if(!w||!g||w===g||/^[(\[]/.test(wrong))continue;
+    kept++;
+    const old=st.nb.find(n=>norm(n.right)===g||norm(n.wrong)===w);
+    if(old){old.k=(old.k||1)+1;old.st=0;old.due=dayAdd(1);old.p=0;old.u=Date.now();continue}
+    const t=TAGS[e.tag]?e.tag:'vocabulaire',full=st.nb.filter(n=>n.d===today()&&!n.p).length>=NEW_DAY;
+    st.nb=trimNb([{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),due:dayAdd(1),st:0,p:full?1:0,k:1,d:today(),tag:t,wrong:wrong.slice(0,160),right:right.slice(0,160),why:String(e.why_fr||'').slice(0,300),ctx:String(item.prompt||'').slice(0,200),...(e.fr?{fr:String(e.fr).slice(0,160)}:{})},...st.nb]);
+  }
+}
+/* Carnet plein : partent d'abord les fautes acquises, puis celles mises de côté, les plus anciennes en premier */
+function trimNb(nb){
+  const out=nb.slice(),old=f=>{for(let i=out.length-1;i>=0&&out.length>NB_MAX;i--)if(f(out[i]))out.splice(i,1)};
+  old(n=>n.st>=3);old(n=>n.p);old(()=>true);return out;
+}
+const doneToday=()=>st.done&&st.done.d===today()?st.done.n:0;
+function adjustLevel(){
+  const i=LEVELS.indexOf(st.level),need=i?15:40,rec=st.recent.slice(-Math.max(need,20));
+  if(rec.length<need||(!i&&!S))return null;const avg=rec.reduce((a,b)=>a+b,0)/rec.length;
+  if(avg>=0.85&&i<LEVELS.length-1){st.level=LEVELS[i+1];st.recent=[];return 'up'}
+  if(avg<0.4&&i>0){st.level=LEVELS[i-1];st.recent=[];return 'down'}return null;
+}
+
+/* ---------- phrases de base : [anglais, français, prononciation approximative] ---------- */
+const BOOK={
+'Les bases':[['Good morning','Bonjour (le matin)','goud MOR-ning'],['Thank you very much','Merci beaucoup','THANK you VÈ-ri meutch'],['Excuse me','Excusez-moi','ex-KIOUZ mi'],['I don\'t understand','Je ne comprends pas','aï donnt eun-deur-STAND'],['Can you speak slowly please?','Pouvez-vous parler lentement, s\'il vous plaît ?','kann you spik SLO-li pliz'],['I speak a little English','Je parle un peu anglais','aï spik e LI-teul IN-glich']],
+'Se présenter':[['What is your name?','Comment vous appelez-vous ?','ouat iz yor NÉÏM'],['I live in France','J\'habite en France','aï LIV inn Frannce'],['Nice to meet you','Ravi de vous rencontrer','naïs tou MIT you'],['Where are you from?','D\'où venez-vous ?','ouèr ar you FROMM'],['I am on holiday','Je suis en vacances','aï amm onn HO-li-déï'],['See you tomorrow','À demain','si you tou-MO-ro']],
+'Chiffres, heure et prix':[['How much is it?','Combien ça coûte ?','hao MEUTCH iz it'],['What time is it?','Quelle heure est-il ?','ouat TAÏM iz it'],['It is ten o\'clock','Il est dix heures','it iz TENN o-KLOK'],['It is too expensive','C\'est trop cher','it iz tou ex-PENN-siv'],['Can I pay by card?','Je peux payer par carte ?','kann aï péï baï KARD'],['I need two tickets','J\'ai besoin de deux billets','aï nid tou TI-kèts']],
+'Aéroport et avion':[['Here is my passport','Voici mon passeport','hir iz maï PASS-port'],['Where is gate twelve?','Où est la porte douze ?','ouèr iz guéït TOUELV'],['My suitcase is not here','Ma valise n\'est pas là','maï SOUT-kéïs iz not HIR'],['I have one bag','J\'ai un bagage','aï hav ouann BAG'],['Is the flight late?','Est-ce que le vol est en retard ?','iz ze FLAÏT léït'],['A window seat please','Une place côté fenêtre, s\'il vous plaît','e OUINN-do sit pliz']],
+'Hôtel':[['I have a reservation','J\'ai une réservation','aï hav e rè-zeur-VÉÏ-cheun'],['What time is breakfast?','À quelle heure est le petit-déjeuner ?','ouat taïm iz BRÈK-feust'],['The room is too noisy','La chambre est trop bruyante','ze roum iz tou NOÏ-zi'],['Where is the lift?','Où est l\'ascenseur ?','ouèr iz ze LIFT'],['Can I have the key please?','Je peux avoir la clé, s\'il vous plaît ?','kann aï hav ze KI pliz'],['The shower does not work','La douche ne marche pas','ze CHAO-eur deuz not OUEURK']],
+'Restaurant et café':[['A table for two please','Une table pour deux, s\'il vous plaît','e TÉÏ-beul for tou pliz'],['I would like a coffee','Je voudrais un café','aï woud laïk e KO-fi'],['Can I have the menu please?','Je peux avoir la carte, s\'il vous plaît ?','kann aï hav ze MÈ-niou pliz'],['A glass of water please','Un verre d\'eau, s\'il vous plaît','e GLASS ov OUO-teur pliz'],['Can we have the bill please?','On peut avoir l\'addition, s\'il vous plaît ?','kann oui hav ze BIL pliz'],['It was very good','C\'était très bon','it ouoz VÈ-ri goud']],
+'Transports':[['Where is the station?','Où est la gare ?','ouèr iz ze STÉÏ-cheun'],['A return ticket please','Un aller-retour, s\'il vous plaît','e ri-TEURN TI-kèt pliz'],['Does this bus go to the centre?','Ce bus va au centre ?','deuz ziss BEUSS go tou ze SÈN-teur'],['Which platform is it?','C\'est quel quai ?','ouitch PLAT-form iz it'],['I need a taxi','J\'ai besoin d\'un taxi','aï nid e TAK-si'],['Please stop here','Arrêtez-vous ici, s\'il vous plaît','pliz stop HIR']],
+'Demander son chemin':[['I am lost','Je suis complètement perdu(e)','aï amm LOST'],['Where are the toilets?','Où sont les toilettes ?','ouèr ar ze TOÏ-lèts'],['Is it far from here?','C\'est loin d\'ici ?','iz it FAR fromm hir'],['Turn left at the bank','Tournez à gauche à la banque','teurn LÈFT att ze bannk'],['It is on the right','C\'est à droite','it iz onn ze RAÏT'],['Can you show me on the map?','Pouvez-vous me montrer sur le plan ?','kann you CHO mi onn ze map']],
+'Pharmacie et santé':[['I have a headache','J\'ai mal à la tête','aï hav e HÈD-éïk'],['I need a doctor','J\'ai besoin d\'un médecin','aï nid e DOK-teur'],['It hurts here','J\'ai mal ici','it HEURTS hir'],['I am allergic to penicillin','Je suis allergique à la pénicilline','aï amm a-LEUR-djik tou pè-ni-SI-linn'],['Where is the pharmacy?','Où est la pharmacie ?','ouèr iz ze FAR-meu-si'],['How many times a day?','Combien de fois par jour ?','hao MÈ-ni taïmz e DÉÏ']],
+'Courses et magasins':[['I am just looking','Je regarde seulement','aï amm djeust LOU-king'],['Can I try it on?','Je peux l\'essayer ?','kann aï TRAÏ it onn'],['Do you have a bigger size?','Avez-vous une taille plus grande ?','dou you hav e BI-gueur saïz'],['I will take it','Je le prends','aï ouil TÉÏK it'],['Where is the bread?','Où est le pain ?','ouèr iz ze BRÈD'],['Can I have a bag please?','Je peux avoir un sac, s\'il vous plaît ?','kann aï hav e BAG pliz']],
+'Petite conversation':[['How are you?','Comment allez-vous ?','hao AR you'],['I am fine thank you','Je vais bien, merci','aï amm FAÏN thank you'],['The weather is beautiful today','Il fait très beau aujourd\'hui','ze OUÈ-zeur iz BIOU-ti-foul tou-DÉÏ'],['I love this place','J\'adore cet endroit','aï LOV ziss pléïs'],['Do you live here?','Vous habitez ici ?','dou you LIV hir'],['Have a good day','Bonne journée','hav e goud DÉÏ']],
+'Famille et amis':[['I have two children','J\'ai deux enfants','aï hav tou TCHIL-dreun'],['This is my son','Voici mon fils','ziss iz maï SEUN'],['My daughter lives in Paris','Ma fille habite à Paris','maï DO-teur livz inn PA-riss'],['How old are you?','Quel âge avez-vous ?','hao OLD ar you'],['We are friends','Nous sommes amis','oui ar FRÈNNDZ'],['Do you have a dog?','Vous avez un chien ?','dou you hav e DOG']],
+'Problème et urgence':[['Can you help me please?','Pouvez-vous m\'aider, s\'il vous plaît ?','kann you HÈLP mi pliz'],['I have a problem','J\'ai un problème','aï hav e PRO-blemm'],['I lost my phone','J\'ai perdu mon téléphone','aï LOST maï fonn'],['Call the police please','Appelez la police, s\'il vous plaît','kol ze po-LISS pliz'],['It does not work','Ça ne marche pas','it deuz not OUEURK'],['There is a mistake','Il y a une erreur','zèr iz e mis-TÉÏK']],
+'Au téléphone':[['Can I speak to Anna please?','Je peux parler à Anna, s\'il vous plaît ?','kann aï SPIK tou A-na pliz'],['Who is calling?','Qui est à l\'appareil ?','hou iz KO-ling'],['Can you repeat please?','Pouvez-vous répéter, s\'il vous plaît ?','kann you ri-PIT pliz'],['I will call back later','Je rappellerai plus tard','aï ouil kol bak LÉÏ-teur'],['Can you send me a message?','Pouvez-vous m\'envoyer un message ?','kann you SÈND mi e MÈ-sidj'],['Hold on please','Ne quittez pas, s\'il vous plaît','hold ONN pliz']]};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const easy=()=>st.level==='A1'||!S;
+const seenN=p=>st.learn[p[0]]||0;
+/* Compare deux phrases sans tenir compte des contractions, de la ponctuation ni de la place de « please » */
+const flat=t=>norm(t).replace(/\b(i)'m\b/g,'$1 am').replace(/\b(you|we|they)'re\b/g,'$1 are').replace(/\b(what|where|who|how|it|he|she|there|here|name)'s\b/g,'$1 is').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not').replace(/n't\b/g,' not').replace(/'d\b/g,' would').replace(/'ll\b/g,' will').replace(/\bplease\b/g,' ').replace(/\s+/g,' ').trim();
+const chipsOf=en=>en.replace(/[?.!,]/g,'').split(' ').map((w,i)=>i||/^I('|$)/.test(w)?w:w.toLowerCase());
+async function lessonA1(theme){
+  const all=THEMES.slice(1),name=theme===AUTO?(all.find(t=>BOOK[t].some(p=>!seenN(p)))||all.slice().sort((a,b)=>Math.min(...BOOK[a].map(seenN))-Math.min(...BOOK[b].map(seenN)))[0]):theme;
+  let pool=BOOK[name],ph=pool.slice().sort((a,b)=>seenN(a)-seenN(b)).slice(0,3);
+  if(S&&pool.every(p=>seenN(p)>=2)){try{
+    const r=await ask(`Tu es professeur d'anglais pour une personne francophone débutante complète (A1). Thème : ${name}. Donne 3 phrases NOUVELLES, très utiles en voyage ou au quotidien, de 3 à 6 mots, présent simple ou « can I / I would like ».
+Déjà connues, à ne pas redonner : ${Object.keys(st.learn).slice(-60).join(' ; ')}
+Réponds uniquement en JSON : {"phrases":[{"en":"la phrase","fr":"sa traduction naturelle","pron":"prononciation approximative écrite pour un francophone, syllabe forte en majuscules"}]}`,true);
+    const n=(Array.isArray(r.phrases)?r.phrases:[]).filter(p=>p&&p.en&&p.fr&&chipsOf(String(p.en)).length>1).slice(0,3).map(p=>[String(p.en).slice(0,90),String(p.fr).slice(0,120),String(p.pron||'').slice(0,120)]);
+    if(n.length===3){ph=n;pool=[...n,...pool]}
+  }catch(e){}}
+  const others=(p,k)=>mix(pool.filter(x=>x[k]!==p[k])).slice(0,2).map(x=>x[k]);
+  const pick=(p,q)=>{const k=q?0:1;return {local:'choix',p,consigne_fr:q?'Choisis la bonne phrase en anglais':TT?'Écoute, puis choisis le sens':'Choisis le sens de la phrase',prompt:q?p[1]:p[0],audio:q?'':p[0],opts:mix([p[k],...others(p,k)]),ans:p[k],focus:q?'vocabulaire':'comprehension'}};
+  const order=p=>({local:'ordre',p,consigne_fr:'Touche les mots dans le bon ordre',prompt:p[1],ans:p[0],focus:'ordre'});
+  const [a,b,c]=ph;
+  return {theme:name,intro:ph,items:[pick(a,true),order(b),pick(c,false),order(a),sayIt(b)]};
+}
+const sayIt=p=>({type:'traduction',easy:1,p,consigne_fr:'Écris ou dis la phrase en anglais',prompt:p[1],hint_fr:'Elle commence par : '+p[0].split(' ').slice(0,2).join(' ')+'…',reference:p[0],focus:'vocabulaire'});
+function introView(){
+  app.innerHTML=`<div class="top"><h1>${esc(ses.theme)}</h1><button class="link" id="q">Quitter</button></div><p class="sub">D'abord, 3 phrases à découvrir. ${TT?'Écoute-les et répète-les à voix haute.':'Lis-les à voix haute.'}</p>
+  ${ses.intro.map((p,i)=>`<div class="card"><p class="prompt" style="margin-top:0">${esc(p[0])}</p><p style="margin:0">${esc(p[1])}</p>${p[2]?`<p class="note">Se dit à peu près : ${esc(p[2])}</p>`:''}${TT?`<div class="audio" style="margin-bottom:0"><button class="ghost" data-p="${i}" data-r="0.95">Écouter</button><button class="ghost" data-p="${i}" data-r="0.7">Lentement</button></div>`:''}</div>`).join('')}
+  <button id="ok" style="margin-top:20px">C'est parti, je m'entraîne</button>`;
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>say(ses.intro[+b.dataset.p][0],+b.dataset.r));
+  document.getElementById('q').onclick=()=>go('home');document.getElementById('ok').onclick=()=>go('ses');
+}
+/* Exercices corrigés sur l'appareil, sans appel à Claude */
+function localView(it){
+  const n=ses.items.length,dots=ses.items.map((_,k)=>`<i class="${k<ses.i?(ses.res[k]===1?'d':'c'):''}"></i>`).join(''),heard=it.audio&&TT;
+  app.innerHTML=`<div class="top"><h1>${esc(ses.theme)}</h1><button class="link" id="q">Quitter</button></div><div class="dots">${dots}</div>
+  <div class="card"><span class="tag">${ses.i+1} / ${n}</span><p class="lbl" style="margin-top:10px">${esc(it.consigne_fr)}</p>${heard?`<div class="audio"><button id="play">Écouter</button><button class="ghost" id="slow">Plus lentement</button></div><button class="link" id="read">Lire la phrase</button><p class="prompt" id="txt" hidden>${esc(it.prompt)}</p>`:`<p class="prompt">${esc(it.prompt)}</p>`}
+  <div id="zone"></div><div id="out"></div></div>`;
+  document.getElementById('q').onclick=()=>go('home');
+  if(heard){document.getElementById('play').onclick=()=>say(it.audio,0.95);document.getElementById('slow').onclick=()=>say(it.audio,0.7);
+    document.getElementById('read').onclick=e=>{e.target.hidden=true;document.getElementById('txt').hidden=false}}
+  const zone=document.getElementById('zone');
+  const finish=(ok,given)=>{
+    const full=it.p[0],e=ok||it.focus==='comprehension'?[]:[{tag:it.focus,wrong:given,right:full,why_fr:'« '+it.p[1]+' » se dit « '+full+' ».',fr:it.p[1]}];
+    ses.res[ses.i]=ok?1:0;logResult(ok?1:0,e,it.focus,it,full);save();
+    document.getElementById('out').innerHTML=`<div style="margin-top:18px"><div class="verdict v-${ok?'juste':'faux'}">${ok?'Parfait !':'Pas encore'}</div><p class="fix">${esc(full)}</p><p style="margin:0">${esc(it.p[1])}</p>${it.p[2]?`<p class="note">Se dit à peu près : ${esc(it.p[2])}</p>`:''}${TT?'<div class="audio"><button class="ghost" id="hear">Écouter</button></div>':''}<button id="nx" style="margin-top:10px">${ses.i<n-1?'Suivant':'Terminer la leçon'}</button></div>`;
+    const h=document.getElementById('hear');if(h)h.onclick=()=>say(full,0.9);
+    const nx=document.getElementById('nx');nx.focus();nx.scrollIntoView({block:'nearest'});nx.onclick=nextItem;
+  };
+  if(it.local==='choix'){
+    zone.innerHTML=it.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('');
+    zone.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=it.opts[+b.dataset.k],ok=o===it.ans;
+      zone.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(it.opts[+x.dataset.k]===it.ans)x.classList.add('good')});if(!ok)b.classList.add('bad');finish(ok,o)});
+  }else{
+    const words=chipsOf(it.ans);let bank=mix(words.map((w,i)=>i));if(bank.every((x,i)=>x===i))bank.reverse();const got=[];
+    const draw=()=>{
+      zone.innerHTML=`<div class="line" aria-live="polite">${got.map((x,i)=>`<button class="chip sel" data-out="${i}">${esc(words[x])}</button>`).join('')||'<span class="note" style="margin:0">Ta phrase apparaîtra ici</span>'}</div><div class="chips">${bank.map(x=>`<button class="chip" data-in="${x}" ${got.includes(x)?'disabled':''}>${esc(words[x])}</button>`).join('')}</div><button id="chk" ${got.length===words.length?'':'disabled'}>Vérifier</button>`;
+      zone.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{got.push(+b.dataset.in);draw()});
+      zone.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{got.splice(+b.dataset.out,1);draw()});
+      document.getElementById('chk').onclick=()=>{const g=got.map(x=>words[x]).join(' '),ok=flat(g)===flat(it.ans);zone.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('chk').hidden=true;finish(ok,g)};
+    };draw();
+  }
+}
+function nextItem(){hush();ses.i++;ses.i<ses.items.length?(sesView(),scrollTo(0,0)):finishSession()}
+/* Correction d'une phrase connue sans Claude : identique, proche ou différente du modèle */
+function localJudge(it,ans){
+  const a=flat(ans),b=flat(it.reference);if(a===b)return {verdict:'juste',natural:it.reference,errors:[],target_ok:true};
+  if(S)return null;
+  const w=b.split(' '),have=a.split(' '),near=w.filter(x=>have.includes(x)).length/w.length;
+  return {verdict:near>=0.6?'presque':'faux',corrected:it.reference,explanation_fr:'Compare ta phrase avec le modèle. Une autre formulation peut aussi être correcte : ici, je ne vérifie que la phrase apprise.',errors:[{tag:'vocabulaire',wrong:ans,right:it.reference,why_fr:'« '+it.prompt+' » se dit « '+it.reference+' ».',fr:it.prompt}],target_ok:false};
+}
+
+/* ---------- écrans ---------- */
+let view='home',ses=null;
+function render(){view==='home'?home():view==='test'?testView():view==='intro'?introView():view==='ses'?sesView():view==='end'?endView():view==='nb'?nbView():view==='chat'?chatView():view==='prep'?prepView():view==='bilan'?null:home()}
+function go(v){hush();view=v;render();window.scrollTo(0,0)}
+
+function home(){
+  if(!st.level){app.innerHTML=`<h1>Ton anglais, pas à pas</h1><p class="sub">Des leçons courtes pour voyager et parler au quotidien. Tout est expliqué en français, et tu peux commencer de zéro.</p>
+  <div class="card"><h2 style="margin-top:0">On commence par un mini-test</h2><p>Quelques questions, de la plus facile à la plus difficile. Si tu ne sais pas, touche « Je ne sais pas » : le test s'arrête tout seul quand ça devient trop dur. Tu ne peux pas le rater, il sert juste à choisir tes leçons.</p><button id="startTest">Faire le test de niveau</button></div>
+  ${dbOk?'':'<p class="note">Ta progression est enregistrée sur cet appareil. Ouvre toujours l\'appli avec le même navigateur et n\'efface pas ses données.</p>'}`;
+  document.getElementById('startTest').onclick=startTest;return}
+  const s=liveStreak(),rate=st.total?Math.round(st.good/st.total*100):0;
+  const cells=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dstr(d);cells.push(`<i class="${st.days.includes(k)?'on':''} ${i===0?'td':''}" title="${k}"></i>`)}
+  const w=weak(5),max=w.length?w[0][1]:1,done=st.lastDay===today(),due=dueList(),left=Math.max(0,REV_DAY-doneToday());
+  const nextDue=st.nb.filter(n=>n.st<3&&!n.p&&n.due).map(n=>n.due).sort()[0];
+  const wks=Object.entries(st.weeks).sort((a,b)=>b[0]<a[0]?-1:1).slice(0,6).filter(([,x])=>x.n);
+  let trend='';if(wks.length>1){const [a,b]=[wks[0][1],wks[1][1]],dl=a.words/a.n-b.words/b.n,de=Math.round(a.bad/a.n*100)-Math.round(b.bad/b.n*100);trend=`<p class="note">Par rapport à la semaine d'avant : phrases ${dl>=0?'plus longues':'plus courtes'} (${dl>=0?'+':''}${dl.toFixed(1)} mot), ${de<=0?'moins':'plus'} de phrases avec faute (${de>0?'+':''}${de} points).</p>`}
+  app.innerHTML=`<div class="top"><h1>Mon anglais pas à pas</h1></div>
+  <div class="pass"><div><small>Série en cours</small><b>${s} ${s>1?'jours':'jour'}</b><small style="margin-top:6px">Record : ${st.best} · ${done?'leçon du jour faite':'fais ta leçon pour '+(s?'garder':'lancer')+' ta série'}</small><div class="days">${cells.join('')}</div></div>
+  <div class="stub"><small>Niveau</small><b class="lvl">${esc(st.level)}</b><div style="margin-top:10px"><div class="kv"><span>Phrases travaillées</span><span>${st.total}</span></div><div class="kv"><span>Réussite</span><span>${rate} %</span></div><div class="kv"><span>Leçons</span><span>${st.sessions}</span></div></div></div></div>
+  <h2>Leçon du jour</h2><p class="sub" style="margin:0">Garde le parcours conseillé ou choisis une situation :</p>
+  <div class="chips">${THEMES.map(t=>`<button class="chip ${t===st.theme?'sel':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <button id="go">Commencer la leçon</button>${S?'':`<p class="note">${sDone?'Les exercices sont corrigés directement sur ton appareil.':'Connexion à Claude en cours…'}</p>`}
+  <h2>Révisions du jour</h2>${due.length?`<p class="sub" style="margin:0 0 12px">${left?`${Math.min(due.length,left)} faute${Math.min(due.length,left)>1?'s':''} à revoir aujourd'hui${due.length>left?`, ${due.length-left} autre${due.length-left>1?'s':''} les jours suivants`:''}. Une faute réussie trois fois (J+1, J+3, J+7) est acquise.`:`C'est fait pour aujourd'hui. ${due.length>1?`Les ${due.length} fautes restantes attendront`:'La dernière faute attendra'} demain.`}</p><button id="revBtn" class="${left?'':'ghost'}" ${S||due.some(n=>n.fr)?'':'disabled'}>${left?`Réviser mes erreurs (${Math.min(due.length,left)})`:'Continuer quand même'}</button>`:`<p class="sub" style="margin:0">${nextDue?'Rien à revoir aujourd\'hui. Prochaine révision le '+esc(nextDue.split('-').reverse().join('/'))+'.':'Tes fautes reviendront ici à J+1, J+3 puis J+7.'}</p>`}
+  <div hidden><h2>Conversation libre</h2><p class="sub" style="margin:0 0 12px">Discute à l'oral avec un interlocuteur anglais. Il parle simplement, te propose des réponses et corrige tes fautes au passage.</p>
+  <div class="row"><button id="lifeBtn" ${S?'':'disabled'}>Parler de ce que j'ai fait</button><button class="ghost" id="chatBtn" ${S?'':'disabled'}>Jouer la situation choisie</button></div></div>
+  <h2>Tes points à travailler</h2>${w.length?w.map(([k,v])=>`<div class="bar"><span>${esc(TAGS[k])}</span><div><i style="width:${Math.max(8,v/max*100)}%"></i></div></div>`).join('')+'<p class="note">Les leçons insistent sur ces points. Un point baisse quand tu le réussis.</p>':'<p class="note">Rien pour l\'instant : tes erreurs apparaîtront ici.</p>'}
+  <h2>Mes progrès</h2>${wks.length?`<div class="scroll"><table class="prog"><thead><tr><th>Semaine du</th><th>Phrases</th><th>Mots par phrase</th><th>Phrases avec faute</th></tr></thead><tbody>${wks.map(([k,w])=>`<tr><td>${esc(k.split('-').reverse().slice(0,2).join('/'))}</td><td>${w.n}</td><td>${(w.words/w.n).toFixed(1)}</td><td>${Math.round(w.bad/w.n*100)} %</td></tr>`).join('')}</tbody></table></div>${trend}`:'<p class="note">Tes statistiques par semaine apparaîtront ici dès tes premières phrases.</p>'}
+  <div class="row" style="margin-top:20px"><button class="ghost" id="nbBtn">Carnet d'erreurs (${st.nb.length})</button><button class="link" id="retest">Refaire le test de niveau</button></div>
+  ${dbOk?'':'<p class="note">Ta progression est enregistrée sur cet appareil. Ouvre toujours l\'appli avec le même navigateur et n\'efface pas ses données.</p>'}`;
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.theme=b.dataset.t;saveLocal();app.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b))});
+  document.getElementById('go').onclick=startSession;document.getElementById('nbBtn').onclick=()=>go('nb');document.getElementById('chatBtn').onclick=()=>startChat();document.getElementById('lifeBtn').onclick=()=>go('prep');const rb=document.getElementById('revBtn');if(rb)rb.onclick=startReview;document.getElementById('retest').onclick=startTest;
+}
+
+/* ---------- test de niveau ---------- */
+const QCM=[
+ {q:'« Bonjour », le matin, se dit :',o:['Good night','Good morning','Goodbye','Thank you'],a:1,t:'vocabulaire'},
+ {q:'« Merci beaucoup » se dit :',o:['Excuse me','Please','See you tomorrow','Thank you very much'],a:3,t:'vocabulaire'},
+ {q:'« Combien ça coûte ? » se dit :',o:['How much is it?','How old is it?','What time is it?','Where is it?'],a:0,t:'questions'},
+ {q:'My name ___ Anna. (Je m\'appelle Anna.)',o:['are','am','is','be'],a:2,t:'accord'},
+ {q:'I ___ two children. (J\'ai deux enfants.)',o:['am','have','has','be'],a:1,t:'accord'},
+ {q:'Where ___ the toilets? (Où sont les toilettes ?)',o:['is','do','does','are'],a:3,t:'questions'},
+ {q:'How ___ does the ticket cost?',o:['many','much','long','price'],a:1,t:'questions'},
+ {q:'She\'s ___ nurse. (Elle est infirmière.)',o:['the','rien','a','an'],a:2,t:'articles'},
+ {q:'I ___ to Spain last summer.',o:['went','have gone','go','was going'],a:0,t:'temps'},
+ {q:'I\'ve lived here ___ 2019.',o:['for','from','during','since'],a:3,t:'prepositions'},
+ {q:'If it rains tomorrow, we ___ the museum instead.',o:['will visit','would visit','visited','are visit'],a:0,t:'conditionnel'},
+ {q:'Could you tell me where ___?',o:['is the station','the station is','does the station is','the station does'],a:1,t:'ordre'},
+ {q:'I\'m not used to ___ on the left.',o:['drive','driving','drove','have driven'],a:1,t:'gerondif'},
+ {q:'By the time we arrived, the train ___.',o:['has left','left','had left','was leaving'],a:2,t:'temps'}];
+const WRIT=['Présente-toi en anglais : ton prénom, où tu habites, ce que tu aimes. Deux petites phrases suffisent.','Raconte en anglais ce que tu as fait le week-end dernier, en 2 ou 3 phrases.'];
+let T=null;
+function startTest(){T={i:0,ok:0,row:0,miss:[],w:[]};go('test')}
+function testView(){
+  const n=QCM.length+WRIT.length,dots=Array.from({length:n},(_,k)=>`<i class="${k<T.i?'d':''}"></i>`).join('');
+  if(T.i<QCM.length){const it=QCM[T.i];
+    app.innerHTML=`<div class="top"><h1>Test de niveau</h1><button class="link" id="q">Quitter</button></div><div class="dots">${dots}</div>
+    <div class="card"><span class="tag">Question ${T.i+1} sur ${QCM.length}</span><p class="prompt">${esc(it.q)}</p>${it.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<button class="link" id="dk">Je ne sais pas</button></div>`;
+    const step=ok=>{T.row=ok?0:T.row+1;T.i=T.row>=3?QCM.length:T.i+1;T.i>=QCM.length&&(T.ok<4||!S)?finishTest():render()};
+    document.getElementById('dk').onclick=()=>step(false);
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;app.querySelectorAll('.opt,#dk').forEach(x=>x.disabled=true);
+      if(k===it.a){T.ok++;b.classList.add('good')}else{T.miss.push(it.t);b.classList.add('bad');app.querySelector(`.opt[data-k="${it.a}"]`).classList.add('good')}
+      const cur=T;setTimeout(()=>{if(T===cur&&view==='test')step(k===it.a)},k===it.a?600:1800)});
+  }else if(T.i<n){const w=T.i-QCM.length;
+    app.innerHTML=`<div class="top"><h1>Test de niveau</h1><button class="link" id="q">Quitter</button></div><div class="dots">${dots}</div>
+    <div class="card"><span class="tag">Expression écrite ${w+1} sur 2</span><p class="prompt">${esc(WRIT[w])}</p><textarea id="ta" placeholder="Écris en anglais…" autocapitalize="sentences"></textarea><button id="nx">${w?'Voir mon niveau':'Suivant'}</button> <button class="link" id="sk">Passer</button></div>`;
+    const ta=document.getElementById('ta');ta.focus();
+    document.getElementById('nx').onclick=()=>{T.w[w]=ta.value.trim();T.i++;T.i>=n?finishTest():render()};
+    document.getElementById('sk').onclick=()=>{T.i++;T.i>=n?finishTest():render()};
+  }
+  const q=document.getElementById('q');if(q)q.onclick=()=>go('home');
+}
+async function finishTest(){
+  app.innerHTML=`<h1>Test de niveau</h1><div class="spin"><i></i>${T.w.some(Boolean)?'Claude lit tes phrases…':'Calcul de ton niveau…'}</div>`;
+  const qIdx=T.ok<=5?0:T.ok<=9?1:T.ok<=12?2:3;let wIdx=qIdx,fb='',tags=[];
+  if(S&&T.w.some(Boolean)){try{
+    const r=await ask(`Tu es un professeur d'anglais pour un francophone. Évalue ces deux productions écrites (niveau CECRL parmi A1, A2, B1, B2, C1).
+Consigne 1 : ${WRIT[0]}\nRéponse 1 : """${T.w[0]||'(vide)'}"""\nConsigne 2 : ${WRIT[1]}\nRéponse 2 : """${T.w[1]||'(vide)'}"""
+Réponds uniquement en JSON : {"level":"A1|A2|B1|B2|C1","feedback_fr":"2 phrases en français, bienveillantes et concrètes, en tutoyant et sans accord qui suppose un genre","tags":["catégories d'erreurs parmi : ${Object.keys(TAGS).join(', ')}"]}`);
+    if(LEVELS.includes(r.level))wIdx=LEVELS.indexOf(r.level);fb=String(r.feedback_fr||'');tags=Array.isArray(r.tags)?r.tags:[];
+  }catch(e){fb=errMsg(e)}}
+  if(view!=='test')return;
+  st.level=LEVELS[Math.floor((qIdx+wIdx)/2)];st.recent=[];
+  for(const t of [...T.miss,...tags])if(TAGS[t])st.errs[t]=(st.errs[t]||0)+1;
+  save();
+  app.innerHTML=`<h1>Ton niveau de départ : ${esc(st.level)}</h1><p class="sub">${esc(LVL_FR[st.level])}</p>
+  <div class="card"><p><strong>Bonnes réponses :</strong> ${T.ok}${T.w.some(Boolean)?` · <strong>Phrases écrites :</strong> niveau ${LEVELS[wIdx]}`:''}</p>${st.level==='A1'?'<p>On part des bases : trois phrases utiles par leçon, à écouter, à répéter puis à retrouver. Aucune connaissance n\'est nécessaire.</p>':''}${fb?`<p>${esc(fb)}</p>`:''}
+  ${weak().length?`<p class="lbl">On va travailler en priorité</p><p>${weak().map(([k])=>esc(TAGS[k])).join(' · ')}</p>`:''}
+  <p class="note">Le niveau s'ajuste tout seul : il monte quand tu réussis presque tout pendant plusieurs leçons, et redescend si c'est trop dur.</p><button id="h">Voir mon tableau de bord</button></div>`;
+  document.getElementById('h').onclick=()=>go('home');
+}
+
+/* ---------- leçon ---------- */
+function dueList(){return st.nb.filter(n=>n.st<3&&!n.p&&n.due<=today()).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(b.k||1)-(a.k||1))}
+async function startReview(){
+  const left=REV_DAY-doneToday(),due=dueList().slice(0,left>0?left:REV_DAY);if(!due.length)return go('home');
+  ses={review:true,items:[],i:0,res:[],theme:'Révisions'};
+  const known=due.filter(n=>n.fr).map(n=>Object.assign(sayIt([n.right,n.fr,'']),{rid:n.id})),far=due.filter(n=>!n.fr);
+  if(!far.length||!S){ses.items=known;return known.length?go('ses'):go('home')}
+  app.innerHTML=`<h1>Révisions</h1><div class="spin"><i></i>Claude prépare tes révisions…</div>`;
+  try{
+    const r=await ask(`Tu es professeur d'anglais. Élève francophone, niveau ${st.level}. Voici ${far.length} erreurs faites il y a quelques jours (forme fautive → forme correcte, règle) :
+${far.map((n,i)=>`${i+1}. "${n.wrong}" → "${n.right}" (${n.tag}) : ${n.why}`).join('\n')}
+${st.level==='A1'||st.level==='A2'?'Phrases à produire très courtes (3 à 7 mots), vocabulaire courant.\n':''}Pour CHACUNE, dans le même ordre, crée un exercice NOUVEAU (autre phrase, autre contexte de voyage ou de vie quotidienne) où l'élève doit produire une phrase complète en anglais qui l'oblige à réutiliser la forme correcte, sans la lui donner. Types : "traduction" (phrase française à traduire) ou "situation".
+Réponds uniquement en JSON : {"items":[{"type":"traduction|situation","audio":"","consigne_fr":"consigne courte","prompt":"le texte à traiter","focus":"la catégorie de l'erreur","hint_fr":"indice court sans donner la réponse","reference":"une bonne réponse"}]}`);
+    ses.items=(Array.isArray(r.items)?r.items:[]).slice(0,far.length).map((it,i)=>Object.assign({},it,{rid:far[i].id})).filter(x=>x.prompt).concat(known);
+    if(!ses.items.length)throw {message:'Claude n\'a pas renvoyé d\'exercice. Réessaie.'};
+    go('ses');
+  }catch(e){app.innerHTML=`<h1>Oups</h1><p>${esc(errMsg(e))}</p><div class="row"><button id="re">Réessayer</button><button class="ghost" id="h">Retour</button></div>`;
+    document.getElementById('re').onclick=startReview;document.getElementById('h').onclick=()=>go('home')}
+}
+async function startSession(){
+  if(easy()){
+    app.innerHTML=`<h1>Leçon</h1><div class="spin"><i></i>Préparation de ta leçon…</div>`;view='wait';
+    const l=await lessonA1(st.theme);ses=Object.assign({i:0,res:[]},l);return go('intro');
+  }
+  ses={items:[],i:0,res:[],theme:st.theme===AUTO?THEMES[1+Math.floor(Math.random()*(THEMES.length-1))]:st.theme};
+  app.innerHTML=`<h1>${esc(ses.theme)}</h1><div class="spin"><i></i>Claude prépare 5 exercices adaptés à tes erreurs…</div>`;
+  const w=weak(3).map(([k])=>k),old=st.nb.slice(0,3).map(n=>`- "${n.wrong}" → "${n.right}" (${n.tag})`).join('\n');
+  try{
+    const r=await ask(`Tu es professeur d'anglais. Élève francophone, niveau ${st.level}, objectif : voyage et vie quotidienne. Thème de la leçon : ${ses.theme}.
+Points faibles à cibler en priorité : ${w.length?w.join(', '):'aucun encore, varie les points'}.
+${old?'Erreurs récentes à faire retravailler (un exercice au moins doit réemployer l\'une d\'elles sans donner la réponse) :\n'+old:''}
+Crée 5 exercices où l'élève doit PRODUIRE une phrase complète en anglais (pas de QCM, pas de mot isolé). Types possibles :
+"traduction" (phrase française naturelle à traduire), "situation" (une situation concrète, l'élève écrit ce qu'il dit), "question" (il doit formuler une question), "transformation" (réécrire une phrase anglaise donnée selon une consigne),
+"oral" (une situation concrète décrite en français dans "prompt" ; l'élève y répond À VOIX HAUTE, comme dans une vraie conversation)${TT?`,
+"ecoute" (compréhension orale : "audio" contient 1 à 3 phrases en anglais, naturelles, au niveau de l'élève, comme une annonce, un serveur ou un agent qui parle ; l'élève les ENTEND sans les voir ; "prompt" est soit une question en français sur ce qu'il a entendu, à laquelle il répond par une phrase en anglais, soit « Écris exactement ce que tu entends. »)`:''}.
+${st.expr.length?'Expressions utiles notées lors de ses conversations, à faire réemployer dans au moins un exercice : '+st.expr.slice(0,5).map(x=>x.en).join(' ; ')+'\n':''}Composition obligatoire : 2 exercices écrits de types différents, 1 exercice "oral"${TT?', 1 exercice "ecoute"':''}, le reste au choix.
+Difficulté adaptée au niveau ${st.level}.${st.level==='A2'?' IMPORTANT : phrases à produire de 4 à 8 mots, vocabulaire courant, une seule difficulté par exercice, audio d\'une seule phrase courte. Donne dans "hint_fr" les deux ou trois mots anglais les moins évidents.':''} Phrases réalistes et utiles en voyage.
+Réponds uniquement en JSON : {"items":[{"type":"traduction|situation|question|transformation|oral|ecoute","audio":"texte anglais à faire entendre (seulement pour ecoute, sinon chaîne vide)","consigne_fr":"consigne courte en français","prompt":"le texte à traiter","focus":"une catégorie parmi : ${Object.keys(TAGS).join(', ')}","hint_fr":"un indice court en français sans donner la réponse","reference":"une bonne réponse en anglais"}]}`,true);
+    ses.items=(Array.isArray(r.items)?r.items:[]).filter(x=>x&&x.prompt).slice(0,5);
+    if(!ses.items.length)throw {message:'Claude n\'a pas renvoyé d\'exercice. Réessaie.'};
+    go('ses');
+  }catch(e){app.innerHTML=`<h1>Oups</h1><p>${esc(errMsg(e))}</p><div class="row"><button id="re">Réessayer</button><button class="ghost" id="h">Retour</button></div>`;
+    document.getElementById('re').onclick=startSession;document.getElementById('h').onclick=()=>go('home')}
+}
+function sesView(){
+  const it=ses.items[ses.i];if(it.local)return localView(it);
+  const n=ses.items.length,dots=ses.items.map((_,k)=>`<i class="${k<ses.i?(ses.res[k]===1?'d':'c'):''}"></i>`).join('');
+  app.innerHTML=`<div class="top"><h1>${esc(ses.theme)}</h1><button class="link" id="q">Quitter</button></div><div class="dots">${dots}</div>
+  <div class="card"><span class="tag">${ses.i+1} / ${n} · ${esc(TAGS[it.focus]||it.type||'')}</span><p class="lbl" style="margin-top:10px">${esc(it.consigne_fr)}</p><p class="prompt">${esc(it.prompt)}</p>
+  ${it.type==='ecoute'?(TT?`<div class="audio"><button id="play">Écouter</button><button class="ghost" id="slow">Plus lentement</button></div>`:`<p class="note">Audio indisponible ici, lis le texte :</p><p class="fix">${esc(it.audio)}</p>`):''}
+  ${it.type==='oral'?`<p class="note">Réponds à voix haute${DI?' avec le bouton Parler':''}. ${DI?'':'Ici le micro de l\'appli n\'est pas disponible : utilise la touche micro du clavier de ton téléphone, réglé en anglais, sinon écris.'}</p>`:''}
+  <button class="link" id="hint">Afficher un indice</button><p id="hintTxt" hidden>${esc(it.hint_fr)}</p>
+  <textarea id="ta" placeholder="Ta phrase en anglais…" autocapitalize="sentences"></textarea>
+  <p id="live"></p><div class="row"><button id="chk">Corriger</button>${DI?`<button class="ghost" id="mic">Parler</button>`:''}${it.easy?'<button class="link" id="idk">Je ne sais pas</button>':''}</div><div id="out"></div></div>`;
+  const ta=document.getElementById('ta'),chk=document.getElementById('chk');curTa=ta;let viaMic=false;if(it.type!=='oral'&&it.type!=='ecoute')ta.focus();
+  const pl=document.getElementById('play'),sl=document.getElementById('slow');
+  if(pl)pl.onclick=()=>say(it.audio,1);if(sl)sl.onclick=()=>say(it.audio,0.75);
+  const mic=document.getElementById('mic');
+  if(mic)mic.onclick=()=>{if(micOn){DI.stop().catch(()=>{});return}viaMic=true;try{TT&&TT.stop()}catch(e){}DI.start({language:'en'}).catch(e=>{const l=document.getElementById('live');if(l)l.textContent=e&&e.code==='not_granted'?'Micro refusé : écris ta réponse.':'Micro indisponible, réessaie ou écris.'})};
+  document.getElementById('q').onclick=()=>go('home');
+  document.getElementById('hint').onclick=e=>{document.getElementById('hintTxt').hidden=false;e.target.hidden=true};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();chk.click()}};
+  const idk=document.getElementById('idk');if(idk)idk.onclick=()=>{idk.hidden=true;ta.value='';judge('')};
+  chk.onclick=()=>judge();
+  async function judge(forced){
+    if(micOn&&DI){try{await DI.stop()}catch(e){}}
+    const ans=forced===''?'':ta.value.trim();if(!ans&&forced!==''){ta.focus();return}
+    chk.disabled=true;ta.readOnly=true;const out=document.getElementById('out');out.innerHTML='<div class="spin"><i></i>Correction…</div>';
+    const target=it.rid&&st.nb.find(x=>x.id===it.rid);
+    try{
+      const quickR=forced===''?{verdict:'faux',corrected:it.reference,explanation_fr:'Pas de souci : relis la phrase à voix haute, elle reviendra en révision.',errors:[{tag:'vocabulaire',wrong:'je ne sais pas',right:it.reference,why_fr:'« '+it.prompt+' » se dit « '+it.reference+' ».',fr:it.easy?it.prompt:''}],target_ok:false}:it.easy?localJudge(it,ans):null;
+      const r=quickR||await ask(`Tu es un professeur d'anglais bienveillant mais exigeant. Élève francophone niveau ${st.level}.
+Exercice (${it.type}) : ${it.consigne_fr}\nTexte : """${it.prompt}"""\n${it.type==='ecoute'?'Audio que l\'élève a ENTENDU sans le lire (compréhension orale) : """'+it.audio+'"""\nSi l\'élève a mal compris le sens ou des mots entendus, utilise la catégorie comprehension.\n':''}${viaMic?'La réponse a été DICTÉE à voix haute puis transcrite automatiquement : ignore ponctuation et majuscules. Si un mot transcrit ressemble phonétiquement au bon mot mais est faux, c\'est sans doute un problème de prononciation : utilise la catégorie prononciation et explique comment le prononcer.\n':''}Réponse attendue possible : """${it.reference}"""\nRéponse de l'élève : """${ans}"""
+Corrige la réponse de l'élève. Accepte toute réponse correcte et naturelle, même différente de la référence. Ignore la ponctuation finale et la majuscule manquante.
+verdict : "juste" (correct et naturel), "presque" (compréhensible, petites fautes ou tournure peu naturelle), "faux" (fautes importantes ou sens incorrect).
+${st.level==='A1'?'Élève en tout début d\'apprentissage : explication très simple, une seule idée, sans jargon grammatical.\n':''}Tutoie l'élève, sans accord qui suppose un genre. Explique en français POURQUOI c'est faux, avec la règle, en comparant au français si utile (faux amis, calques).
+Réponds uniquement en JSON : {"verdict":"juste|presque|faux","corrected":"la phrase de l'élève corrigée au minimum","natural":"la façon la plus naturelle de le dire pour un natif","explanation_fr":"explication courte et claire","errors":[{"tag":"une catégorie parmi : ${Object.keys(TAGS).join(', ')}","wrong":"extrait fautif","right":"correction","why_fr":"règle en une phrase"}],"tip_fr":"une astuce à retenir, ou chaîne vide"${target?',"target_ok":true ou false':''}}
+${ORDER}${target?`\nCet exercice révise une faute précise : "${target.wrong}" → "${target.right}" (${target.why}). "target_ok" vaut true si l'élève maîtrise CE point dans sa réponse, même s'il fait d'autres fautes ; false s'il refait la faute ou évite la tournure.`:''}`);
+      const v=['juste','presque','faux'].includes(r.verdict)?r.verdict:'presque',sc=v==='juste'?1:v==='presque'?0.5:0,errs=Array.isArray(r.errors)?r.errors.slice(0,5):[];
+      ses.res[ses.i]=sc;logResult(sc,errs,it.focus,it,ans,!!it.rid);
+      let hit=null;if(it.rid){const n=st.nb.find(x=>x.id===it.rid);if(n){st.done={d:today(),n:doneToday()+1};n.u=Date.now();hit=v==='juste'||r.target_ok===true;if(hit){n.st++;n.due=n.st>=3?'':dayAdd(GAPS[n.st])}else{n.st=0;n.due=dayAdd(1)}}}
+      save();
+      out.innerHTML=`<div style="margin-top:18px"><div class="verdict v-${v}">${v==='juste'?'Parfait !':v==='presque'?'Presque !':'Pas encore'}</div>
+      ${hit===null?'':`<p class="note">${hit?'Point révisé : réussi'+(v==='juste'?'.':', malgré d\'autres fautes dans la phrase.'):'Point révisé : à revoir demain.'}</p>`}
+      ${v!=='juste'?`<p class="lbl">Correction</p><p class="fix">${esc(r.corrected)}</p>`:''}
+      ${r.natural&&r.natural!==r.corrected?`<p class="lbl">Version la plus naturelle</p><p class="fix">${esc(r.natural)}</p>`:''}
+      ${r.explanation_fr?`<p class="lbl">Pourquoi</p><p>${esc(r.explanation_fr)}</p>`:''}
+      ${errs.map(e=>`<div class="err"><s>${esc(e.wrong)}</s> → <strong>${esc(e.right)}</strong><br><span class="note">${esc(TAGS[e.tag]||'')}</span> ${esc(e.why_fr)}</div>`).join('')}
+      ${r.tip_fr?`<p class="lbl">À retenir</p><p>${esc(r.tip_fr)}</p>`:''}
+      ${it.type==='ecoute'?`<p class="lbl">Ce qui était dit</p><p class="fix">${esc(it.audio)}</p>`:''}
+      ${TT?`<div class="audio"><button class="ghost" id="hear">Écouter la bonne version</button>${it.type==='ecoute'?'<button class="ghost" id="hear2">Réécouter l\'audio</button>':''}</div>`:''}
+      <button id="nx" style="margin-top:10px">${ses.i<n-1?'Phrase suivante':'Terminer la leçon'}</button></div>`;
+      chk.hidden=true;if(mic)mic.hidden=true;if(idk)idk.hidden=true;
+      const h1=document.getElementById('hear'),h2=document.getElementById('hear2');if(h1)h1.onclick=()=>say(r.natural||r.corrected||it.reference,0.9);if(h2)h2.onclick=()=>say(it.audio,0.85);
+      const nx=document.getElementById('nx');nx.focus();nx.onclick=nextItem;
+    }catch(e){out.innerHTML=`<p class="v-faux">${esc(errMsg(e))}</p>`;chk.disabled=false;ta.readOnly=false}
+  }
+}
+function finishSession(){
+  for(const p of ses.intro||[])st.learn[p[0]]=(st.learn[p[0]]||0)+1;
+  st.sessions++;const newDay=markDay(),lv=adjustLevel();save();
+  const sc=ses.res.reduce((a,b)=>a+(b||0),0);ses.summary={sc,n:ses.items.length,newDay,lv};go('end');
+}
+function endView(){
+  const m=ses.summary,w=weak(3);
+  app.innerHTML=`<h1>Leçon terminée</h1><p class="sub">${esc(ses.theme)}</p>
+  <div class="pass"><div><small>Score</small><b>${m.sc} / ${m.n}</b><small style="margin-top:6px">« Presque » compte pour un demi-point</small></div><div class="stub"><small>Série</small><b class="lvl">${st.streak} ${st.streak>1?'jours':'jour'}</b><small>${m.newDay?'Série mise à jour, à demain !':'Déjà comptée aujourd\'hui'}</small></div></div>
+  ${m.lv==='up'?`<div class="card"><strong>Niveau supérieur : ${esc(st.level)}.</strong> Tes résultats récents sont excellents, les exercices vont être un peu plus difficiles.</div>`:''}
+  ${m.lv==='down'?`<div class="card"><strong>On consolide en ${esc(st.level)}.</strong> Quelques leçons plus accessibles pour solidifier les bases.</div>`:''}
+  ${w.length?`<h2>Prochaine leçon : on insiste sur</h2><p>${w.map(([k])=>esc(TAGS[k])).join(' · ')}</p>`:''}
+  <div class="row" style="margin-top:20px"><button id="again">Encore une leçon</button><button class="ghost" id="h">Tableau de bord</button></div>`;
+  document.getElementById('again').onclick=startSession;document.getElementById('h').onclick=()=>go('home');
+}
+/* ---------- conversation ---------- */
+let C=null;
+function startChat(topic){
+  const th=topic?'Ma vie en ce moment':st.theme===AUTO?'Conversation libre':st.theme;
+  C={theme:th,topic:topic||'',h:[],busy:false,turns:0,score:0,counted:false};go('chat');botTurn();
+}
+const PREP=[
+ {k:'act',q:'Ces derniers jours, tu as…',multi:true,o:['Vu la famille ou des amis','Fait une promenade','Cuisiné','Jardiné','Lu un livre','Regardé un film ou une série','Écouté de la musique','Fait des courses','Fait du sport','Voyagé ou fait une sortie','Travaillé']},
+ {k:'avis',q:'Ton ressenti ?',multi:false,o:["J'ai adoré",'Plutôt bien','Avis partagé',"Je n'ai pas aimé","J'en suis au début"]},
+ {k:'but',q:'Tu as envie de…',multi:false,o:['Raconter ce que tu as fait','Donner ton avis et débattre','Recommander quelque chose','Juste discuter tranquillement']}];
+let P={act:[],avis:'',but:'',detail:''};
+function prepView(){
+  app.innerHTML=`<div class="top"><h1>Avant de discuter</h1><button class="link" id="q">Retour</button></div><p class="sub">Trois questions rapides pour que la conversation parte de ta vie à toi.</p>
+  ${PREP.map(g=>`<h2>${esc(g.q)}</h2><p class="note" style="margin:-6px 0 0">${g.multi?'Plusieurs choix possibles':'Un choix'}</p><div class="chips">${g.o.map(o=>`<button class="chip ${(g.multi?P[g.k].includes(o):P[g.k]===o)?'sel':''}" data-g="${g.k}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`).join('')}
+  <h2>Lequel ? <span class="note">(facultatif)</span></h2><textarea id="det" style="min-height:64px" placeholder="Ex. : un gâteau au chocolat, une balade au bord de la mer…"></textarea>
+  <button id="ok" ${P.act.length?'':'disabled'}>Lancer la conversation</button>`;
+  const det=document.getElementById('det');det.value=P.detail;det.oninput=()=>{P.detail=det.value};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=PREP.find(x=>x.k===b.dataset.g),o=b.dataset.o;
+    if(g.multi)P.act=P.act.includes(o)?P.act.filter(x=>x!==o):[...P.act,o];else P[g.k]=P[g.k]===o?'':o;prepView()});
+  document.getElementById('q').onclick=()=>go('home');
+  document.getElementById('ok').onclick=()=>startChat(`Ces derniers jours, l'élève a : ${P.act.join(', ')}.${P.detail.trim()?' Précisions de l\'élève : '+P.detail.trim().slice(0,300)+'.':''}${P.avis?' Son ressenti : '+P.avis+'.':''}${P.but?' Il a envie de : '+P.but.toLowerCase()+'.':''}`);
+}
+const ORDER='Dans "errors", classe les fautes de la plus gênante pour être compris à la moins gênante. "wrong" est un extrait exact de la réponse de l\'élève : ne crée pas d\'entrée pour une information absente.';
+const SCHEMA=`{"reply":"ta réplique en anglais (1 à 3 phrases courtes, naturelles, termine souvent par une question pour relancer)","reply_fr":"traduction française de ta réplique","aide":[{"en":"une réponse possible, très courte, que l'élève pourrait dire","fr":"sa traduction"}],"correction":{"verdict":"juste|presque|faux","corrected":"la dernière phrase de l'élève corrigée (vide si juste)","explanation_fr":"explication courte en français de la faute principale (vide si juste)","errors":[{"tag":"une catégorie parmi : ${Object.keys(TAGS).join(', ')}","wrong":"...","right":"...","why_fr":"..."}]}}`;
+async function botTurn(){
+  C.busy=true;chatView();
+  const hist=C.h.filter(m=>!m.redo).slice(-14).map(m=>(m.who==='bot'?'Toi':'Élève')+' : '+m.text).join('\n');
+  const first=!C.h.length;
+  try{
+    const r=await ask(`Tu joues un interlocuteur anglophone natif dans une conversation orale avec un élève francophone de niveau ${st.level} qui veut parler anglais en voyage et au quotidien.
+Situation : ${C.topic?'conversation amicale et naturelle, comme entre amis anglophones. Fais parler l\'élève de ce qu\'il a fait récemment, à partir de ces infos (données en français) : '+C.topic+' Pose des questions ouvertes et précises sur ce sujet, réagis avec intérêt, partage un peu ton propre avis. Si l\'élève a coché plusieurs activités, commence par une et passe à une autre plus tard':C.theme==='Conversation libre'?'conversation libre et amicale, comme avec un nouveau collègue ou un voisin anglais ; propose un sujet du quotidien':C.theme+' ; joue le rôle de la personne que l\'élève rencontrerait (réceptionniste, serveur, pharmacien, passant…) et crée une petite situation réaliste'}.
+Parle uniquement anglais dans "reply", adapté au niveau ${st.level}, sans corriger l'élève dans "reply" (reste dans le rôle). La correction va dans "correction".
+${st.level==='A1'?'Élève en tout début d\'apprentissage : "reply" = UNE phrase de 3 à 7 mots avec des mots très courants, une seule question simple à la fois. Mets 3 réponses possibles dans "aide". Accepte les réponses d\'un ou deux mots : ne les compte pas comme des fautes.':st.level==='A2'?'Répliques de 10 mots maximum. Mets 2 réponses possibles dans "aide".':'Laisse "aide" vide.'}
+${first?'C\'est le début : ouvre la conversation (présente brièvement la situation dans ta réplique). Mets "correction" à null.':'Conversation jusqu\'ici :\n'+hist+'\nLa dernière réplique de l\'élève a été dite à voix haute puis transcrite automatiquement : ignore ponctuation et majuscules ; un mot qui ressemble phonétiquement au bon mot relève de la catégorie prononciation. Corrige seulement les vraies fautes et les tournures pas naturelles.'}
+Réponds uniquement en JSON : ${SCHEMA}
+${ORDER}`);
+    const c=r.correction&&typeof r.correction==='object'?r.correction:null;
+    if(c&&C.h.length){const me=C.h[C.h.length-1];const v=['juste','presque','faux'].includes(c.verdict)?c.verdict:'juste';me.cor={v,corrected:String(c.corrected||''),exp:String(c.explanation_fr||'')};
+      const errs=Array.isArray(c.errors)?c.errors.slice(0,4):[];const sc=v==='juste'?1:v==='presque'?0.5:0;C.score+=sc;C.turns++;
+      logResult(sc,errs,null,{prompt:'Conversation : '+C.theme},me.text);
+      if(C.turns>=5&&!C.counted){C.counted=true;st.sessions++;markDay()}
+      save()}
+    const text=String(r.reply||'Sorry, could you say that again?'),bm={who:'bot',text,fr:String(r.reply_fr||''),aide:(Array.isArray(r.aide)?r.aide:[]).filter(x=>x&&x.en).slice(0,3).map(x=>({en:String(x.en).slice(0,120),fr:String(x.fr||'').slice(0,120)}))};
+    const lc=C.h.length?C.h[C.h.length-1].cor:null;
+    if(lc&&lc.v!=='juste'&&lc.corrected){C.pending=bm;C.redo={target:lc.corrected,tries:0,shown:st.level==='A1'};C.busy=false;chatView();return}
+    C.h.push(bm);C.busy=false;chatView();say(text,0.95);
+  }catch(e){C.busy=false;C.err=errMsg(e);chatView();C.err=null}
+}
+const norm=t=>String(t).toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+async function redoTry(t){
+  const conv=C,rd=C.redo,said=[...C.h].reverse().find(m=>m.who==='me'&&!m.redo),a=norm(t);let ok=a===norm(rd.target),why='';
+  if(!ok&&a!==norm(said.text)){
+    C.busy=true;chatView();
+    try{
+      const r=await ask(`Un élève francophone d'anglais (niveau ${st.level}) doit redire correctement une phrase fautive.
+Sa phrase de départ : """${said.text}"""\nCorrection attendue : """${rd.target}"""\nCe qu'il vient de redire : """${t}"""
+La phrase a pu être dictée : ignore majuscules, ponctuation, contractions, chiffres écrits en lettres et hésitations (uh, um). Accepte une autre formulation si elle est correcte en anglais et garde le même sens. Refuse s'il reste la moindre faute de grammaire (temps, accord, article, préposition, pluriel, ordre des mots) ou de vocabulaire, même petite.
+Réponds uniquement en JSON : {"ok":true ou false,"why_fr":"si refusé : un indice d'une phrase en français sur ce qui cloche encore, sans donner la phrase correcte ; sinon chaîne vide"}`);
+      ok=r.ok===true;why=ok?'':String(r.why_fr||'');
+    }catch(e){conv.busy=false;if(view!=='chat'||C!==conv)return;C.err='Je n\'ai pas pu vérifier ta phrase, renvoie-la. '+errMsg(e);const ta=document.getElementById('cta');if(ta&&!ta.value)ta.value=t;chatView();C.err=null;return}
+    conv.busy=false;
+  }else if(!ok)why='C\'est la même phrase qu\'au départ : la faute y est encore.';
+  rd.tries++;conv.h.push({who:'me',text:t,redo:ok?'ok':'ko',why});
+  const next=ok||rd.tries>=2?conv.pending:null;if(next){conv.h.push(next);conv.pending=null;conv.redo=null}
+  if(view!=='chat'||C!==conv)return;
+  chatView();if(next)say(next.text,0.95);
+}
+async function endChat(){
+  hush();if(!C||C.turns<2)return go('home');
+  view='bilan';app.innerHTML=`<h1>Bilan de la conversation</h1><div class="spin"><i></i>Claude fait le point…</div>`;
+  const tr=C.h.filter(m=>!m.redo).map(m=>(m.who==='bot'?'Interlocuteur : ':'Élève : ')+m.text+(m.cor&&m.cor.v!=='juste'?' [correction : '+m.cor.corrected+']':'')).join('\n');
+  try{
+    const r=await ask(`Tu es professeur d'anglais. Voici une conversation orale (transcrite) entre un élève francophone de niveau ${st.level} et un interlocuteur anglophone :
+${tr.slice(-6000)}
+Fais le bilan. Réponds uniquement en JSON : {"recurrent":[{"titre_fr":"nom court de l'erreur récurrente","exemple":"ce que l'élève a dit","correction":"forme correcte","conseil_fr":"règle ou astuce en une phrase"}],"expressions":[{"en":"expression anglaise utile et naturelle liée à cette conversation, que l'élève n'a pas utilisée","fr":"traduction"}],"bravo_fr":"une phrase sur ce qu'il a bien réussi"}
+Au plus 3 erreurs récurrentes (moins s'il y en a moins ; tableau vide si aucune), exactement 5 expressions.`);
+    const rec=(Array.isArray(r.recurrent)?r.recurrent:[]).slice(0,3),ex=(Array.isArray(r.expressions)?r.expressions:[]).slice(0,5).filter(x=>x&&x.en).map(x=>({en:String(x.en).slice(0,120),fr:String(x.fr||'').slice(0,160),d:today()}));
+    st.expr=[...ex,...st.expr].slice(0,40);save();
+    app.innerHTML=`<div class="top"><h1>Bilan de la conversation</h1></div><p class="sub">${esc(C.theme)} · ${C.turns} répliques</p>
+    ${r.bravo_fr?`<div class="card">${esc(r.bravo_fr)}</div>`:''}
+    <h2>Tes erreurs récurrentes</h2>${rec.length?rec.map(e=>`<div class="err"><strong style="color:var(--ink)">${esc(e.titre_fr)}</strong><br><s>${esc(e.exemple)}</s> → <strong>${esc(e.correction)}</strong><br><span class="note">${esc(e.conseil_fr)}</span></div>`).join(''):'<p>Aucune erreur qui revient. Bravo.</p>'}
+    <h2>5 expressions à réutiliser</h2><ul class="nb">${ex.map((x,i)=>`<li><strong>${esc(x.en)}</strong>${TT?` <button class="mini link" data-x="${i}">Écouter</button>`:''}<br><span class="note">${esc(x.fr)}</span></li>`).join('')}</ul>
+    <p class="note">Ces expressions reviendront dans tes prochaines leçons.</p><button id="h" style="margin-top:16px">Tableau de bord</button>`;
+    app.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>say(ex[+b.dataset.x].en,0.9));
+  }catch(e){app.innerHTML=`<h1>Bilan indisponible</h1><p>${esc(errMsg(e))}</p><button id="h">Tableau de bord</button>`}
+  document.getElementById('h').onclick=()=>go('home');
+}
+function chatView(){
+  if(view!=='chat')return;
+  const old=document.getElementById('cta'),draft=old?old.value:'';
+  const hid=C.redo&&!C.redo.tries&&!C.redo.shown?C.h.map(m=>m.who==='me'&&!m.redo).lastIndexOf(true):-1; /* correction masquée au premier essai */
+  app.innerHTML=`<div class="top"><h1>${esc(C.theme)}</h1><button class="link" id="q">Terminer</button></div>
+  <p class="sub">${C.turns} réplique${C.turns>1?'s':''} · ${C.turns>=5?'série du jour validée':'série validée à 5 répliques'}</p>
+  <div class="msgs">${C.h.map((m,i)=>m.who==='bot'?`<div class="b bot">${esc(m.text)}<div>${TT?`<button class="mini" data-say="${i}">Réécouter</button>`:''}<button class="mini" data-fr="${i}">Voir en français</button></div><div class="fr" id="fr${i}" hidden>${esc(m.fr)}</div></div>${i===C.h.length-1&&!C.busy&&m.aide&&m.aide.length?`<details class="aide" ${st.level==='A1'?'open':''}><summary>Idées de réponse</summary>${m.aide.map((x,k)=>`<button class="opt" data-aide="${k}">${esc(x.en)}<br><span class="note" style="margin:0">${esc(x.fr)}</span></button>`).join('')}</details>`:''}`
+    :m.redo?`<div class="b me">${esc(m.text)}</div><div class="cor ${m.redo==='ok'?'ok':''}">${m.redo==='ok'?'Bien redit !':'Pas tout à fait… '+esc(m.why||'')}</div>`:`<div class="b me">${esc(m.text)}</div>${m.cor?(m.cor.v==='juste'?'<div class="cor ok">Correct</div>':`<div class="cor">${i===hid?'<strong>Il y a une faute ici.</strong>':`<strong>${esc(m.cor.corrected)}</strong>`}<br>${esc(m.cor.exp)}</div>`):''}`).join('')}
+  ${C.redo?`<div class="card" style="margin:0"><strong>À toi de te corriger :</strong> ${C.redo.tries?'dernier essai, avec la correction sous les yeux':'redis ta phrase correctement'+(C.redo.shown?'':', de mémoire')}. La conversation continue ensuite.${hid>=0?'<br><button class="link" id="showCor">Voir la correction</button>':''}</div>`:''}
+  ${C.busy?'<div class="spin"><i></i>…</div>':''}${C.err?`<p class="v-faux">${esc(C.err)}${C.redo?'':' <button class="mini" id="retry">Réessayer</button>'}</p>`:''}</div>
+  <div class="composer"><p id="live"></p><textarea id="cta" placeholder="${DI?'Appuie sur Parler, ou écris…':'Écris ou utilise la dictée du clavier (en anglais)…'}" autocapitalize="sentences"></textarea>
+  <div class="row">${DI?`<button id="mic" class="${micOn?'rec':''}">${micOn?'Stop et envoyer':'Parler'}</button>`:''}<button class="${DI?'ghost':''}" id="send" ${C.busy?'disabled':''}>Envoyer</button></div>
+  ${DI?'':'<p class="note">Pour parler : ouvre l\'appli dans Chrome, ou utilise la touche micro du clavier réglé en anglais.</p>'}</div>`;
+  const ta=document.getElementById('cta');ta.value=draft;curTa=ta;
+  document.getElementById('q').onclick=endChat;
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(C.h[+b.dataset.say].text,0.9));
+  app.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{document.getElementById('fr'+b.dataset.fr).hidden=false;b.hidden=true});
+  app.querySelectorAll('[data-aide]').forEach(b=>b.onclick=()=>{const x=C.h[C.h.length-1].aide[+b.dataset.aide];ta.value=x.en;say(x.en,0.85)});
+  const rt=document.getElementById('retry');if(rt)rt.onclick=botTurn;
+  const sc=document.getElementById('showCor');if(sc)sc.onclick=()=>{C.redo.shown=true;chatView()};
+  const send=async()=>{if(C.busy)return;if(micOn&&DI){try{await DI.stop()}catch(e){}}const t=ta.value.trim();if(!t)return;ta.value='';if(C.redo)return redoTry(t);C.h.push({who:'me',text:t});botTurn()};
+  document.getElementById('send').onclick=send;
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  const mic=document.getElementById('mic');
+  if(mic)mic.onclick=()=>{if(micOn){send();return}try{TT&&TT.stop()}catch(e){}DI.start({language:'en'}).catch(e=>{const l=document.getElementById('live');if(l)l.textContent=e&&e.code==='not_granted'?'Micro refusé : écris ta réponse.':'Micro indisponible, réessaie ou écris.'})};
+  const last=app.querySelector('.msgs').lastElementChild;if(last)last.scrollIntoView({block:'nearest'});
+}
+function nbView(){
+  app.innerHTML=`<div class="top"><h1>Carnet d'erreurs</h1><button class="link" id="h">Retour</button></div><p class="sub">${st.nb.filter(n=>n.st<3&&!n.p).length} en révision, ${st.nb.filter(n=>n.st>=3).length} acquises, ${st.nb.filter(n=>n.st<3&&n.p).length} mises de côté. Au plus ${NEW_DAY} nouvelles fautes par jour entrent en révision ; une faute mise de côté y entre si tu la refais.</p>
+  ${st.expr.length?`<h2>Expressions à réutiliser</h2><ul class="nb">${st.expr.slice(0,15).map(x=>`<li><strong>${esc(x.en)}</strong><br><span class="note">${esc(x.fr)}</span></li>`).join('')}</ul><h2>Fautes</h2>`:''}
+  ${st.nb.length?`<ul class="nb">${st.nb.map(n=>`<li><span class="tag">${esc(TAGS[n.tag]||n.tag)}</span> <span class="note">${esc(n.d)} · ${n.st>=3?'acquise':n.p?'mise de côté':'révision '+(n.st||0)+'/3, le '+esc(String(n.due||'').split('-').reverse().join('/'))}</span><div class="err"><s>${esc(n.wrong)}</s> → <strong>${esc(n.right)}</strong><br>${esc(n.why)}</div><span class="note">${esc(n.ctx)}</span>${n.p&&n.st<3?`<br><button class="link" data-in="${esc(n.id)}">Mettre en révision</button>`:''}</li>`).join('')}</ul>`:'<p>Aucune erreur enregistrée pour l\'instant.</p>'}`;
+  app.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{const n=st.nb.find(x=>x.id===b.dataset.in);if(!n)return;n.p=0;n.st=0;n.due=today();n.u=Date.now();save();const y=scrollY;nbView();scrollTo(0,y)});
+  document.getElementById('h').onclick=()=>go('home');
+}
+init();
+}
+</script>
+</body>
+</html>
