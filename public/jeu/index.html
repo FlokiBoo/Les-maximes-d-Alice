@@ -145,11 +145,11 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <h1>Orbes et Gardiens</h1><p class="tag">Défends Hotaru-mura, le village des lucioles, contre les Yokai de la prairie.</p>
 <h2>Choisis ton monde</h2>
 <div class="worlds">
-<div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Monde 1 · Le Salon</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
-<div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>Monde 2 · La Prairie</h3><p id="rec1"></p><div class="row" id="w1b"></div></div>
-<div class="world"><canvas id="th3" width="480" height="300"></canvas><h3>Monde 3 · Le Port en feu</h3><p id="rec2"></p><div class="row" id="w2b"></div></div>
-<div class="world"><canvas id="th4" width="480" height="300"></canvas><h3>Monde 4 · La Montagne enneigée</h3><p id="rec3"></p><div class="row" id="w3b"></div></div>
-<div class="world"><canvas id="th5" width="480" height="300"></canvas><h3>Monde 5 · Le Volcan</h3><p id="rec4"></p><div class="row" id="w4b"></div></div>
+<div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Le Salon (ancien prototype)</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
+<div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>Monde 1 · La Prairie</h3><p id="rec1"></p><div class="row" id="w1b"></div></div>
+<div class="world"><canvas id="th3" width="480" height="300"></canvas><h3>Monde 2 · Le Port en feu</h3><p id="rec2"></p><div class="row" id="w2b"></div></div>
+<div class="world"><canvas id="th4" width="480" height="300"></canvas><h3>Monde 3 · La Montagne enneigée</h3><p id="rec3"></p><div class="row" id="w3b"></div></div>
+<div class="world"><canvas id="th5" width="480" height="300"></canvas><h3>Monde 4 · Le Volcan</h3><p id="rec4"></p><div class="row" id="w4b"></div></div>
 </div>
 <div class="howto"><details><summary>Comment jouer</summary><p><button id="tutoAgain">Revoir le tutoriel</button></p><ul>
 <li>Les Yokai sortent de la faille et suivent le chemin de terre jusqu’au village de Hotaru-mura. Protège-le !</li>
@@ -1561,7 +1561,7 @@ function showModal(){
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'Monde 2 terminé'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}<p> Tu peux continuer en mode libre, avec des vagues de plus en plus dures.</p><div class="row"><button class="main" id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
+  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}<p> Tu peux continuer en mode libre, avec des vagues de plus en plus dures.</p><div class="row"><button class="main" id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
   $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
   $('mAgain').onclick=restart;
  }else{
