@@ -117,6 +117,11 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 #rot{display:none;background:var(--acc);color:#2a2000;font-weight:700;text-align:center;border-radius:10px;padding:3px 8px;margin:4px 12px 0;font-size:12px}
 @media (orientation:portrait) and (max-width:620px){#rot{display:block}}
 #modal>div{max-height:100%;overflow:auto}
+@media (orientation:portrait) and (max-width:760px){#tip{z-index:12;position:fixed;top:auto;bottom:8px;left:8px;right:8px;width:auto;max-width:none;font-size:13px;padding:8px 10px}#tip button{min-height:34px;font-size:13px}}
+@media (orientation:portrait) and (max-width:620px){main{padding:4px 6px 16px;gap:6px}.stage{position:sticky;top:0;z-index:4}
+ aside{padding:8px;gap:6px}aside>.row{order:0;gap:5px}aside>#sel{order:1}aside>#shop{order:2}aside>#pdesc{order:3}
+ aside button{min-height:34px;font-size:13px;padding:0 9px}aside .row label{min-height:34px;font-size:12px}#go{flex:1 1 100%}
+ #shop{gap:5px}.card{padding:5px 6px!important;gap:5px!important}}
 @media (max-width:620px){.hud{bottom:4px;left:4px;gap:4px}.hud span{font-size:12px!important;padding:1px 8px!important;border-width:2px!important}#modal{position:fixed;z-index:10;padding:10px}#modal>div{max-height:calc(100dvh - 20px);padding:14px;gap:8px}#modal h3{font-size:22px}#modal canvas{width:90px;height:90px}
  #shop{grid-template-columns:repeat(2,minmax(0,1fr))!important}.card b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:13px!important}.card .price{font-size:12px!important}}
 /* Téléphone en paysage : plateau à gauche sur toute la hauteur, gardiens en colonne à droite */
@@ -1516,7 +1521,7 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
 function xpBox(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.round(100*(PROG.xp-a)/(z-a));return`<div class="xpb"><b>+${Math.round(S.xpRun||0)} XP</b> · Niveau ${L} · ${PROG.orbs} Orbe${PROG.orbs>1?'s':''}<div class="bar"><i style="width:${pc}%"></i></div></div>`}
 function showModal(){
  const m=$('modal'),b=$('mbox');
- if(!S.modal){m.hidden=true;b.dataset.k='';return}
+ if(!S.modal){m.hidden=true;b.dataset.k='';const st=document.querySelector('.stage');if(st)st.style.zIndex='';return}
  if(b.dataset.k===S.modal&&!m.hidden)return;
  b.dataset.k=S.modal;m.hidden=false;
  b.className=S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'?'wide':'';
@@ -1578,6 +1583,7 @@ function showModal(){
   $('mAgain').onclick=restart;
  }
  if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{S.modal=null;showModal()};b.prepend(x)}
+ {const st=document.querySelector('.stage');if(st)st.style.zIndex=m.hidden?'':'11'}
  m.classList.toggle('full',S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
 }
 function restart(){if(S.wave>0&&!S.logged)logRun('abandon');setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
