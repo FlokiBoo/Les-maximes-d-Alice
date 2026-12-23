@@ -4,7 +4,7 @@
 (() => {
   const ANCIENNE = 'https://les-maximes-d-alice.vercel.app', NOUVELLE = 'https://atelier-de-maxime.vercel.app', MARQUE = '#transfert=';
   const JEUX = [
-    { cles: /^pattes-/, repere: 'pattes-salves', valeurs: m => [m.total, m.maj] },
+    // Pattes & Légendes est absent exprès : sa progression repart de zéro à la nouvelle adresse
     { cles: /^(og\.|orbes2\.)/, repere: 'orbes2.prog', valeurs: m => [m.xp, m.orbs] },
   ];
   if (location.origin === ANCIENNE) {

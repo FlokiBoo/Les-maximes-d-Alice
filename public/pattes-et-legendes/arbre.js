@@ -123,7 +123,9 @@ COMPETENCES.cime = { nom: 'La Cime', img: 'w_soleil', texte: 'Tous les dégâts 
 
 // ================= Mémoire =================
 // Elle reste d'une visite à l'autre : dans le navigateur, et dans la page elle-même quand elle le permet.
-let memoire = { v: VERSION_ARBRE, total: 0, vague: 0, parties: 0, maj: 0, arbre: {} }, stockage = null;
+// ERE : l'augmenter remet tout le monde à zéro, car une progression d'une ère précédente est ignorée (remise à zéro demandée le 23/12/2026)
+const ERE = 1;
+let memoire = { ere: ERE, v: VERSION_ARBRE, total: 0, vague: 0, parties: 0, maj: 0, arbre: {} }, stockage = null;
 const rang = k => memoire.arbre[k] || 0;
 // Effet total : ces effets-là se multiplient d'un rang à l'autre, les autres s'additionnent
 const MULTIPLIE = new Set(['degats', 'vie', 'xp', 'aimant', 'allure', 'armure', 'contact', 'distance', 'magie', 'orbite', 'vif_contact', 'vif_distance', 'vif_magie', 'zoneMagie', 'brulure', 'fruits', 'verger', 'seveVite', 'ultime', 'cadence', 'zone', 'seismeVite', 'bouclierVite', 'frappe', 'roulade']);
@@ -138,15 +140,14 @@ const ouverte = k => !COMPETENCES[k].de.length || COMPETENCES[k].de.some(rang);
 const complete = k => rang(k) >= COMPETENCES[k].rangs;
 const achetable = k => !complete(k) && ouverte(k) && points() >= COMPETENCES[k].prix;
 function fusionner(m) {
-  if (!m) return; for (const k of ['total', 'vague', 'parties']) memoire[k] = Math.max(memoire[k], +m[k] || 0);
+  if (!m || m.ere !== ERE) return; for (const k of ['total', 'vague', 'parties']) memoire[k] = Math.max(memoire[k], +m[k] || 0);
   if (m.arbre && m.v === VERSION_ARBRE && (+m.maj || 0) > memoire.maj) { memoire.maj = +m.maj; memoire.arbre = {}; for (const k in COMPETENCES) if (+m.arbre[k] > 0) memoire.arbre[k] = Math.min(+m.arbre[k], COMPETENCES[k].rangs); }
   if (points() < 0) memoire.arbre = {}; talents = {};
 }
 function garderMemoire() { try { localStorage.setItem('pattes-salves', JSON.stringify(memoire)); } catch (e) { /* stockage refusé */ } if (stockage) stockage.set({ ...memoire, arbre: { ...memoire.arbre } }).catch(() => { /* hors ligne : la copie du navigateur suffit */ }); }
 async function lireMemoire() {
   try { fusionner(JSON.parse(localStorage.getItem('pattes-salves'))); } catch (e) { /* rien d'enregistré */ }
-  // Lien personnel pour apporter ses points sur un autre site : #reprise=points.record.parties (une seule fois, sans effet si on a déjà mieux)
-  const lien = /^#reprise=(\d{1,5})\.(\d{1,4})\.(\d{1,5})$/.exec(location.hash); if (lien) { fusionner({ total: lien[1], vague: lien[2], parties: lien[3] }); garderMemoire(); history.replaceState(null, '', location.pathname); }
+  if (location.hash.startsWith('#reprise=')) history.replaceState(null, '', location.pathname); // ancien lien qui rendait des points : sans effet
   try {
     if (!window.claude || !window.claude.use) return; const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return;
     const d = db.doc(`data/users/${id}/progres`), s = await d.get(); if (s.exists) fusionner(s.data()); stockage = d; classeur = p => db.doc(`data/users/${id}/${p}`); envoyerParties(); if (memoire.total && etat !== 'jeu') garderMemoire(); remplirSouvenirs(); if (!$('arbre').hidden) majArbre();
