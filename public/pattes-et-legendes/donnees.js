@@ -200,7 +200,7 @@ const EFFETS = { sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }
 const CHANCES = { depart: 3, famille: 3, autre: 0.7, pour: 3.2, contre: 0.25, tous: 1.3, suite: 6, paire: 3 }; // poids de chaque objet dans le tirage des cartes
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 j'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-23 k'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent' };
 

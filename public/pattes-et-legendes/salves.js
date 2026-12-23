@@ -127,6 +127,8 @@ function tirage() {
   const poids = c => { if (c.t === 'bonus') { const q = BONUS[c.k].pour; return (q ? (q.includes(monArme) ? CHANCES.pour : CHANCES.contre) : CHANCES.tous); }
     const a = ARMES[c.k], l = armes[c.k] || 0; return (a.classe ? CHANCES.depart : a.de || affine(c.k) ? CHANCES.famille : CHANCES.autre) * (l ? CHANCES.suite : 1) * (l > 1 && l < niveauFusion() ? CHANCES.paire : 1); };
   L.push(...montrerPaires(pairesPretes().slice(0, 2)));
+  // Une arme prête attend une partenaire : l'arme la plus avancée parmi les autres est toujours proposée
+  if (!L.length && pretes().length) { const c = A.filter(k => armes[k] > 1 && !ARMES[k].de && armes[k] < niveauFusion()).sort((a, b) => armes[b] - armes[a] || Math.random() - 0.5)[0]; if (c) { L.push({ t: 'arme', k: c }); A.splice(A.indexOf(c), 1); } }
   const T = [...A.map(k => ({ t: 'arme', k })), ...B.map(k => ({ t: 'bonus', k }))].map(c => ({ c, p: poids(c) }));
   while (L.length < n && T.length) { let r = Math.random() * T.reduce((s, q) => s + q.p, 0), i = 0; while (i < T.length - 1 && (r -= T[i].p) > 0) i++; L.push(T.splice(i, 1)[0].c); }
   return L.sort(() => Math.random() - 0.5);
@@ -138,10 +140,10 @@ function proposer(fusion) {
   choix.L.forEach((c, i) => {
     const D = c.t === 'bonus' ? BONUS[c.k] : c.t === 'attendre' ? { ...ARMES[c.k], nom: 'Pas maintenant', texte: 'Tu gardes tes armes séparées. Une fusion te sera reproposée à chaque niveau.' } : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, duo = c.t === 'arme' && !D.de && l + 1 >= niveauFusion() - 1 && l < niveauFusion(), b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
     const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
-    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : c.t === 'attendre' ? 'Plus tard' : l ? `Niveau ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
+    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : c.t === 'attendre' ? 'Plus tard' : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
     if (c.t === 'bonus' && D.pour) { const z = e('span', 'familles'), x = document.createElement('span'), oui = D.pour.includes(monArme); x.className = `famille ${DEPARTS[D.pour[0]].famille}${oui ? ' oui' : ''}`; x.textContent = oui ? 'Pour ta classe' : `Plutôt ${DEPARTS[D.pour[0]].style.toLowerCase()}`; z.append(x); }
     if (c.t === 'arme' || c.t === 'fusion') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
-    if (c.t === 'fusion') e('span', 'duo', `Réunit ${ARMES[D.de[0]].nom} et ${ARMES[D.de[1]].nom}. Dégâts +50 %.`); else if (duo) e('span', 'duo', `Au niveau ${niveauFusion()}, fusionne avec n'importe quelle autre arme de niveau ${niveauFusion()}.`); e('kbd', 'touche', String(i + 1));
+    if (c.t === 'fusion') e('span', 'duo', `Réunit ${ARMES[D.de[0]].nom} et ${ARMES[D.de[1]].nom}. Dégâts +50 %.`); else if (duo && l + 1 === niveauFusion() && pretes(c.k).length) e('span', 'duo', `Fusion tout de suite avec ${pretes(c.k).slice(0, 2).map(k => ARMES[k].nom).join(' ou ')}.`); else if (duo) e('span', 'duo', `Au niveau ${niveauFusion()}, fusionne avec n'importe quelle autre arme de niveau ${niveauFusion()}.`); e('kbd', 'touche', String(i + 1));
     b.onclick = () => prendre(i); Z.append(b);
   });
   $('choix').hidden = false; Z.children[fusion ? 0 : 1].focus();
