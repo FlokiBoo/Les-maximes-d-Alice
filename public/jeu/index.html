@@ -194,7 +194,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 </main>
 <script>
 (()=>{let ok=false;try{const k='orbes2.__t';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}if(!ok){let m={};try{if((window.name||'').startsWith('OG2S:'))m=JSON.parse(window.name.slice(5))||{}}catch(e){m={}}const sv=()=>{try{window.name='OG2S:'+JSON.stringify(m)}catch(e){}};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]??null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}window.__noStore=1}})();
-function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go'&&!k.startsWith('orbes2.run'))o[k]=localStorage.getItem(k)}}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go'&&!k.startsWith('orbes2.run'))o[k]=localStorage.getItem(k)}if(o['orbes2.hist'])o['orbes2.hist']=JSON.stringify(JSON.parse(o['orbes2.hist']).map(({x,...g})=>g))}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function profList(){try{const a=JSON.parse(localStorage.getItem('og.profs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function profCur(){try{let c=localStorage.getItem('og.cur');if(!c){c=(localStorage.getItem('orbes2.name')||'').trim()||'Joueur 1';localStorage.setItem('og.cur',c);if(!profList().includes(c))localStorage.setItem('og.profs',JSON.stringify([...profList(),c]))}return c}catch(e){return'Joueur 1'}}
 function profSnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go')o[k]=localStorage.getItem(k)}return o}
@@ -576,7 +576,8 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-function fresh(){return{money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
+const VER='23/12 n°4';
+function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
 
@@ -599,13 +600,18 @@ const hpM=t=>{const d=E[t];if(S.wave>NW||S.wave<=20||d.boss||(d.hp||1)<8)return 
 function spawnAt(t,d,sk){see(t);introCheck(t);const e={id:S.id++,t,top:t,d:Math.max(0,d),hp:Math.ceil((E[t].hp||1)*hpM(t)),dead:0,s:sk??Math.floor(Math.random()*4)};S.enemies.push(e);if(t==='s3'||t==='sv4')for(const off of[-45,45,-90])S.enemies.push({id:S.id++,t:'leurre',d:e.d+off,off,owner:e.id,hp:1,dead:0,s:0});return e}
 const FUR=L4?{h:0.15,v:0.055,max:24}:{h:0.15,v:0.035,max:16};
 const fureur=()=>S.wave>NW||!S.fur?0:(S.wave===NW?.5:1)*S.fur*Math.max(0,1-((S.lk||{})[S.wave]||0)/8); // elle retombe aussi pendant la vague, dès que des Yokai passent
-function majFureur(){const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(!(L3||L4)||S.wave<21||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(FUR.max,a+(p>=5?-4:p||av>.9?-1:L4&&S.wave>35&&av<.55?2:av<.75?1:0)))}
+function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(!(L3||L4)||S.wave<21||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(FUR.max,a+(p>=5?-4:p||av>.9?-1:L4&&S.wave>35&&av<.55?2:av<.75?1:0)))}
 const WNAME=['','La Prairie','Le Port en feu','La Montagne enneigée','Le Volcan'];
 const LVN=['','Prairie','Port','Montagne','Volcan'];
-function logRun(res){if(S.logged)return;S.logged=1;try{const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');h.push({d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{}});while(h.length>40)h.shift();localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}}
+function logRun(res){if(S.logged)return;S.logged=1;try{if(S.running)finVague();const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');h.push(ficheRun(res));while(h.length>40)h.shift();h.slice(0,-10).forEach(g=>delete g.x);localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}}
+function ficheRun(res){const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver,rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
+  g:[...S.towers.map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0)]),...(S.sold||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),t.x])]}}}
 function statsText(){let h=[];try{h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]')}catch(e){}const nm=k=>T[k]?T[k].n.split(',')[0]:k;
- let pn='';try{pn=localStorage.getItem('orbes2.name')||''}catch(e){}const L=['Orbes et Gardiens · stats'+(pn?' de '+pn:'')+' · joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes · '+h.length+' parties'];
- for(const g of h){const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
+ let pn='';try{pn=localStorage.getItem('orbes2.name')||''}catch(e){}if(S.wave>0&&!S.logged)h.push(ficheRun('partie en cours'));
+ const L=['Orbes et Gardiens · stats'+(pn?' de '+pn:'')+' · joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes · '+h.length+' parties'];
+ h.reverse().forEach((g,i)=>{if(g.x&&i<3)return L.push('',...detailRun(g,nm));
+  if(i>=3){if(i===3)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+LVN[g.n]+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
+  const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
   L.push('  Équipe : '+(Object.entries(g.tm).map(([k,a])=>nm(k)+' ×'+a.length+' (niv. '+a.join('/')+')').join(', ')||'aucun gardien'));
   L.push('  Dégâts : '+(Object.entries(g.dm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)+' ('+Math.round(v*100/tot)+' %)').join(', ')||'aucun'));
   if(g.kl)L.push('  Yokai cassés : '+(Object.entries(g.kl).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+v).join(', ')||'aucun'));
@@ -613,25 +619,42 @@ function statsText(){let h=[];try{h=JSON.parse(localStorage.getItem('orbes2.hist
   if(g.fm&&Object.keys(g.fm).length)L.push('  Chakra produit : '+Object.entries(g.fm).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', '));
   if(g.bz)L.push('  Tambour de Bao : '+g.bz+' dégâts en plus grâce à la cadence');
   if(g.left!=null)L.push('  Chakra non dépensé à la fin : '+g.left);if(g.lk&&Object.keys(g.lk).length)L.push('  Vies perdues par vague : '+Object.entries(g.lk).map(([w,v])=>'v'+w+' −'+v).join(', '));if(g.ly&&Object.keys(g.ly).length)L.push('  Vies perdues par Yokai : '+Object.entries(g.ly).sort((a,b)=>b[1]-a[1]).map(([n,v])=>n+' −'+v).join(', '));
-  if(g.sp)L.push('  Chakra investi : '+(Object.entries(g.sp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', ')||'rien'))}
+  if(g.sp)L.push('  Chakra investi : '+(Object.entries(g.sp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', ')||'rien'))});
  return L.join('\n')}
+function detailRun(g,nm0){
+ const x=g.x,L=[],nm=k=>nm0(k).split(/ (?:l’|et |no )/)[0],K=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+'k':String(Math.round(n)),par=(o,f)=>Object.entries(o||{}).map(f);
+ const vt=x.vt||{},tv=Object.values(vt).reduce((a,b)=>a+b,0);
+ L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' v'+g.w+' · '+g.v+' vies · niv. '+g.pl+' · version '+x.ver+' · '+Math.round(x.rt/60)+' min'+(tv?' ('+par(vt,([k,v])=>'x'+k+' '+Math.round(v*100/tv)+' %').join(', ')+')':'')+(g.pw&&POW[g.pw]?' · '+POW[g.pw].n+' ×'+(g.pwu||0):''));
+ const ty={};for(const a of x.g)(ty[a[0]]=ty[a[0]]||[]).push(a);
+ L.push('Gardiens (vague de pose>vagues d’amélioration=dégâts, xN vendu) :');
+ for(const k of Object.keys(ty).sort((a,b)=>(g.dm[b]||0)-(g.dm[a]||0)))L.push('- '+nm(k)+' : '+ty[k].sort((a,b)=>(a[1]||0)-(b[1]||0)).map(a=>(a[1]||'?')+(a[2].length?'>'+a[2].join(','):'')+'='+K(a[3])+(a[4]?' x'+a[4]:'')).join(' | ')+' (total '+K(g.dm[k]||0)+' dég., '+K(g.sp[k]||0)+' chakra, '+K(g.kl[k]||0)+' cassés)');
+ L.push('Part des dégâts/part du chakra posé, en % :');
+ for(const i in x.tr){const a=par(x.tr[i],([k,q])=>[k,...q]),D=a.reduce((s,q)=>s+q[1],0)||1,C=a.reduce((s,q)=>s+q[2],0)||1;L.push('- v'+(i*10-9)+'-'+Math.min(i*10,g.w)+' : '+a.sort((p,q)=>q[1]-p[1]).map(q=>nm(q[0])+' '+Math.round(q[1]*100/D)+'/'+Math.round(q[2]*100/C)).join(', '))}
+ L.push('Vies perdues : '+(par(g.lk,([w,v])=>'v'+w+' −'+v).join(', ')||'aucune')+(Object.keys(g.ly||{}).length?' ('+par(g.ly,([n,v])=>[n,v]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,v])=>n+' −'+v).join(', ')+')':''));
+ const suite=o=>{let r='',p=-9;for(const w in o){r+=(+w===p+1?' ':(r?' · ':'')+'v'+w+': ')+o[w];p=+w}return r};
+ if(x.avs)L.push('Chemin fait par le Yokai le plus avancé, en % : '+suite(x.avs));
+ if(x.fus&&Object.keys(x.fus).length)L.push('Fureur : '+suite(x.fus));
+ const ch=par(x.chk,([w,v])=>[+w,v]).filter(q=>q[0]%5===0||q[0]===1);if(ch.length)L.push('Chakra en réserve au lancement : '+ch.map(([w,v])=>'v'+w+' '+v).join(', ')+', fin '+g.left);
+ const e=[...par(g.sl,([k,v])=>nm(k)+' '+Math.round(v)+' s de ralentissement'),...par(x.rc,([k,v])=>nm(k)+' '+Math.round(v/LEN)+' chemins entiers de recul'),...par(g.fm,([k,v])=>nm(k)+' '+Math.round(v)+' chakra produit')];
+ if(e.length)L.push('Aides : '+e.join(', '));
+ return L}
 /* Partie en cours : enregistrée entre les vagues, reprise après un rechargement */
 const RUNK=n=>'orbes2.run'+n;let runTxt='',runAt=0;
-const RUNF=['money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed','fur'];
+const RUNF=['money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt'];
 function clearRun(n){runTxt='';try{localStorage.removeItem(RUNK(n||LV))}catch(e){}}
 function saveRun(){
  if(S.running||S.over||(S.won&&!S.free)||(!S.wave&&!S.towers.length))return;
  const o={};for(const k of RUNF)if(S[k]!==undefined)o[k]=S[k];
- o.towers=S.towers.map(t=>{const q={};for(const k of['id','t','x','y','lv','spent','kills','made','mode','elem','mon','shad','mx','my'])if(t[k]!==undefined)q[k]=t[k];return q});
+ o.towers=S.towers.map(t=>{const q={};for(const k of['id','t','x','y','lv','spent','pw','up','dg','kills','made','mode','elem','mon','shad','mx','my'])if(t[k]!==undefined)q[k]=t[k];return q});
  const tx=JSON.stringify(o);if(tx===runTxt)return;runTxt=tx;try{localStorage.setItem(RUNK(LV),tx)}catch(e){}}
 function readRun(n){try{const o=JSON.parse(localStorage.getItem(RUNK(n))||'null');return o&&Array.isArray(o.towers)&&o.wave>=0?o:null}catch(e){return null}}
-function loadRun(){const o=readRun(LV);if(!o)return;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];f.towers=o.towers.filter(t=>T[t.t]).map(t=>({cd:0,ang:0,...t}));S=f}
+function loadRun(){const o=readRun(LV);if(!o)return;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];if(!o.ver)f.ver='ancienne';f.towers=o.towers.filter(t=>T[t.t]).map(t=>({cd:0,ang:0,...t}));S=f}
 function saveRec1(){try{const b=+(localStorage.getItem('orbes2.best'+SK)||0);if(S.wave>b)localStorage.setItem('orbes2.best'+SK,String(S.wave));if(S.won)localStorage.setItem('orbes2.win'+SK,'1')}catch(e){}}
 function startWave(){
  if(S.running||S.over||S.modal)return;
  if(S.won&&!S.free)return;
  if(S.wave===0&&!S.pwPicked&&curPow()){S.pwPicked=1;S.pwThenStart=1;ui.place=null;S.modal='pow';return}
- saveRun();S.wave++;saveRec1();S.running=1;SON.joue('vague');S.wt=0;S.queue=[];
+ saveRun();S.wave++;saveRec1();S.running=1;SON.joue('vague');(S.chk=S.chk||{})[S.wave]=Math.round(S.money);S.wt=0;S.queue=[];
  let t=0;
  for(const[ty,n,gap]of waveDef(S.wave)){for(let i=0;i<n;i++){S.queue.push({t:ty,at:t});t+=gap}t+=1}
  warnAhead();
@@ -642,11 +665,15 @@ function warnAhead(){const w=S.wave,tgt=w+2;if(!S.free&&tgt>NW)return;const near
 function leakCost(e){if(E[e.t].decoy)return 0;return e.hp+(E[e.t].next||[]).reduce((s,c)=>s+RBE[c],0)}
 function oniSplit(e){e.spl=1;const c=spawnAt('onibi',Math.max(0,e.d-14),e.s);c.spl=1;const[x,y]=ep(e);S.fx.push({x,y,c:'#4fc3f7',t:0,big:22});FLT.push({x,y:y-14,txt:'×2',t:.3,plain:1})}
 function popFx(x,y,c){S.fx.push({x,y,c,t:0})}
+function tranche(k){const i=Math.ceil(S.wave/10),a=(S.tr=S.tr||{})[i]=S.tr[i]||{};return a[k]=a[k]||[0,0]}
+function finVague(){ // à chaque fin de vague (ou de partie)
+ if(S.avance>0)(S.avs=S.avs||{})[S.wave]=Math.round(S.avance*100);if((L3||L4)&&S.wave>21)(S.fus=S.fus||{})[S.wave]=Math.round(S.fur||0);
+ for(const t of S.towers)tranche(t.t)[1]+=t.spent||0}
 function hit(e,dmg,src){
  if(e.sh>0&&dmg>0){const a=Math.min(e.sh,dmg);e.sh-=a;dmg-=a;const[sx,sy]=ep(e);S.fx.push({x:sx,y:sy,c:'#7fe3ff',t:0,big:20});if(dmg<=0)return}
  {const tw0=src!=null&&dmg>0&&S.towers.find(q=>q.id===src),el=tw0&&towEl(tw0);if(el){const[wk,rs]=yWR(e.t);const m=el===wk?1.5:el===rs?.5:1;if(m!==1){const v=dmg*m+(e.fr||0);dmg=Math.floor(v);e.fr=v-dmg;if(m>1&&Math.random()<.5){const[fx,fy]=ep(e);FLT.push({x:fx,y:fy-16,txt:'faible !',t:.4,plain:1})}if(dmg<=0)return}}}
  if(dmg>0&&e.wet>0)dmg+=1;if(dmg>0&&S.curseT>0)dmg*=2;
- if(src!=null&&dmg>0){const tw=S.towers.find(t=>t.id===src);if(tw){const dd=Math.min(dmg,Math.max(1,e.hp));S.dm=S.dm||{};S.dm[tw.t]=(S.dm[tw.t]||0)+dd;const bm=buffOf(tw);if(bm>1)S.bz=(S.bz||0)+dd*(1-1/bm)}}
+ if(src!=null&&dmg>0){const tw=S.towers.find(t=>t.id===src);if(tw){const dd=Math.min(dmg,Math.max(1,e.hp));S.dm=S.dm||{};S.dm[tw.t]=(S.dm[tw.t]||0)+dd;tw.dg=(tw.dg||0)+dd;tranche(tw.t)[0]+=dd;const bm=buffOf(tw);if(bm>1)S.bz=(S.bz||0)+dd*(1-1/bm)}}
  e.rgt=0;
  if(E[e.t].decoy){const[x,y]=ep(e);S.fx.push({x,y,c:'#cfd8dc',t:0,big:14});return}
  const tw=src&&S.towers.find(t=>t.id===src);
@@ -686,19 +713,20 @@ function whyNot(k,x,y){
 const towerAt=(x,y,ign)=>S.towers.find(t=>t.id!==ign&&Math.hypot(t.x-x,t.y-y)<24);
 const canMerge=()=>false;
 function upgrade(t){if(!t||t.lv>=MAXLV)return 0;const c=upCost(t);if(S.money<c)return 0;S.money-=c;levelUp(t,c);return 1}
-function levelUp(t,spent){SON.joue('plus');t.lv++;t.spent+=spent;t.cd=0;S.fx.push({x:t.x,y:t.y,c:'#ffcf3f',t:0,big:40})}
+const vagueJ=()=>S.running?S.wave:S.wave+1; // vague en cours, ou celle qu'on prépare
+function levelUp(t,spent){(t.up=t.up||[]).push(vagueJ());SON.joue('plus');t.lv++;t.spent+=spent;t.cd=0;S.fx.push({x:t.x,y:t.y,c:'#ffcf3f',t:0,big:40})}
 function tryPlace(k,x,y){
  const b=T[k],cst=costOf(k);if(S.money<cst)return 0;
  const tg=towerAt(x,y);
  if(b.uniq&&!(tg&&tg.t===k)&&S.towers.some(t=>t.t===k)){S.banner={txt:'Héros unique : un seul '+b.n+' par partie',t:1.6};return 0}
  if(tg){if(!canMerge(tg,k,1))return 0;S.money-=b.cost;levelUp(tg,b.cost);return 2}
  if(!valid(x,y,undefined,k))return 0;
- S.money-=cst;if(!cst)S.gifts=S.gifts.filter(g=>g!==k);S.towers.push({id:S.id++,t:k,x,y,lv:1,cd:0,ang:0,spent:b.cost});SON.joue('pose');renderShop();return 1;
+ S.money-=cst;if(!cst)S.gifts=S.gifts.filter(g=>g!==k);S.towers.push({id:S.id++,t:k,x,y,lv:1,cd:0,ang:0,spent:b.cost,pw:vagueJ()});SON.joue('pose');renderShop();return 1;
 }
 function dropTower(id,x,y){
  const src=S.towers.find(t=>t.id===id);if(!src)return 0;
  const tg=towerAt(x,y,id);
- if(tg){if(!canMerge(tg,src.t,src.lv))return 0;S.towers=S.towers.filter(t=>t!==src);tg.kills=(tg.kills||0)+(src.kills||0);levelUp(tg,src.spent);return tg.id}
+ if(tg){if(!canMerge(tg,src.t,src.lv))return 0;S.towers=S.towers.filter(t=>t!==src);tg.kills=(tg.kills||0)+(src.kills||0);tg.dg=(tg.dg||0)+(src.dg||0);levelUp(tg,src.spent);return tg.id}
  if(!valid(x,y,id,src.t))return 0;
  SON.joue('pose');src.x=x;src.y=y;if(src.mx!=null&&Math.hypot(src.mx-x,src.my-y)>stat(src).range){src.mx=null;monInit(src)}return src.id;
 }
@@ -773,7 +801,7 @@ function update(dt){
    const p={x:t.mx,y:t.my,ox:t.mx,oy:t.my,tg:tg.id,ang:t.ang,sp:s.psp,dmg:s.dmg,pierce:1,splash:0,hit:[],life:1.2,c:MON[mo].c,k:'mon_'+mo,src:t.id,lv:t.lv};
    if(mo==='feu'){p.unsh=1;p.splash=s.splash+(t.lv>=4?15:0)+(t.lv>=5?15:0);p.elem='feu';t.cd=s.rate*cm}else if(mo==='elec'){p.det=1;p.vsfly=2;p.chain=s.chain+1;p.root=.35;p.sp=700;t.cd=s.rate*.85*cm}else{p.dmg=s.dmg+1;p.pierce=s.pierce+2;p.wet=3+.5*(t.lv-1);p.vsarm=2;p.sp=320;p.elem='eau';t.cd=s.rate*1.5*cm}
    S.shots.push(p);continue}
-  if(b.tongue){const tl=pickTargets(t,s,s.pierce);if(!tl.length){t.cd=0;continue}t.cd=s.rate*cm;t.anim=.2;SON.joue('langue');{const[bx,by]=ep(tl[0]);t.ang=Math.atan2(by-t.y,bx-t.x)}for(const tg of tl){const[bx,by]=ep(tg);S.fx.push({x:t.x,y:t.y,tx:bx,ty:by,c:'#ff6f91',t:0,tongue:1});hit(tg,s.dmg+(E[tg.t].fireImm?2:0),t.id);if(!tg.dead&&!E[tg.t].boss&&!E[tg.t].gate)tg.d=Math.max(0,tg.d-s.push)}continue}
+  if(b.tongue){const tl=pickTargets(t,s,s.pierce);if(!tl.length){t.cd=0;continue}t.cd=s.rate*cm;t.anim=.2;SON.joue('langue');{const[bx,by]=ep(tl[0]);t.ang=Math.atan2(by-t.y,bx-t.x)}for(const tg of tl){const[bx,by]=ep(tg);S.fx.push({x:t.x,y:t.y,tx:bx,ty:by,c:'#ff6f91',t:0,tongue:1});hit(tg,s.dmg+(E[tg.t].fireImm?2:0),t.id);if(!tg.dead&&!E[tg.t].boss&&!E[tg.t].gate){const d0=tg.d;tg.d=Math.max(0,tg.d-s.push);(S.rc=S.rc||{})[t.t]=(S.rc[t.t]||0)+d0-tg.d}}continue}
   if(b.nez){const tg=pickTargets(t,s,1)[0];if(!tg){t.cd=0;continue}const[bx,by]=ep(tg);t.ang=Math.atan2(by-t.y,bx-t.x);t.cd=s.rate*cm;t.anim=.15;SON.joue('nez');coupNez(t,s,tg);continue}
   if(b.melee||b.aura){
    const tg=pickTargets(t,s,s.pierce);if(!tg.length){t.cd=0;continue}
@@ -1528,7 +1556,7 @@ function renderSel(){
  if(T[t.t].farm){const cb=el.querySelector('[aria-label=Cible]');if(cb)cb.remove();const ps=[...el.querySelectorAll('p')].find(p=>/Portée/.test(p.textContent));if(ps)ps.textContent='+'+s.gain+' chakra toutes les '+FARM.iv+' s pendant les vagues · déjà produit : '+(t.made||0);const k0=el.querySelector('#kills');if(k0)k0.parentElement.parentElement.remove()}
  if($('upg'))$('upg').onclick=()=>{if(upgrade(t))renderSel()};
  el.insertAdjacentHTML('beforeend','<button id="selx" aria-label="Fermer">✕ Fermer</button>');$('selx').onclick=()=>{ui.sel=null;renderSel()};fit();
- $('sell').onclick=()=>{SON.joue('vente');S.money+=Math.round(t.spent*.7);S.towers=S.towers.filter(x=>x!==t);ui.sel=null;renderSel()};
+ $('sell').onclick=()=>{SON.joue('vente');(S.sold=S.sold||[]).push({t:t.t,pw:t.pw,up:t.up,dg:t.dg,x:vagueJ()});S.money+=Math.round(t.spent*.7);S.towers=S.towers.filter(x=>x!==t);ui.sel=null;renderSel()};
 }
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 cv.addEventListener('pointermove',e=>{ui.hover=pt(e)});
@@ -1654,7 +1682,7 @@ function showModal(){
   $('svL').onclick=()=>{const n=loadCode($('svI').value);if(!n){$('svM').textContent='Code invalide. Vérifie que tu l’as copié en entier.';return}$('svM').textContent='Progression chargée ✓';try{Object.assign(PROG,JSON.parse(localStorage.getItem('orbes2.prog')||'{}'))}catch(e){}S.seen=loadSeen();S.recruited=loadRec();renderShop();setTimeout(()=>{S.modal=null;showModal();openMenu()},700)};
   $('mClose').onclick=()=>{S.modal=null;showModal()};
  }else if(S.modal==='stats'){
-  const nmv=(()=>{try{return localStorage.getItem('orbes2.name')||''}catch(e){return''}})();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Tes 40 dernières parties (victoires, défaites et parties abandonnées). Copie ce texte et envoie-le.</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button><button id="mClose">Fermer</button></div>`;
+  const nmv=(()=>{try{return localStorage.getItem('orbes2.name')||''}catch(e){return''}})();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Tes 3 dernières parties en détail, les autres en une ligne (victoires, défaites, parties abandonnées ou en cours). Copie ce texte et envoie-le.</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button><button id="mClose">Fermer</button></div>`;
   S.stAsk=0;const ta=$('stT'),ni=$('stN');ni.value=nmv;ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('orbes2.name',ni.value.trim())}catch(e){}ta.value=statsText();$('stC').textContent='Copier'};$('stC').onclick=()=>{ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>{$('stC').textContent='Copié ✓'}).catch(()=>{});if(ok)$('stC').textContent='Copié ✓'};$('mClose').onclick=()=>{S.modal=null;showModal()};
  }else if(S.modal==='recruit'){
   const rk=S.recruitK||'kairo';b.innerHTML=`<canvas width="220" height="220"></canvas><h3>${T[rk].n} est vaincu !</h3><p>${PROG.bb.includes(rk)?'Tu possèdes déjà son pouvoir.':`Son pouvoir « ${POW[rk]?POW[rk].n:''} » est maintenant <b>disponible dans la Collection</b> : achète-le pour ${BCOST(rk)} Orbes : tu gagnes son pouvoir${HEROK.includes(rk)?' et '+T[rk].n+' devient le héros '+elT(TEL[rk])+' à poser':''}. ${POW[rk]?POW[rk].d:''}`}</p><div class="row"><button class="main" id="mOk">Super !</button></div>`;
@@ -1717,7 +1745,7 @@ function fit(){const st=document.querySelector('.stage'),as=document.querySelect
 addEventListener('resize',fit);try{new ResizeObserver(fit).observe(document.querySelector('aside'))}catch(e){}
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
- if(!S.paused&&!S.modal&&!ui.menu){for(let i=0;i<S.speed;i++)update(dt)}
+ if(!S.paused&&!S.modal&&!ui.menu){S.rt=(S.rt||0)+dt;if(S.running)(S.vt=S.vt||{})[S.speed]=(S.vt[S.speed]||0)+dt;for(let i=0;i<S.speed;i++)update(dt)}
  draw();hud();showModal();
  if(ts-runAt>700){runAt=ts;saveRun()}
  requestAnimationFrame(frame);
@@ -1762,7 +1790,7 @@ function start(d){
  if(!Array.isArray(S.recruited))S.recruited=loadRec();if(!S.seen)S.seen=loadSeen();
  renderSel();th1();openMenu();try{if(localStorage.getItem('orbes2.go')==='1'){localStorage.removeItem('orbes2.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
-window.__orbes={SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,dropTower,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
+window.__orbes={statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,dropTower,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
