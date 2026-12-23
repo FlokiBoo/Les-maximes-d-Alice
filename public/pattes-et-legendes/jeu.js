@@ -112,10 +112,18 @@ function frapper(x, y, portee, angle, ouverture, puissance, o = {}) {
 }
 function casser(d) {
   if (d.herbe) { d.vie = 0; d.casse = true; Fx.feuilles(d.x, d.y, 30, 14, 240); if (Math.random() < 0.35) lacher(d.x, d.y, 1); return; }
-  if (d.bois) { d.vie = 0; d.casse = true; Son.jouer('touche'); Fx.briser(img[d.img], d.x, d.y, 0, d.h * img[d.img].width / img[d.img].height, d.h, false, 0, 0); Fx.fumee(d.x, d.y, 6); Fx.cailloux(d.x, d.y, 8, 300, d.img === 'o_pot' ? ['#b5562c', '#8a3c1c'] : ['#8a5a2b', '#5a3515']); lacher(d.x, d.y, 1 + Math.floor(Math.random() * 3)); if (Math.random() < 0.22) lacher(d.x, d.y, 1, 'soin'); return; }
+  if (d.bois) { ouvrir(d); return; }
   d.vie--; d.choc = 0.25; Son.jouer('cristal'); Fx.etincelles(d.x, d.y, 60, 14, '90,240,255', 460);
   if (d.vie <= 0) { d.casse = true; Fx.briser(img[d.img], d.x, d.y, 0, d.h * img[d.img].width / img[d.img].height, d.h, false, 0, 0); Fx.onde(d.x, d.y, 180, '90,240,255'); Fx.braises(d.x, d.y, 90, 30, '90,240,255'); lacher(d.x, d.y, 5); if (heros.vie < heros.vieMax) lacher(d.x, d.y, 1, 'soin'); }
 }
+function ouvrir(d) { // vase, caisse ou coffre : il éclate et son contenu tombe au sol
+  const C = CASSABLES[d.img], im = img[d.img], xpGland = C.xp * NIVEAUX.besoin(niveauChat) / C.glands / (1 + 0.1 * (vague - 1)); d.vie = 0; d.casse = true; Son.jouer(C.tresor ? 'cristal' : 'touche');
+  Fx.briser(im, d.x, d.y, 0, d.h * im.width / im.height, d.h, false, 0, 0); Fx.fumee(d.x, d.y, 6); Fx.cailloux(d.x, d.y, C.tresor ? 16 : 8, C.tresor ? 420 : 300, C.eclats);
+  if (C.tresor) { Fx.colonne(d.x, d.y, 70, 420, '255,214,90', 0.7); Fx.onde(d.x, d.y, 210, '255,214,90', 0.45, 26); Fx.etincelles(d.x, d.y, 60, 26, '255,230,120', 520); }
+  const fruit = Math.random() < C.chance; if (!fruit || Math.random() < C.avec) lacher(d.x, d.y, C.glands, 'gland', xpGland); if (fruit) lacher(d.x, d.y, 1, 'soin', 0, C.vie);
+}
+// Tout ce qui se casse à moins de r du point
+const casserAutour = (x, y, r) => { for (const d of decor) if (d.bois && !d.casse && Math.abs(d.x - x) < r + d.r && H(d.x - x, (d.y - y) * PERSPECTIVE) < r + d.r) casser(d); };
 function blesser(m, puissance, x, y, o) {
   const crit = Math.random() < heros.critique, v = Math.round(heros.attaque * coupTalent(m) * (1 + bonusChaine()) * puissance * maitrise(source) * (crit ? 1.7 + talent('critfort') : 1) * (m.gel > 0 ? 1 + talent('gel') + EFFETS.glace * (acquis.orbeglace || 0) : 1) * al(0.92, 1.08) * (m.garde ? MONSTRES.cartox.garde.reduit : 1)); m.dort = false;
   compterDegats(m, v); m.vie -= v; mesures.d += v; m.flash = 0.11; m.vu = 3; m.secoue = 0.18;
@@ -148,7 +156,7 @@ function tuer(m, ux, uy) { chargerSeve(HEROS.seve.mort * (m.c.petit ? 1 : 4)); i
     zones = []; tirs = []; Fx.flash(0.9); Fx.secouer(32); Fx.fissure(m.x, m.y, 420); Fx.colonne(m.x, m.y, 190, 900, '255,230,130', 1.2); Son.jouer('enorme'); ralenti = 1.1; gardienVaincu(m);
   }
 }
-function lacher(x, y, n, k = 'gland') { if (k === 'gland' && butins.length > 170) { gagnerXp(n); return; } for (let i = 0; i < n; i++) { const a = al(0, TAU), s = al(90, 340); butins.push({ k, x, y, z: 20, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, vz: al(260, 460), t: 0 }); } }
+function lacher(x, y, n, k = 'gland', xpUn = 1, part = SOINS.part) { if (k === 'gland' && butins.length > 170) { gagnerXp(n * xpUn); return; } for (let i = 0; i < n; i++) { const a = al(0, TAU), s = al(90, 340); butins.push({ k, xp: xpUn, part, x, y, z: 20, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, vz: al(260, 460), t: 0 }); } }
 function liberer(x, y, n) {
   n = n || ['n_renard', 'n_herisson', 'n_lapin', 'n_grenouille'][Math.floor(Math.random() * 4)];
   const d = x > heros.x ? 1 : -1; if (libres.length > 12) return;
@@ -186,7 +194,7 @@ function majHeros(dt) {
   }
   let vx = 0, vy = 0;
   if (h.roule > 0) {
-    h.roule -= dt; const v = HEROS.roulade.vitesse * (0.45 + 0.55 * h.roule / HEROS.roulade.duree); vx = h.dr[0] * v; vy = h.dr[1] * v * 0.8; h.pose = 'h_roll'; h.trace -= dt;
+    h.roule -= dt; casserAutour(h.x, h.y, 46); const v = HEROS.roulade.vitesse * (0.45 + 0.55 * h.roule / HEROS.roulade.duree); vx = h.dr[0] * v; vy = h.dr[1] * v * 0.8; h.pose = 'h_roll'; h.trace -= dt;
     percuter();
   } else if (h.sort) {
     h.tSort += dt; const t = h.tSort;
@@ -299,6 +307,7 @@ function majTirs(dt) {
     else if (t.k === 'rosee') volerRosee(t);
     else if (t.k === 'feuille') {
       for (const m of monstres) if (!m.mort && m.apparition <= 0 && !t.vus.has(m) && dist(t, m) < t.r + m.r) { t.vus.add(m); blesser(m, t.p, t.x, t.y, { recul: 90 }); }
+      casserAutour(t.x, t.y, t.r);
     } else if (t.k === 'souche') {
       if (t.racines && (t.racines.reste -= H(t.vx, t.vy) * dt) <= 0) { const R = t.racines, r = 125 * ampleur(); R.reste = 120; Fx.racine(t.x, t.y, 62, 1); Fx.onde(t.x, t.y, r, '140,240,70', 0.45, 22); for (const m of [...monstres]) if (!m.mort && m.apparition <= 0 && !R.vus.has(m) && dist(t, m) < r + m.r) { R.vus.add(m); m.pris = m.c.boss ? 0.6 : 1.6; blesser(m, R.p, t.x, t.y, {}); } }
       if (Math.random() < 0.8) Fx.feuilles(t.x, t.y, t.z, 1, 90); Fx.braises(t.x, t.y - 40, 14, 1);
@@ -331,7 +340,7 @@ function majTirs(dt) {
 let tSoin = 0;
 function semerSoins(dt) { // un fruit tombe régulièrement sur la carte, assez loin pour qu'il faille aller le chercher
   if (!combat || heros.mort) return; tSoin -= dt * (heros.vie < heros.vieMax * 0.4 ? 2 : 1); if (tSoin > 0) return; tSoin = SOINS.delai / talent('verger');
-  if (butins.filter(b => b.k === 'soin').length >= SOINS.max) return; const p = pres(480); butins.push({ k: 'soin', x: p.x, y: p.y, z: 420, vx: 0, vy: 0, vz: 0, t: 0 }); Fx.colonne(p.x, p.y, 60, 420, '255,120,140', 0.8); Fx.onde(p.x, p.y, 130, '255,140,150');
+  if (butins.filter(b => b.k === 'soin' && b.part === SOINS.part).length >= SOINS.max) return; const p = pres(480); butins.push({ k: 'soin', part: SOINS.part, x: p.x, y: p.y, z: 420, vx: 0, vy: 0, vz: 0, t: 0 }); Fx.colonne(p.x, p.y, 60, 420, '255,120,140', 0.8); Fx.onde(p.x, p.y, 130, '255,140,150');
 }
 function majButins(dt) {
   const portee = bonus('aimant') * talent('aimant'), blesse = heros.vie < heros.vieMax - 1;
@@ -341,7 +350,7 @@ function majButins(dt) {
     const d = dist(b, heros);
     if (b.t > 0.55 && d < aimant && !heros.mort) { const v = combat || fruit ? 1000 * (1.25 - d / aimant) : 1250; b.vx = (heros.x - b.x) / Math.max(1, d) * v; b.vy = (heros.y - b.y) / Math.max(1, d) * v * 1.3; }
     b.x += b.vx * dt; b.y += b.vy * dt; if (b.t < 0.55 || d >= aimant) garder(Object.assign(b, { r: 4, vole: true }));
-    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * SOINS.part * talent('fruits')), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(1); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
+    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * b.part * talent('fruits')), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(b.xp); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
   }
   butins = butins.filter(b => !b.pris); semerSoins(dt);
   for (const a of libres) { a.t += dt; if (a.t > 0.35) { a.x += a.d * a.v * dt; a.y += a.vy * dt; } }

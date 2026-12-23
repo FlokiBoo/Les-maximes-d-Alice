@@ -19,8 +19,14 @@ function batir(n) {
   niveau = n; donjon = { ...ARENES[n % ARENES.length], ...(faille ? FAILLE.teinte : {}) }; const m = SALLES[donjon.id]; Object.assign(CARTE, m.taille || { l: 4800, h: 2700 }); murs = m.murs.map(([x, y, r]) => ({ x, y, r })); decor = [];
   monstres = []; tirs = []; zones = []; butins = []; libres = []; chenes = []; pieges = []; pluies = []; totems = []; floraisons = []; flaques = []; souffles = []; rayons = []; Fx.vider(); if (etat !== 'titre') Son.fond(donjon.fond === 'fond2' ? 'forge' : 'combat'); Son.danger(false);
   plan = [{ i: 0, d: donjon, m, x: 0, y: 0, poly: m.sol, centre: m.centre }]; chemins = [m.sol]; combat = false;
-  for (const [im, x, y] of donjon.decor) decor.push({ img: im, x, y, choc: 0, ph: al(0, 9), ...{ o_pot: { h: 88, r: 28, vie: 1, bois: true }, o_caisses: { h: 135, r: 50, vie: 1, bois: true }, p_cristal: { h: 140, r: 46, vie: 4 }, p_colonne: { h: 200, r: 44 } }[im] });
+  for (const [im, x, y] of donjon.decor) decor.push({ img: im, x, y, choc: 0, ph: al(0, 9), ...{ p_cristal: { h: 140, r: 46, vie: 4 }, p_colonne: { h: 200, r: 44 } }[im], ...cassable(im) });
   heros.x = m.centre[0]; heros.y = m.centre[1]; heros.vx = heros.vy = 0; heros.angle = 0.3; heros.dir = 1; heros.dos = false; cam.x = heros.x; cam.y = heros.y - 60; cadrer();
+}
+const cassable = im => CASSABLES[im] && { h: CASSABLES[im].h, r: CASSABLES[im].r, vie: 1, bois: true, coffre: im === 'o_coffre' };
+function semerCassables() { // entre deux manches, des vases, des caisses et parfois un coffre reviennent autour du chat
+  decor = decor.filter(d => !d.casse); const pose = im => { const p = pres(al(SEMIS.pres, SEMIS.loin)); decor.push({ img: im, x: p.x, y: p.y, choc: 0, ph: al(0, 9), ...cassable(im) }); Fx.fumee(p.x, p.y, 4, '230,220,190', 40); };
+  if (decor.filter(d => d.coffre).length < SEMIS.coffres && Math.random() < SEMIS.coffre) pose('o_coffre');
+  for (let n = Math.min(SEMIS.nombre, SEMIS.max - decor.filter(d => d.bois).length); n > 0; n--) pose(Math.random() < SEMIS.caisse ? 'o_caisses' : 'o_pot');
 }
 // Sur une carte pleine, la caméra s'arrête au bord de l'image
 function cadrer() { if (!SALLES[donjon.id].cadre) return; const l = Math.min(vueL / 2 + 24, CARTE.l / 2), h = Math.min(vueH / 2 + 24, CARTE.h / 2); cam.x = borne(cam.x, l, CARTE.l - l); cam.y = borne(cam.y, h, CARTE.h - h); }
@@ -176,7 +182,7 @@ function dessiner() {
   if (etat !== 'titre') { file.push([heros.y, dessinerHeros]); for (const p of positionsArmes()) file.push([p.y, dessinerArme, p]); }
   for (const b of butins) file.push([b.y, () => {
     if (b.k === 'soin') { // fruit de vie : cercle qui bat au sol, halo rose et fruit qui flotte
-      const im = img.o_soin, u = (temps * 0.9 + b.x) % 1, h = 78 * (1 + 0.06 * Math.sin(temps * 5 + b.x)), w = h * im.width / im.height, y = b.y - b.z - 16 - 7 * Math.sin(temps * 3 + b.x);
+      const im = img.o_soin, u = (temps * 0.9 + b.x) % 1, h = (b.part < 0.1 ? 52 : 78) * (1 + 0.06 * Math.sin(temps * 5 + b.x)), w = h * im.width / im.height, y = b.y - b.z - 16 - 7 * Math.sin(temps * 3 + b.x);
       ombre(b.x, b.y, 28, 0.42); g.strokeStyle = '#fff'; g.lineWidth = 5; g.globalAlpha = 0.9 * (1 - u); g.beginPath(); g.ellipse(b.x, b.y, 28 + 46 * u, (28 + 46 * u) / PERSPECTIVE, 0, 0, TAU); g.stroke();
       g.globalCompositeOperation = 'lighter'; Fx.lueur(g, b.x, y - h / 2, 84, '255,90,120', 0.6); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(im, b.x - w / 2, y - h, w, h); return;
     }

@@ -68,7 +68,7 @@ function envoyerParties() { if (!classeur) return; for (const [id, p] of Object.
 // ================= Vagues =================
 // Entre deux manches : les Glands reviennent au chat, le bandeau annonce la suite, puis la horde surgit
 function preparerVague() {
-  combat = false; gardien = vague % VAGUES.gardien === 0; attente = VAGUES.pause; totalVague = nombreVague(); Son.jouer('manche');
+  semerCassables(); combat = false; gardien = vague % VAGUES.gardien === 0; attente = VAGUES.pause; totalVague = nombreVague(); Son.jouer('manche');
   banniere = { s: faille && vague === 1 ? nomFaille(faille) : `Manche ${vague}`, sous: gardien ? `Le gardien arrive : ${MONSTRES[donjon.boss].nom}` : `${totalVague} ennemis approchent`, t: 0, d: VAGUES.pause + 0.3, ruban: true };
 }
 const nombreVague = () => Math.round((VAGUES.quantite + VAGUES.plus * vague + VAGUES.plusVite * vague ** 2) * (gardien ? 0.7 : 1));
@@ -126,30 +126,32 @@ function tirage() {
   // Tirage au poids : l'arme de départ, la famille de la classe et les objets faits pour elle sortent plus souvent ; les armes déjà prises aussi, pour arriver aux fusions
   const poids = c => { if (c.t === 'bonus') { const q = BONUS[c.k].pour; return (q ? (q.includes(monArme) ? CHANCES.pour : CHANCES.contre) : CHANCES.tous); }
     const a = ARMES[c.k], l = armes[c.k] || 0; return (a.classe ? CHANCES.depart : a.de || affine(c.k) ? CHANCES.famille : CHANCES.autre) * (l ? CHANCES.suite : 1) * (l > 1 && l < niveauFusion() ? CHANCES.paire : 1); };
-  for (const [a, b] of pairesPretes().slice(0, 2)) L.push({ t: 'fusion', k: fusionDe2(a, b) });
+  L.push(...montrerPaires(pairesPretes().slice(0, 2)));
   const T = [...A.map(k => ({ t: 'arme', k })), ...B.map(k => ({ t: 'bonus', k }))].map(c => ({ c, p: poids(c) }));
   while (L.length < n && T.length) { let r = Math.random() * T.reduce((s, q) => s + q.p, 0), i = 0; while (i < T.length - 1 && (r -= T[i].p) > 0) i++; L.push(T.splice(i, 1)[0].c); }
   return L.sort(() => Math.random() - 0.5);
 }
-function proposer() {
-  choix = { t: 0, L: tirage() }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
+// Dès qu'une arme atteint le niveau de fusion et qu'une autre l'attend, les fusions possibles s'affichent aussitôt, sans coûter de niveau. arme = celle qui vient de l'atteindre
+function proposerFusion(arme) { proposer([...montrerPaires(pairesPretes().filter(p => p.includes(arme)).slice(0, 3)), { t: 'attendre', k: arme }]); }
+function proposer(fusion) {
+  choix = { t: 0, L: fusion || tirage(), fusion: !!fusion }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = fusion ? 'Fusion prête !' : `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
   choix.L.forEach((c, i) => {
-    const D = c.t === 'bonus' ? BONUS[c.k] : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, duo = c.t === 'arme' && !D.de && l + 1 >= niveauFusion() - 1 && l < niveauFusion(), b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
+    const D = c.t === 'bonus' ? BONUS[c.k] : c.t === 'attendre' ? { ...ARMES[c.k], nom: 'Pas maintenant', texte: 'Tu gardes tes armes séparées. Une fusion te sera reproposée à chaque niveau.' } : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, duo = c.t === 'arme' && !D.de && l + 1 >= niveauFusion() - 1 && l < niveauFusion(), b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
     const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
-    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : l ? `Niveau ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
+    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : c.t === 'attendre' ? 'Plus tard' : l ? `Niveau ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
     if (c.t === 'bonus' && D.pour) { const z = e('span', 'familles'), x = document.createElement('span'), oui = D.pour.includes(monArme); x.className = `famille ${DEPARTS[D.pour[0]].famille}${oui ? ' oui' : ''}`; x.textContent = oui ? 'Pour ta classe' : `Plutôt ${DEPARTS[D.pour[0]].style.toLowerCase()}`; z.append(x); }
-    if (c.t !== 'bonus') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
+    if (c.t === 'arme' || c.t === 'fusion') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
     if (c.t === 'fusion') e('span', 'duo', `Réunit ${ARMES[D.de[0]].nom} et ${ARMES[D.de[1]].nom}. Dégâts +50 %.`); else if (duo) e('span', 'duo', `Au niveau ${niveauFusion()}, fusionne avec n'importe quelle autre arme de niveau ${niveauFusion()}.`); e('kbd', 'touche', String(i + 1));
     b.onclick = () => prendre(i); Z.append(b);
   });
-  $('choix').hidden = false; Z.children[1].focus();
+  $('choix').hidden = false; Z.children[fusion ? 0 : 1].focus();
 }
 // Famille de l'arme, en couleur ; le bonus de la classe s'affiche avec
 function badge(b, f) { const x = document.createElement('span'), oui = f === DEPARTS[monArme].famille; x.className = `famille ${f}${oui ? ' oui' : ''}`; x.textContent = FAMILLES[f] + (oui ? ` +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%` : ''); b.append(x); }
 function prendre(i) {
-  if (!choix || choix.t < 0.35 || !choix.L[i]) return; const c = choix.L[i]; if (c.t === 'fusion') fusionnerArmes(c.k); else if (c.t === 'arme') { armes[c.k] = (armes[c.k] || 0) + 1; minuteurs[c.k] = 0.25; } else acquis[c.k] = (acquis[c.k] || 0) + 1;
-  eclats[c.k] = 1; calculer(); if (c.k === 'vie') heros.vie = heros.vieMax; choix = null; aChoisir--; $('choix').hidden = true; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); Son.jouer('pret');
-  if (aChoisir > 0) proposer();
+  if (!choix || choix.t < 0.35 || !choix.L[i]) return; const c = choix.L[i], gratuit = choix.fusion; if (c.t === 'attendre') { /* rien ne change */ } else if (c.t === 'fusion') fusionnerArmes(c.k); else if (c.t === 'arme') { armes[c.k] = (armes[c.k] || 0) + 1; minuteurs[c.k] = 0.25; } else acquis[c.k] = (acquis[c.k] || 0) + 1;
+  eclats[c.k] = 1; calculer(); if (c.k === 'vie') heros.vie = heros.vieMax; choix = null; if (!gratuit) aChoisir--; $('choix').hidden = true; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); Son.jouer('pret');
+  if (c.t === 'arme' && armes[c.k] === niveauFusion() && pairesPretes().some(p => p.includes(c.k))) proposerFusion(c.k); else if (aChoisir > 0) proposer();
 }
 
 function fusionnerArmes(f) {
@@ -253,7 +255,7 @@ function volerFleche(t) {
     if (!t.vus.size) { Son.jouer('touche'); if (t.grosse) { arret = 0.04; Fx.secouer(10); } }
     t.vus.add(m); blesser(m, t.p, t.x - t.vx * 0.05, t.y - t.vy * 0.05, { recul: t.recul, etourdit: t.etourdit, effets: t.effets }); if (t.grosse) Fx.entaille(m.x, m.y, 60, 300, t.a, '255,225,110', 0.2); if (t.vus.size >= t.perce) t.reste = 0;
   }
-  for (const d of decor) if (d.vie > 0 && dist(t, d) < t.r + (d.r || 14)) { casser(d); if (!d.herbe && !t.grosse) t.reste = 0; }
+  for (const d of decor) if (d.vie > 0 && dist(t, d) < t.r + (d.r || 14)) { casser(d); if (!d.herbe && !d.bois && !t.grosse) t.reste = 0; }
   if (!dedans(t.x, t.y, true)) t.reste = Math.min(t.reste, 0.06);
 }
 function pluieFleches(c) {
@@ -301,7 +303,7 @@ let totems = [], floraisons = []; const PETALES = ['#4aa3ff', '#2a62e8', '#bfe4f
 function lancerRosee(x, y, a, p, eclat, o = {}) { tirs.push(Object.assign({ k: 'rosee', src: 'base', p, eclat, x, y, z: 70, a, v: 880, vx: Math.cos(a) * 880, vy: Math.sin(a) * 880 / PERSPECTIVE, reste: 1.15, r: 26, t: 0, recul: 140 }, o)); }
 function volerRosee(t) {
   if (Math.random() < (t.grosse ? 0.9 : 0.5)) Fx.braises(t.x, t.y - t.z, 10, 1, BLEU);
-  let c = null, d = 620; for (const m of monstres) if (!m.mort && m.apparition <= 0) { const q = dist(t, m); if (q < t.r + m.r) { eclaterRosee(t); return; } const b = Math.atan2((m.y - t.y) * PERSPECTIVE, m.x - t.x), e = Math.abs(Math.atan2(Math.sin(b - t.a), Math.cos(b - t.a))); if (q < d && e < 1.5) { d = q; c = b; } }
+  casserAutour(t.x, t.y, t.r); let c = null, d = 620; for (const m of monstres) if (!m.mort && m.apparition <= 0) { const q = dist(t, m); if (q < t.r + m.r) { eclaterRosee(t); return; } const b = Math.atan2((m.y - t.y) * PERSPECTIVE, m.x - t.x), e = Math.abs(Math.atan2(Math.sin(b - t.a), Math.cos(b - t.a))); if (q < d && e < 1.5) { d = q; c = b; } }
   if (c !== null) { const e = Math.atan2(Math.sin(c - t.a), Math.cos(c - t.a)); t.a += borne(e, -0.13, 0.13); t.vx = Math.cos(t.a) * t.v; t.vy = Math.sin(t.a) * t.v / PERSPECTIVE; }
   if (t.reste <= 0 || !dedans(t.x, t.y)) eclaterRosee(t);
 }
@@ -359,19 +361,21 @@ let reparation = []; // secondes avant qu'un bouclier tournant resserve
 const grossir = () => bonus('gros'), forceGros = () => 1 + 0.15 * (acquis.gros || 0), resistance = () => talent('armure') * DEPARTS[monArme].resiste * bonus('cuir');
 function gesticuler(a, pose, d) { const h = heros; if (h.sort || h.roule > 0) return; h.geste = pose; h.tGeste = d; h.angle = a; if (Math.abs(Math.cos(a)) > 0.12) h.dir = Math.cos(a) < 0 ? -1 : 1; }
 const plusProche = r => proche(r).sort((a, b) => dist(a, heros) - dist(b, heros))[0];
+// Sans ennemi à portée, l'arme de départ se tourne vers le vase, la caisse ou le coffre le plus proche
+const aCasser = r => decor.filter(d => d.bois && !d.casse && dist(d, heros) < r + d.r).sort((a, b) => dist(a, heros) - dist(b, heros))[0];
 function balayer(l, p) {
-  const h = heros, A = ARMES.hache, r = A.rayon(l) * ampleur() * grossir() * talent('orbite'), c = plusProche(r + 60); if (!c) { minuteurs.hache = 0.1; return; }
+  const h = heros, A = ARMES.hache, r = A.rayon(l) * ampleur() * grossir() * talent('orbite'), c = plusProche(r + 60) || aCasser(r); if (!c) { minuteurs.hache = 0.1; return; }
   const a = Math.atan2(c.y - h.y, c.x - h.x), s = (A.sens = -(A.sens || 1)), o = A.angle * Math.PI / 180; gesticuler(a, s > 0 ? 'a_fin' : 'h_hit', 0.22);
   const n = frapper(h.x, h.y, r, a, A.angle, p * forceGros(), { recul: 330, effets: true }); coupsHache.push({ a0: a - o / 2 * s, a1: a + o / 2 * s, r, t: 0 });
   Fx.arc({ suit: h, haut: 58, r: r * 0.95, plat: 0.66, a0: a - o / 2 * s, a1: a + o / 2 * s, trace: 0.13, d: 0.32, c: '255,196,50' }); Son.jouer('coup'); if (n) { Son.jouer('touche'); Fx.secouer(Math.min(9, 3 + n)); arret = Math.max(arret, 0.018); }
 }
 function tirerArc(l, p) {
-  const h = heros, A = ARMES.arc, c = plusProche(900); if (!c) { minuteurs.arc = 0.1; return; }
+  const h = heros, A = ARMES.arc, c = plusProche(900) || aCasser(420); if (!c) { minuteurs.arc = 0.1; return; }
   const a = Math.atan2(c.y - h.y, c.x - h.x), n = A.n(l), k = grossir(); gesticuler(a, 'c_tir', 0.16);
   for (let i = 0; i < n; i++) tirerFleche(a + (i - (n - 1) / 2) * A.ouv, p * forceGros(), { src: 'arc', perce: A.perce + Math.floor(l / 3), r: 30 * k, taille: k, effets: true }); Son.jouer('coup'); Fx.boule(h.x + Math.cos(a) * 70, h.y + Math.sin(a) * 46, 62, 60, '255,225,110', 0.14);
 }
 function lancerOrbe(l, p) {
-  const h = heros, A = ARMES.baguette, L = proche(850).sort((a, b) => dist(a, h) - dist(b, h)); if (!L.length) { minuteurs.baguette = 0.1; return; } const n = A.n(l), k = grossir(), a0 = Math.atan2(L[0].y - h.y, L[0].x - h.x); gesticuler(a0, 'c_tir', 0.18);
+  const h = heros, A = ARMES.baguette, L = proche(850).sort((a, b) => dist(a, h) - dist(b, h)), v = L.length ? null : aCasser(420); if (v) L.push(v); if (!L.length) { minuteurs.baguette = 0.1; return; } const n = A.n(l), k = grossir(), a0 = Math.atan2(L[0].y - h.y, L[0].x - h.x); gesticuler(a0, 'c_tir', 0.18);
   for (let i = 0; i < n; i++) { const c = L[i % L.length], a = Math.atan2((c.y - h.y) * PERSPECTIVE, c.x - h.x) + (i - (n - 1) / 2) * 0.22; lancerRosee(h.x + Math.cos(a) * 80, h.y + Math.sin(a) * 50, a, p * forceGros(), A.eclat * k, { src: 'baguette', r: 26 * k, taille: k, effets: true }); } Son.jouer('coup');
 }
 // Effets de classe posés par l'arme de départ. v = dégâts du coup

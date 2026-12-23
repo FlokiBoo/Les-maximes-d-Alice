@@ -136,6 +136,16 @@ const FAILLE = { manches: 25, vie: 8, degats: 1.5, points: 1, prime: 10,
 // Fruits de vie posés au sol : part de vie rendue, secondes entre deux apparitions (deux fois moins sous 40 % de vie), nombre maximum qui attend, chance qu'un monstre en laisse un.
 // Ils ne se ramassent que si le chat est blessé, et n'attirent que de près : il faut aller les chercher.
 const SOINS = { part: 0.15, delai: 16, max: 4, petit: 0.012, grand: 0.08, attire: 130 };
+// Ce qui se casse sur les cartes : toutes les armes le brisent. xp = part du niveau en cours qu'il contient, glands = en combien de Glands.
+// vie = part de vie du fruit, chance = chance d'en trouver un, avec = chance que le fruit vienne en plus de l'expérience au lieu de la remplacer.
+// Le coffre a exactement le dessin du Coffre-Rebut : on ne sait lequel est vrai qu'en s'approchant.
+const CASSABLES = {
+  o_pot: { h: 88, r: 28, xp: 0.02, glands: 3, vie: 0.04, chance: 0.35, avec: 0.4, eclats: ['#b5562c', '#8a3c1c'] },
+  o_caisses: { h: 135, r: 50, xp: 0.035, glands: 5, vie: 0.05, chance: 0.35, avec: 0.4, eclats: ['#8a5a2b', '#5a3515'] },
+  o_coffre: { h: 128, r: 52, xp: 0.18, glands: 14, vie: 0.15, chance: 1, avec: 1, tresor: true, eclats: ['#8a5a2b', '#ffc531'] },
+};
+// À chaque manche il en revient : combien, combien de coffres au plus sur la carte, chance d'un coffre, et le nombre total à ne pas dépasser. pres / loin = distance au chat
+const SEMIS = { nombre: 6, max: 18, coffre: 0.5, coffres: 2, caisse: 0.35, pres: 480, loin: 1100 };
 // Niveaux : expérience demandée, puis ce que chaque niveau apporte tout seul
 const NIVEAUX = { besoin: n => Math.round(12 + 15 * n + 2 * n * n), attaque: 1.18, vie: 1.08, maitrise: 1.12 }; // maitrise : en plus, pour l'ultime et les pouvoirs de l'arbre, qui n'ont pas de niveau à eux
 
@@ -190,7 +200,7 @@ const EFFETS = { sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }
 const CHANCES = { depart: 3, famille: 3, autre: 0.7, pour: 3.2, contre: 0.25, tous: 1.3, suite: 6, paire: 3 }; // poids de chaque objet dans le tirage des cartes
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 i'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-23 j'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent' };
 

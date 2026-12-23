@@ -12,8 +12,10 @@ function fusionDe2(a, b) { // renvoie la clé de la fusion des deux armes, en la
   const rang = k => (ARMES[k].objet ? 0 : tourne(k) ? 1 : ARMES[k].classe ? 2 : 3), [c, s] = rang(a) <= rang(b) ? [a, b] : [b, a], C = ARMES[c], S = ARMES[s], f = `${c}_${s}`;
   ARMES[f] = { auto: true, de: [c, s], famille: C.famille, img: C.img, img2: S.img, nom: `${C.seul} ${S.objet && C.objet ? 'et ' + S.seul.toLowerCase() : S.avec}`, texte: `Chaque coup ${DITS[c]} et ${DITS[s]}.`, plus: 'Dégâts +50 % pour les deux armes réunies.' }; return f;
 }
-function oublierFusions() { for (const k in ARMES) if (ARMES[k].auto) delete ARMES[k]; }
-function pairesPretes() { const L = Object.keys(armes).filter(k => !ARMES[k].de && armes[k] >= niveauFusion()), P = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) P.push([L[i], L[j]]); return P.sort(() => Math.random() - 0.5); }
+function oublierFusions() { pairesVues = {}; for (const k in ARMES) if (ARMES[k].auto) delete ARMES[k]; }
+function pairesPretes() { const L = Object.keys(armes).filter(k => !ARMES[k].de && armes[k] >= niveauFusion()), P = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) P.push([L[i], L[j]]); return P.sort((p, q) => (pairesVues[p] || 0) - (pairesVues[q] || 0) || Math.random() - 0.5); }
+let pairesVues = {}; // combien de fois chaque paire a été proposée : les moins vues passent d'abord, pour qu'aucune ne manque
+const montrerPaires = P => P.map(p => { pairesVues[p] = (pairesVues[p] || 0) + 1; return { t: 'fusion', k: fusionDe2(...p) }; });
 
 // ================= Cercles =================
 // Un cercle = une arme qui tourne : c l'arme dessinée, s celle qui la croise dans une fusion
@@ -48,7 +50,8 @@ function majOrbites() {
   const h = heros;
   for (const p of positionsArmes()) { if (contient(p.o, 'feu') && Math.random() < 0.6) Fx.flamme(p.x, p.y - 45, 12, 1, 26); if (contient(p.o, 'eau') && Math.random() < 0.3) Fx.etincelles(p.x, p.y, 50, 1, '170,240,255', 200); if (contient(p.o, 'cristaux') && Math.random() < 0.25) Fx.braises(p.x, p.y - 45, 24, 1, '170,235,255'); }
   for (const p of pointsBlessants()) {
-    const A = ARMES[p.k], cle = p.o.k + p.k + (p.o.inv ? 'i' : ''), R = 44 + (A.large || 0);
+    const A = ARMES[p.k], cle = p.o.k + p.k + (p.o.inv ? 'i' : ''), R = 44 + (A.large || 0); casserAutour(p.x, p.y, R);
+    for (const d of decor) if (d.vie > 0 && !d.bois && temps - (d.touche || 0) > 0.35 && H(d.x - p.x, (d.y - p.y) * PERSPECTIVE) < R + d.r) { d.touche = temps; casser(d); }
     for (const m of monstres) {
       if (m.mort || m.apparition > 0 || Math.abs(m.x - p.x) > m.r + R || H(m.x - p.x, (m.y - p.y) * PERSPECTIVE) > m.r + R) continue; m.coups = m.coups || {}; if (m.coups[cle] > 0) continue; m.coups[cle] = 0.3 / talent('frappe');
       source = p.o.k; blesser(m, p.o.s ? forceArme(p.o.k) : forceDe(p.k), h.x, h.y, { recul: contient(p.o, 'marteau') ? 900 : contient(p.o, 'eau') ? 520 : contient(p.o, 'feu') ? 120 : 300 }); Son.jouer('touche');
