@@ -71,11 +71,11 @@ const SORTS = {
 const FAMILLES = { contact: 'Armes lourdes', distance: 'Armes légères', magie: 'Magie' }, BONUS_FAMILLE = 1.25;
 // La classe choisie avant la partie donne l'arme de départ, l'ultime et la famille d'armes renforcée. vie, resiste, allure = multiplient les valeurs du chat.
 const DEPARTS = {
-  maillet: { nom: 'Viking', arme: 'hache', famille: 'contact', img: 'i_hache', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance.', vie: 1.15, resiste: 0.9, allure: 1, ultime: 'Chute des chênes',
+  maillet: { nom: 'Viking', arme: 'hache', famille: 'contact', img: 'i_hache', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1, ultime: 'Chute des chênes',
     dessins: { chene: ['p_chene', 1.75], roulade: ['h_roll', 1.7] } },
-  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, mais fragile.', vie: 0.85, resiste: 1, allure: 1.1, ultime: 'Pluie de flèches',
+  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.85, resiste: 1, allure: 1.1, ultime: 'Pluie de flèches',
     dessins: { chene: ['p_pluie', 1.7], roulade: ['c_roll', 1.6] } },
-  baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Très fragile.', vie: 0.9, resiste: 1, allure: 1, ultime: 'Grande floraison',
+  baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1, ultime: 'Grande floraison',
     dessins: { chene: ['p_lotus', 1.6], roulade: ['f_roll', 1.6] } },
 };
 // Totem fleuri : planté là où tu es ; il étourdit autour de lui, tire des orbes tout seul et soigne le chat resté dans son cercle (soin = part de la vie à chaque tir). max = totems en même temps
@@ -126,7 +126,7 @@ const CHAINE = { delai: 3, degats: 0.01, degatsMax: 0.6, vitesse: 0.004, vitesse
 // vie et degats : multipliés à CHAQUE vague ; acceleration : la vie grimpe de plus en plus vite. Avec les Failles sans fin, c'est ce qui rend la défaite certaine un jour ou l'autre.
 // pause : secondes entre deux manches, le temps de l'annonce.
 // Début lent (peu d'ennemis, faibles), puis tout monte très vite : quantite + plus × manche + plusVite × manche² ennemis, vivants + vivantsPlus × manche à la fois (au plus maxVivants), et des meutes de plus en plus rapprochées.
-const VAGUES = { pause: 2.2, departVie: 0.8, vie: 1.7, acceleration: 1, departDegats: 0.8, degats: 1.2, quantite: 14, plus: 10, plusVite: 1, vivants: 8, vivantsPlus: 7, maxVivants: 85, gardien: 5, vieGardien: [0.3, 0.6], elite: 8, assauts: 8 };
+const VAGUES = { pause: 2.2, departVie: 0.8, vie: 1.8, acceleration: 1, departDegats: 0.8, degats: 1.2, quantite: 14, plus: 10, plusVite: 1, vivants: 8, vivantsPlus: 7, maxVivants: 85, gardien: 5, vieGardien: [0.3, 0.6], elite: 8, assauts: 8 };
 // ================= Failles =================
 // Une partie = 25 manches (les 5 cartes). La terminer ouvre la Faille suivante, où l'on repart de la manche 1 avec son arbre, face à des ennemis plus forts.
 // vie et degats : multipliés à chaque niveau de Faille ; points : part de points en plus par niveau de Faille ; prime : points offerts quand on termine.
@@ -173,34 +173,53 @@ Object.assign(ARMES, {
   automne: { nom: 'Grand automne', img: 'w_automne', de: ['feuilles', 'chene'], texte: 'Chaque chêne qui tombe éclate en 12 lames de feuilles.', plus: 'Dégâts +50 %, les chênes tombent plus souvent.', delai: 7.5 },
 });
 // Bonus simples, proposés de temps en temps à la place d'une arme (un au plus par choix)
-// pour = classes à qui l'objet convient : il leur est proposé souvent, et rarement aux autres (voir CHANCES). Sans « pour », il sert à tout le monde.
+// styles = ses voies (voir VOIES) ; tous les objets sont ouverts aux trois personnages
 const BONUS = {
-  force: { nom: 'Force du chêne', img: 'i_gants', texte: 'Tous les dégâts +25 %.', v: 1.25 },
-  cadence: { nom: 'Vent vif', img: 'i_casque1', texte: 'Toutes tes armes attaquent 12 % plus vite.', v: 1.12, max: 7 },
-  gros: { nom: 'Coup de géant', img: 'i_fleche_or', texte: 'Ton arme de départ : attaques 20 % plus grosses, dégâts +15 %.', v: 1.2, max: 5 },
-  critique: { nom: "Larme d'étoile", img: 'i_amulette1', texte: 'Chance de coup critique +7 %.', plus: 0.07, max: 7 },
-  vitesse: { nom: 'Pas du lièvre', img: 'i_bottes', texte: 'Tu cours 8 % plus vite.', v: 1.08, max: 5 },
-  zone: { nom: 'Grandes ramures', img: 'i_maillet2', texte: 'Zones et rondes 10 % plus larges.', v: 1.1, max: 6 },
-  aimant: { nom: 'Gland aimanté', img: 'i_amulette0', texte: 'Les Glands viennent de plus loin (+50 %).', v: 1.5, max: 4 },
-  // Tank : encaisser
-  vie: { nom: 'Écorce épaisse', img: 'i_armure1', texte: 'Vie maximale +20 %, et tu es soigné.', v: 1.2, pour: ['maillet'] },
-  cuir: { nom: 'Vieux cuir', img: 'i_armure0', texte: 'Résistance : tu subis 8 % de dégâts en moins.', v: 0.92, max: 5, pour: ['maillet'] },
-  epines: { nom: 'Peau de ronces', img: 'p_ronces', texte: 'Quand un monstre te blesse, des ronces frappent tout autour de toi.', plus: 2, max: 5, pour: ['maillet'] },
-  seve: { nom: 'Sève qui soigne', img: 'w_racines', texte: 'Tu récupères 0,4 % de ta vie par seconde.', plus: 0.004, max: 5, pour: ['maillet'] },
-  // Chasseur : blessures qui durent
-  sang: { nom: 'Pointes barbelées', img: 'i_sang', texte: 'Tes flèches font saigner : dégâts pendant 4 secondes, cumulables.', plus: 1, max: 5, pour: ['arc'], effet: true },
-  brulant: { nom: 'Flèches de feu', img: 'i_fleche_feu', texte: 'Tes flèches brûlent, et le feu saute sur les voisins.', plus: 1, max: 5, pour: ['arc'], effet: true },
-  poison: { nom: 'Poison vert', img: 'i_poison', texte: 'Tes flèches empoisonnent : la cible perd sa vie et frappe 25 % moins fort.', plus: 1, max: 5, pour: ['arc'], effet: true },
-  // Magicien : éléments
-  orbefeu: { nom: 'Orbe de feu', img: 'w_feu', texte: 'Tes orbes enflamment tout ce que touche l\'explosion.', plus: 1, max: 5, pour: ['baton'], effet: true },
-  orbeglace: { nom: 'Orbe de glace', img: 'w_glace', texte: 'Tes orbes gèlent : monstres ralentis, qui subissent 8 % de dégâts en plus.', plus: 1, max: 5, pour: ['baton'], effet: true },
-  orbefoudre: { nom: 'Orbe électrique', img: 'w_foudre', texte: 'L\'éclair saute de ta cible à 2 voisins, puis 1 de plus par niveau.', plus: 1, max: 5, pour: ['baton'], effet: true },
+  force: { nom: 'Force du chêne', img: 'i_gants', styles: [], texte: 'Tous les dégâts +25 %.', v: 1.25 },
+  gros: { nom: 'Coup de géant', img: 'i_fleche_or', styles: [], texte: 'Ton arme de départ : attaques 20 % plus grosses, dégâts +15 %.', v: 1.2, max: 5 },
+  cadence: { nom: 'Vent vif', img: 'i_casque1', styles: ['vitesse'], texte: 'Toutes tes armes attaquent 12 % plus vite.', v: 1.12, max: 7 },
+  critique: { nom: "Larme d'étoile", img: 'i_amulette1', styles: ['chance', 'lames'], texte: 'Chance de coup critique +7 %.', plus: 0.07, max: 7 },
+  vitesse: { nom: 'Pas du lièvre', img: 'i_bottes', styles: ['vitesse'], texte: 'Tu cours 8 % plus vite.', v: 1.08, max: 5 },
+  esquive: { nom: "Pas de l'ombre", img: 'c_roll', styles: ['vitesse'], texte: 'Esquive automatique +5 %.', plus: 0.05, max: 6 },
+  sagesse: { nom: 'Cercle des anciens', img: 'o_portail', styles: ['chance'], texte: 'Tu gagnes 12 % d\'XP en plus.', v: 1.12, max: 5 },
+  aimant: { nom: 'Gland aimanté', img: 'i_amulette0', styles: ['chance'], texte: 'Les Glands viennent de plus loin (+50 %).', v: 1.5, max: 4 },
+  zone: { nom: 'Grandes ramures', img: 'i_maillet2', styles: ['nature'], texte: 'Zones et rondes 10 % plus larges.', v: 1.1, max: 6 },
+  vie: { nom: 'Écorce épaisse', img: 'i_armure1', styles: ['defense'], texte: 'Vie maximale +20 %, et tu es soigné.', v: 1.2 },
+  cuir: { nom: 'Vieux cuir', img: 'i_armure0', styles: ['defense'], texte: 'Résistance : tu subis 8 % de dégâts en moins.', v: 0.92, max: 5 },
+  epines: { nom: 'Peau de ronces', img: 'p_ronces', styles: ['defense', 'nature'], texte: 'Quand un monstre te blesse, des ronces frappent tout autour de toi.', plus: 2, max: 5 },
+  seve: { nom: 'Sève qui soigne', img: 'w_racines', styles: ['defense', 'nature'], texte: 'Tu récupères 0,4 % de ta vie par seconde.', plus: 0.004, max: 5 },
+  // Effets posés par toutes les armes, à pleine force par celle de départ
+  sang: { nom: 'Pointes barbelées', img: 'i_sang', styles: ['lames'], texte: 'Toutes tes armes font saigner pendant 4 secondes, cumulable.', plus: 1, max: 5 },
+  poison: { nom: 'Poison vert', img: 'i_poison', styles: ['nature'], texte: 'Toutes tes armes empoisonnent : la cible perd sa vie et frappe 25 % moins fort.', plus: 1, max: 5 },
+  orbefeu: { nom: 'Armes de feu', img: 'i_fleche_feu', styles: ['feu'], texte: 'Toutes tes armes brûlent, et le feu saute sur les voisins.', plus: 1, max: 5 },
+  orbeglace: { nom: 'Armes de glace', img: 'w_glace', styles: ['froid'], texte: 'Toutes tes armes gèlent : monstres ralentis, qui subissent 8 % de dégâts en plus.', plus: 1, max: 5 },
+  orbefoudre: { nom: 'Armes électriques', img: 'w_foudre', styles: ['foudre'], texte: 'Tes armes lancent un éclair qui saute sur 2 voisins, puis 1 de plus par niveau.', plus: 1, max: 5 },
+  // Cartes fortes : une par voie, seulement après VOIES.seuil choix dans cette voie
+  fLames: { fort: 'lames', nom: 'Danse des lames', img: 'o_haches', texte: 'Tes armes de la voie Lames font 40 % de dégâts en plus.' },
+  fTir: { fort: 'tir', nom: 'Œil du faucon', img: 'i_fleche_or', texte: 'Tes armes de la voie Tir font 40 % de dégâts en plus.' },
+  fFeu: { fort: 'feu', nom: 'Cœur de braise', img: 'o_braise', texte: 'Tes armes de la voie Feu font 40 % de dégâts en plus, et tes brûlures aussi.' },
+  fFroid: { fort: 'froid', nom: 'Hiver sans fin', img: 'o_givre', texte: 'Tes armes de la voie Glace et eau font 40 % de dégâts en plus.' },
+  fFoudre: { fort: 'foudre', nom: 'Colère du ciel', img: 'w_orage', texte: 'Tes armes de la voie Foudre font 40 % de dégâts en plus, et tes éclairs aussi.' },
+  fNature: { fort: 'nature', nom: 'Vieille forêt', img: 'w_foret', texte: 'Tes armes de la voie Nature font 40 % de dégâts en plus.' },
+  fDefense: { fort: 'defense', nom: 'Montagne vivante', img: 'i_casque0', texte: 'Vie maximale +25 %, et tu subis 15 % de dégâts en moins.' },
+  fVitesse: { fort: 'vitesse', nom: 'Ombre insaisissable', img: 'c_saut', texte: 'Esquive +10 %, et chaque esquive frappe tout autour de toi.' },
+  fChance: { fort: 'chance', nom: "Coffre d'abondance", img: 'o_ouvert', texte: 'XP +25 %, et les fruits soignent deux fois plus.' },
 };
-const EFFETS = { sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre
-const CHANCES = { depart: 3, famille: 3, autre: 0.7, pour: 3.2, contre: 0.25, tous: 1.3, suite: 6, paire: 3 }; // poids de chaque objet dans le tirage des cartes
+for (const k in BONUS) if (BONUS[k].fort) Object.assign(BONUS[k], { styles: [BONUS[k].fort], max: 1 });
+const CARTE_FORTE = Object.fromEntries(Object.keys(BONUS).filter(k => BONUS[k].fort).map(k => [BONUS[k].fort, k])); // voie → sa carte forte
+const FORTES = { degats: 1.4, vie: 1.25, resiste: 0.85, esquive: 0.1, riposte: 3, xp: 1.25, fruits: 2 };
+const ESQUIVE = { max: 0.5, repit: 0.35 }; // chance d'esquive la plus haute possible ; secondes où on reste intouchable après une esquive
+
+// ================= Voies =================
+// Chaque carte appartient à une ou deux voies. En prendre une rend sa voie plus probable aux niveaux suivants ; rien n'est jamais fermé.
+const STYLES = { lames: 'Lames', tir: 'Tir', feu: 'Feu', froid: 'Glace et eau', foudre: 'Foudre', nature: 'Nature', defense: 'Défense', vitesse: 'Vitesse', chance: 'Chance' };
+const VOIES = { autres: 1, pas: 0.45, max: 8, seuil: 5, forte: 9, force: 1.4, famille: 1.5, suite: 2.2 }; // autres = cartes hors de tes voies à chaque tirage, sur 4 ; pas = poids gagné par choix, compté jusqu'à max ; seuil = choix à faire dans une voie avant sa carte forte ; forte = poids de celle-ci ; famille = arme de la famille de la classe ; suite = carte déjà prise
+const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poignard: ['lames'], sabre: ['lames', 'vitesse'], arc: ['tir'], shuriken: ['tir', 'vitesse'], boomerang: ['tir'], feuilles: ['tir', 'nature'], souche: ['nature'], racines: ['nature'], chene: ['nature'], baguette: ['feu', 'foudre'], feu: ['feu'], glace: ['froid'], cristaux: ['froid'], eau: ['froid'], foudre: ['foudre', 'nature'], eclairs: ['foudre'], marteau: ['defense', 'foudre'], boucliers: ['defense'] };
+
+const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 l'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-23 m'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent' };
 

@@ -3,17 +3,16 @@
 
 // ================= Compétences =================
 // VERSION_ARBRE : à augmenter quand l'arbre change beaucoup ; tous les points sont alors rendus, à dépenser de nouveau.
-const VERSION_ARBRE = 3;
-// Un tronc et quatre chemins, sur 8 paliers. x = milieu du chemin sur le dessin.
+const VERSION_ARBRE = 4;
+// Un tronc et trois arbres, un par personnage mais ouverts à tous, sur 8 paliers. x = milieu sur le dessin, large = colonne la plus à gauche.
 const CHEMINS = {
-  contact: { nom: 'Contact', x: 480, texte: 'Armes de contact et corps à corps' },
-  archer: { nom: 'Archer', x: 1240, texte: 'Armes à distance, critiques et vitesse' },
-  tronc: { nom: 'Tronc', x: 1950, texte: 'Utile à toutes les classes' },
-  magie: { nom: 'Magie', x: 2660, texte: 'Armes de magie, givre et totems' },
-  tank: { nom: 'Tank', x: 3420, texte: 'Vie, résistance et soins' },
+  viking: { nom: 'Viking', x: 600, large: 1.5, texte: 'Armes lourdes à gauche, vie et résistance à droite' },
+  tronc: { nom: 'Tronc', x: 1360, large: 1, texte: 'Utile à tous' },
+  archer: { nom: 'Ninja', x: 2070, large: 1, texte: 'Armes légères, critiques et vitesse' },
+  magie: { nom: 'Mage', x: 2790, large: 1, texte: 'Armes de magie, givre et totems' },
 };
 const PRIX = [1, 1, 2, 3, 5, 8, 12, 18, 30]; // prix d'un rang à chaque palier
-const MONDE = { l: 3900, h: 2380, bas: 2230, pas: 232, ecart: 215 };
+const MONDE = { l: 3190, h: 2380, bas: 2230, pas: 232, ecart: 215 };
 // Une ligne par compétence : clé, nom, image, palier, colonne (-1 à 1), rangs, effet, valeur par rang, texte, prix (facultatif).
 // Effet : voir talent(). Les prix « maîtres » (paliers 4 et 8) ouvrent un nouveau pouvoir, visible en jeu.
 const LISTE = {
@@ -24,32 +23,12 @@ const LISTE = {
     ['arme', 'Arme d\'avance', 'w_souche', 2, 0, 1, 'depart', 1, 'Une arme de plus à choisir dès le début de la partie.', 5],
     ['seve', 'Sève vive', 'p_lotus', 3, -0.5, 3, 'seveVite', 1.1, 'L\'ultime se charge 10 % plus vite.'],
     ['frappe', 'Grande frappe', 'i_maillet3', 3, 0.5, 5, 'ultime', 1.15, 'Dégâts de l\'ultime +15 %.'],
-    ['carte', 'Quatrième carte', 'w_feuilles', 4, 0, 1, 'carte', 1, 'Quatre cartes au lieu de trois à chaque niveau.', 20, true],
+    ['carte', 'Cinquième carte', 'w_feuilles', 4, 0, 1, 'carte', 1, 'Cinq cartes au lieu de quatre à chaque niveau.', 20, true],
     ['vent', 'Vent vif', 'i_casque1', 5, -0.5, 3, 'cadence', 1.05, 'Toutes tes armes partent 5 % plus souvent.'],
     ['ramures', 'Grandes ramures', 'i_maillet2', 5, 0.5, 3, 'zone', 1.05, 'Zones et rondes 5 % plus larges.'],
     ['arsenal', 'Arsenal de la forêt', 'w_foret', 6, 0, 1, 'depart', 1, 'Encore une arme de plus dès le début.', 25],
     ['ancien', 'Force ancienne', 'i_gants', 7, 0, 5, 'degats', 1.08, 'Tous les dégâts +8 %.'],
     ['precoce', 'Fusion précoce', 'w_orage', 8, 0, 1, 'fusion', 1, 'Deux armes fusionnent dès le niveau 4 au lieu de 5.', 80, true],
-  ],
-  contact: [
-    ['poigne', 'Poigne de bûcheron', 'i_gants', 1, 0, 5, 'contact', 1.1, 'Dégâts de contact +10 %.'],
-    ['ronde1', 'Ronde renforcée', 'w_ronde', 2, -1, 1, 'maillet', 1, 'Chaque arme qui tourne compte un objet de plus.', 5],
-    ['dense', 'Bois dense', 'i_maillet0', 2, 0, 5, 'contact', 1.08, 'Dégâts de contact +8 %.'],
-    ['moisson', 'Soif de sève', 'w_racines', 2, 1, 3, 'moisson', 0.0007, 'Un monstre vaincu près de toi te rend 0,07 % de ta vie.'],
-    ['moulinet', 'Grand moulinet', 'i_maillet1', 3, -1, 3, 'orbite', 1.08, 'La hache et les armes qui tournent vont 8 % plus loin.'],
-    ['massue', 'Coup de massue', 'i_maillet', 3, 0, 5, 'etourdir', 0.03, 'Tes armes qui tournent ont 3 % de chances d\'étourdir à chaque coup.'],
-    ['racines', 'Racines vives', 'w_racines', 3, 1, 3, 'vif_contact', 1.08, 'Hache, racines et chênes frappent 8 % plus souvent.'],
-    ['belier', 'Roulade de bélier', 'h_roll', 4, -1, 2, 'belier', 1, 'Ta roulade renverse et blesse tout ce qu\'elle traverse.'],
-    ['seisme', 'Séisme', 'i_maillet3', 4, 0, 1, 'seisme', 1, 'Nouveau pouvoir : le sol explose autour de toi toutes les 7 secondes.', 20, true],
-    ['explosion', 'Déchets instables', 't_can1', 4, 1, 3, 'explosion', 0.05, 'Un monstre vaincu a 5 % de chances d\'exploser.'],
-    ['muscle', 'Bras de chêne', 'i_gants', 5, -0.5, 5, 'contact', 1.12, 'Dégâts de contact +12 %.'],
-    ['ronde2', 'Ronde de fer', 'w_ronde', 5, 0.5, 2, 'maillet', 1, 'Chaque arme qui tourne compte encore un objet de plus.'],
-    ['grace', 'Coup de grâce', 'i_maillet2', 6, -1, 3, 'achever', 0.12, 'Dégâts +12 % sur les monstres sous 30 % de vie.'],
-    ['faille', 'Terre qui gronde', 'i_maillet3', 6, 0, 3, 'seismeVite', 1.2, 'Le Séisme revient 20 % plus vite.'],
-    ['jumeaux', 'Chênes jumeaux', 'w_chene', 6, 1, 1, 'chenes', 1, 'Pluie de chênes : un chêne de plus à chaque fois.', 24],
-    ['fureur', 'Fureur du chêne', 'i_gants', 7, -0.5, 5, 'contact', 1.15, 'Dégâts de contact +15 %.'],
-    ['tourbillon', 'Tourbillon', 'w_ronde', 7, 0.5, 3, 'frappe', 1.12, 'Tes armes qui tournent frappent 12 % plus souvent.'],
-    ['double', 'Double ronde', 'w_soleil', 8, 0, 1, 'double', 1, 'Nouveau pouvoir : ta première arme qui tourne a un second cercle, plus loin, en sens inverse.', 90, true],
   ],
   archer: [
     ['oeil', 'Œil de lynx', 'i_amulette1', 1, 0, 5, 'distance', 1.1, 'Dégâts à distance +10 %.'],
@@ -91,25 +70,35 @@ const LISTE = {
     ['flux', 'Flux continu', 'p_fleur', 7, 0.5, 3, 'vif_magie', 1.1, 'La baguette, la foudre et le givre partent 10 % plus souvent.'],
     ['sort2', 'Double sort', 'w_orage', 8, 0, 1, 'double_sort', 0.4, 'Nouveau pouvoir : foudre, givre et orage ont 40 % de chances de partir deux fois.', 90, true],
   ],
-  tank: [
-    ['ecorce', 'Écorce dure', 'i_armure1', 1, 0, 5, 'vie', 1.08, 'Vie maximale +8 %.'],
-    ['cuir', 'Vieux cuir', 'i_casque1', 2, -1, 5, 'armure', 0.97, 'Résistance : tu subis 3 % de dégâts en moins.'],
-    ['regen', 'Sève qui soigne', 'w_racines', 2, 0, 5, 'regen', 0.0015, 'Tu récupères 0,15 % de ta vie par seconde.'],
-    ['fruits', 'Fruits mûrs', 'o_soin', 2, 1, 3, 'fruits', 1.15, 'Les fruits rendent 15 % de vie en plus.'],
-    ['epines', 'Peau de ronces', 'p_ronces', 3, -1, 3, 'epines', 1.2, 'Quand un monstre te blesse, des ronces frappent autour de toi.'],
-    ['chene', 'Grand chêne', 'w_chene', 3, 0, 5, 'vie', 1.08, 'Vie maximale +8 %.'],
-    ['verger', 'Verger', 'o_soin', 3, 1, 3, 'verger', 1.15, 'Les fruits tombent 15 % plus souvent.'],
-    ['esquive', 'Roulé-boulé', 'h_roll', 4, -1, 3, 'esquive', 0.08, 'Tu restes intouchable un peu plus longtemps après la roulade.'],
-    ['bouclier', 'Bouclier de sève', 'i_bouclier', 4, 0, 1, 'bouclier', 1, 'Nouveau pouvoir : une bulle bloque un coup, puis revient en 16 secondes.', 20, true],
-    ['fer', 'Bois de fer', 'i_armure0', 4, 1, 5, 'armure', 0.96, 'Résistance : tu subis 4 % de dégâts en moins.'],
-    ['profondes', 'Racines profondes', 'w_racines', 5, -0.5, 5, 'vie', 1.1, 'Vie maximale +10 %.'],
-    ['serein', 'Force tranquille', 'i_gants', 5, 0.5, 5, 'serein', 0.06, 'Dégâts +6 % tant que tu as plus de 70 % de vie.'],
-    ['bulle', 'Sève épaisse', 'i_bouclier', 6, -1, 3, 'bouclierVite', 1.2, 'Tous tes boucliers reviennent 20 % plus vite.'],
-    ['dernier', 'Dernier carré', 'i_casque1', 6, 0, 3, 'dernier', 0.1, 'Sous 40 % de vie, tu subis 10 % de dégâts en moins.'],
-    ['source', 'Source claire', 'o_soin', 6, 1, 5, 'regen', 0.0015, 'Tu récupères encore 0,15 % de ta vie par seconde.'],
-    ['ancetre', 'Cœur d\'ancêtre', 'i_armure1', 7, -0.5, 5, 'vie', 1.12, 'Vie maximale +12 %.'],
-    ['rempart', 'Rempart', 'i_armure0', 7, 0.5, 5, 'armure', 0.95, 'Résistance : tu subis 5 % de dégâts en moins.'],
-    ['seconde', 'Seconde vie', 'n_renard', 8, 0, 1, 'vies', 1, 'Nouveau pouvoir : une fois par partie, tu te relèves avec toute ta vie.', 90, true],
+  viking: [
+    ['poigne', 'Poigne de bûcheron', 'i_gants', 1, -0.5, 5, 'contact', 1.1, 'Dégâts de contact +10 %.'],
+    ['ecorce', 'Écorce dure', 'i_armure1', 1, 0.5, 5, 'vie', 1.08, 'Vie maximale +8 %.'],
+    ['ronde1', 'Ronde renforcée', 'w_ronde', 2, -1.5, 1, 'maillet', 1, 'Chaque arme qui tourne compte un objet de plus.', 5],
+    ['dense', 'Bois dense', 'i_maillet0', 2, -0.5, 5, 'contact', 1.08, 'Dégâts de contact +8 %.'],
+    ['cuir', 'Vieux cuir', 'i_casque1', 2, 0.5, 5, 'armure', 0.97, 'Résistance : tu subis 3 % de dégâts en moins.'],
+    ['regen', 'Sève qui soigne', 'w_racines', 2, 1.5, 5, 'regen', 0.0015, 'Tu récupères 0,15 % de ta vie par seconde.'],
+    ['moulinet', 'Grand moulinet', 'i_maillet1', 3, -1.5, 3, 'orbite', 1.08, 'La hache et les armes qui tournent vont 8 % plus loin.'],
+    ['massue', 'Coup de massue', 'i_maillet', 3, -0.5, 5, 'etourdir', 0.03, 'Tes armes qui tournent ont 3 % de chances d\'étourdir à chaque coup.'],
+    ['epines', 'Peau de ronces', 'p_ronces', 3, 0.5, 3, 'epines', 1.2, 'Quand un monstre te blesse, des ronces frappent autour de toi.'],
+    ['fruits', 'Fruits mûrs', 'o_soin', 3, 1.5, 3, 'fruits', 1.15, 'Les fruits rendent 15 % de vie en plus.'],
+    ['belier', 'Roulade de bélier', 'h_roll', 4, -1.5, 2, 'belier', 1, 'Ta roulade renverse et blesse tout ce qu\'elle traverse.'],
+    ['seisme', 'Séisme', 'i_maillet3', 4, -0.5, 1, 'seisme', 1, 'Nouveau pouvoir : le sol explose autour de toi toutes les 7 secondes.', 20, true],
+    ['bouclier', 'Bouclier de sève', 'i_bouclier', 4, 0.5, 1, 'bouclier', 1, 'Nouveau pouvoir : une bulle bloque un coup, puis revient en 16 secondes.', 20, true],
+    ['esquive', 'Roulé-boulé', 'h_roll', 4, 1.5, 3, 'esquive', 0.08, 'Tu restes intouchable un peu plus longtemps après la roulade.'],
+    ['explosion', 'Déchets instables', 't_can1', 5, -1.5, 3, 'explosion', 0.05, 'Un monstre vaincu a 5 % de chances d\'exploser.'],
+    ['ronde2', 'Ronde de fer', 'w_ronde', 5, -0.5, 2, 'maillet', 1, 'Chaque arme qui tourne compte encore un objet de plus.'],
+    ['profondes', 'Racines profondes', 'w_racines', 5, 0.5, 5, 'vie', 1.1, 'Vie maximale +10 %.'],
+    ['fer', 'Bois de fer', 'i_armure0', 5, 1.5, 5, 'armure', 0.96, 'Résistance : tu subis 4 % de dégâts en moins.'],
+    ['faille', 'Terre qui gronde', 'i_maillet3', 6, -1.5, 3, 'seismeVite', 1.2, 'Le Séisme revient 20 % plus vite.'],
+    ['jumeaux', 'Chênes jumeaux', 'w_chene', 6, -0.5, 1, 'chenes', 1, 'Pluie de chênes : un chêne de plus à chaque fois.', 24],
+    ['bulle', 'Sève épaisse', 'i_bouclier', 6, 0.5, 3, 'bouclierVite', 1.2, 'Tous tes boucliers reviennent 20 % plus vite.'],
+    ['dernier', 'Dernier carré', 'i_casque1', 6, 1.5, 3, 'dernier', 0.1, 'Sous 40 % de vie, tu subis 10 % de dégâts en moins.'],
+    ['fureur', 'Fureur du chêne', 'i_gants', 7, -1.5, 5, 'contact', 1.15, 'Dégâts de contact +15 %.'],
+    ['tourbillon', 'Tourbillon', 'w_ronde', 7, -0.5, 3, 'frappe', 1.12, 'Tes armes qui tournent frappent 12 % plus souvent.'],
+    ['ancetre', 'Cœur d\'ancêtre', 'i_armure1', 7, 0.5, 5, 'vie', 1.12, 'Vie maximale +12 %.'],
+    ['rempart', 'Rempart', 'i_armure0', 7, 1.5, 5, 'armure', 0.95, 'Résistance : tu subis 5 % de dégâts en moins.'],
+    ['double', 'Double ronde', 'w_soleil', 8, -0.5, 1, 'double', 1, 'Nouveau pouvoir : ta première arme qui tourne a un second cercle, plus loin, en sens inverse.', 90, true],
+    ['seconde', 'Seconde vie', 'n_renard', 8, 0.5, 1, 'vies', 1, 'Nouveau pouvoir : une fois par partie, tu te relèves avec toute ta vie.', 90, true],
   ],
 };
 // Chaque compétence tient à celles du palier d'en dessous, dans la même colonne ; un pouvoir maître réunit tout son palier.
@@ -155,7 +144,7 @@ async function lireMemoire() {
 }
 // ================= Écran de l'arbre =================
 // Le dessin est plus grand que l'écran : on le parcourt au doigt, à la souris, au pavé tactile, ou en passant d'une compétence à l'autre
-let vuArbre = 'coeur', verrouArbre = 0, ensemble = false;
+let vuArbre = 'coeur', noeudVu = null, verrouArbre = 0, ensemble = false;
 const pose = (e, x, y) => { e.style.left = x / MONDE.l * 100 + '%'; e.style.top = y / MONDE.h * 100 + '%'; };
 function creerArbre() {
   const Z = $('noeuds'), S = $('seves'), ns = 'http://www.w3.org/2000/svg', D = $('dessin'); S.setAttribute('viewBox', `0 0 ${MONDE.l} ${MONDE.h}`);
@@ -165,7 +154,7 @@ function creerArbre() {
     const C = CHEMINS[b], t = document.createElement('div'); t.className = 'halo ' + b; pose(t, C.x, MONDE.h * 0.47); D.prepend(t);
     if (b !== 'tronc') { const n = document.createElement('div'); n.className = 'chemin ' + b; n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = C.nom; n.lastChild.textContent = C.texte; pose(n, C.x, MONDE.bas - 24); D.append(n); }
     const o = document.createElement('button'); o.type = 'button'; o.className = 'onglet ' + b; o.dataset.b = b; o.innerHTML = '<span></span> <b></b>'; o.firstChild.textContent = C.nom; o.onclick = () => allerChemin(b); $('onglets').append(o);
-    for (let p = 1; p <= 8; p++) { const e = document.createElement('i'); e.className = 'palier'; e.textContent = `Palier ${p}`; pose(e, C.x - MONDE.ecart * 1.42, MONDE.bas - p * MONDE.pas); D.append(e); }
+    for (let p = 1; p <= 8; p++) { const e = document.createElement('i'); e.className = 'palier'; e.textContent = `Palier ${p}`; pose(e, C.x - MONDE.ecart * (C.large + 0.66), MONDE.bas - p * MONDE.pas); D.append(e); }
   }
   for (const k in COMPETENCES) {
     const c = COMPETENCES[k], b = document.createElement('button'); b.type = 'button'; b.id = 'c_' + k; b.dataset.k = k; pose(b, c.x, c.y);
@@ -197,7 +186,7 @@ function etatCompetence(k) {
 }
 function montrer(k) {
   const c = COMPETENCES[k], n = rang(k); vuArbre = k; $('dimg').src = `img/${c.img}.webp`; $('dnom').textContent = c.nom; $('dtexte').textContent = (c.rangs > 1 && c.rangs < Infinity ? `À chaque rang (${n} sur ${c.rangs}) : ${c.texte[0].toLowerCase()}${c.texte.slice(1)}` : c.texte); $('detat').textContent = etatCompetence(k); $('fiche').className = achetable(k) ? 'libre' : complete(k) ? 'pris' : '';
-  for (const b of $('noeuds').children) b.toggleAttribute('data-vu', b.dataset.k === k);
+  if (noeudVu) noeudVu.removeAttribute('data-vu'); noeudVu = $('c_' + k); noeudVu.setAttribute('data-vu', '');
 }
 function acheter(k) {
   if (performance.now() < verrouArbre) return false; montrer(k); if (!achetable(k)) { Son.jouer('gland'); return false; }

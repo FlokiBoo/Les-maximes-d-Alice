@@ -135,7 +135,7 @@ function blesser(m, puissance, x, y, o) {
   Fx.etoile(m.x - ux * m.r * 0.4, m.y, z, crit ? 120 : m.c.petit ? 66 : 82, crit ? '255,170,60' : '255,240,170'); Fx.etincelles(m.x, m.y, z, m.c.petit ? 4 : crit ? 18 : 9);
   Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.85, m.garde ? { r: 25, c: '#bfe6ff', d: 0.7 } : crit ? { r: 46, c: '#ff9a1f', d: 0.95 } : { r: 30, c: '#ffe45c', d: 0.7 });
   compteur++; tCompteur = CHAINE.delai; if (CHAINE.paliers.includes(compteur)) palierChaine(); record = Math.max(record, compteur);
-  if (o.element) toucheElement(m, o.element); if (o.effets && m.vie > 0) poserEffets(m, v); effetsArme(m, v);
+  if (o.element) toucheElement(m, o.element); if (m.vie > 0 && !o.sec && (o.effets || ARMES[source])) poserEffets(m, v, puissance, o.effets ? 1 : EFFETS.autres); effetsArme(m, v);
   if (m.vie <= 0 && !m.mort) tuer(m, ux, uy);
 }
 function tuer(m, ux, uy) { chargerSeve(HEROS.seve.mort * (m.c.petit ? 1 : 4)); if (talent('moisson') && heros.vie > 0 && dist(m, heros) < 340) soigner(heros.vieMax * talent('moisson'), 'moisson');
@@ -164,7 +164,7 @@ function liberer(x, y, n) {
 }
 function toucherHeros(v, x, y, force = 420, qui = 'inconnu') {
   const h = heros; if (h.invul > 0 || h.mort || etat !== 'jeu') return false;
-  if (choix) return false; v = Math.round(v * 10 * VAGUES.departDegats * VAGUES.degats ** (vague - 1) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; riposter(); h.mal = 0.3; h.invul = 0.55; h.seve = Math.min(100, h.seve + HEROS.seve.touche);
+  if (choix || esquiver()) return false; v = Math.round(v * 10 * VAGUES.departDegats * VAGUES.degats ** (vague - 1) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; riposter(); h.mal = 0.3; h.invul = 0.55; h.seve = Math.min(100, h.seve + HEROS.seve.touche);
   const n = Math.max(1, H(h.x - x, h.y - y)); h.vx = (h.x - x) / n * force; h.vy = (h.y - y) / n * force * 0.7;
   Fx.secouer(13); Fx.flash(0.28, '255,50,40'); Fx.texte('-' + nombre(v), h.x, h.y - 160, { r: 36, c: '#ff6a55' }); Son.jouer('mal'); arret = 0.05;
   if (h.vie <= 0) { if (secondeVie()) return true; h.vie = 0; h.mort = true; ralenti = 1.2; setTimeout(() => { if (etat === 'jeu') finir(); }, 1300); }
@@ -350,7 +350,7 @@ function majButins(dt) {
     const d = dist(b, heros);
     if (b.t > 0.55 && d < aimant && !heros.mort) { const v = combat || fruit ? 1000 * (1.25 - d / aimant) : 1250; b.vx = (heros.x - b.x) / Math.max(1, d) * v; b.vy = (heros.y - b.y) / Math.max(1, d) * v * 1.3; }
     b.x += b.vx * dt; b.y += b.vy * dt; if (b.t < 0.55 || d >= aimant) garder(Object.assign(b, { r: 4, vole: true }));
-    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * b.part * talent('fruits')), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(b.xp); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
+    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * b.part * talent('fruits') * (aForte('chance') ? FORTES.fruits : 1)), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(b.xp); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
   }
   butins = butins.filter(b => !b.pris); semerSoins(dt);
   for (const a of libres) { a.t += dt; if (a.t > 0.35) { a.x += a.d * a.v * dt; a.y += a.vy * dt; } }
@@ -504,10 +504,12 @@ let dernier = 0, manuel = false, qualite = 1, lent = 0;
 function boucle(t) { requestAnimationFrame(boucle); if (manuel) return; const dt = Math.min(0.04, (t - dernier) / 1000 || 0); dernier = t;
   // Si l'ordinateur peine, on baisse la finesse de l'image plutôt que la fluidité
   lent = borne(lent + (dt > 0.024 ? 1 : -0.5), 0, 60); if (lent >= 60 && qualite > 0.5 && etat === 'jeu') { qualite -= 0.17; lent = 0; tailler(); }
-  lireManette(); avancer(dt); dessiner(); }
+  lireManette(); if (!$('arbre').hidden) return; // l'arbre couvre tout l'écran : inutile de dessiner le jeu dessous
+  avancer(dt); dessiner(); }
 
 async function charger() {
   const noms = [...Object.keys(POSES), ...AUTRES_IMAGES, ...DECORS_PEINTS]; let n = 0;
+  for (const O of [ARMES, BONUS]) for (const k in O) for (const c of ['img', 'img2', 'dessin']) if (O[k][c] && !noms.includes(O[k][c])) noms.push(O[k][c]); // les dessins des cartes, tous
   await Promise.all(noms.map(async k => { const i = new Image(); i.src = `img/${k}.webp`; await i.decode(); img[k] = i; $('jouer').textContent = `Chargement ${Math.round(++n / noms.length * 100)} %`; }));
   // Version toute blanche de chaque personnage, montrée un instant quand il est touché
   for (const k of noms) if (!DECORS_PEINTS.includes(k)) { const c = document.createElement('canvas'); c.width = img[k].width; c.height = img[k].height; const q = c.getContext('2d'); q.drawImage(img[k], 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); blanc[k] = c; }
