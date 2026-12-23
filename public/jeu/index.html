@@ -141,7 +141,8 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
  .card{grid-template-columns:26px minmax(0,1fr)!important;padding:3px 4px!important;min-height:34px}
  .card canvas{width:26px!important;height:26px!important}
  .card b{font-size:11px!important}.card .price{font-size:11px!important}
- .vsr{display:none}
+  .vsr{display:none}
+ body.tuto #best,body.tuto #col,body.tuto #autoL{display:none}
  #sel{min-height:0;gap:4px 6px}#sel h2{font-size:14px}#sel p{font-size:12px}#sel button{min-height:32px;font-size:12px}
  #modal>div{padding:12px;max-height:94dvh;overflow:auto}#modal h3{font-size:22px}
 }
@@ -164,7 +165,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <li>Les Yokai sortent de la faille et suivent le chemin de terre jusqu’au village de Hotaru-mura. Protège-le !</li>
 <li>Choisis un gardien puis touche l’herbe pour le poser (pas sur le chemin, la mare, les arbres ou les rochers).</li>
 <li>Les esprits masqués contiennent des pousses. Chaque couleur ajoute 1 point de vie : vert 1, bleu 2, jaune 3, rose 4, violet 5 (les esprits en ont 1 de plus).</li>
-<li>Ninja d’ombre : rapide, il se dédouble en 2 clones. Démon cornu : costaud, il libère 2 ninjas. Portails (rangs E, C, B, A, S) : ils avancent en crachant des Yokai. Dès le rang B, ils lâchent aussi des échos de boss déjà vaincus : petits au rang B, moyens au rang A, puissants au rang S. Un boss toutes les 6 vagues : Gorgo (6, racines), Shiro et ses copies (12, seul le vrai prend des dégâts), Mère Kuro (18, zone maudite), Portail rang S puis Chevalier de glace (24, gel), Karotte (30, onde). Chaque boss vaincu (sauf le portail) rend son pouvoir disponible : achète-le avec des Orbes dans la Collection, puis choisis-en un par partie.</li>
+<li>Ninja d’ombre : rapide, il se dédouble en 2 clones. Démon cornu : costaud, il libère 2 ninjas. Portails (rangs E, C, B, A, S) : ils avancent en crachant des Yokai. Dès le rang B, ils lâchent aussi des échos de boss déjà vaincus : petits au rang B, moyens au rang A, puissants au rang S. Un boss toutes les 6 vagues : Gorgo (6, racines), Shiro et ses copies (12, seul le vrai prend des dégâts), Mère Kuro (18, zone maudite), Portail rang S puis Chevalier de glace (24, gel), Karotte (30, onde). Seul le boss final de chaque monde se recrute : une fois vaincu, achète-le 3 Orbes dans la Collection. Tu gagnes un héros à poser et son pouvoir (un seul pouvoir par partie).</li>
 <li>Inoshishi frappe tous les Yokai tout proches. As : ses boules de feu explosent en zone et brûlent les Yokai. Joro ralentit les Yokai avec sa toile.</li>
 <li>Amélioration : touche un gardien posé, puis « Améliorer » (payant), jusqu’au niveau 5.</li>
 <li>Glisse un gardien vers un endroit libre pour le déplacer. Touche-le pour voir ses stats, choisir sa cible ou le vendre.</li>
@@ -182,7 +183,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <div id="modal" hidden><div id="mbox"></div></div>
 </section>
 <aside>
-<div class="row"><button id="go">Lancer la vague 1</button><button id="spd" aria-label="Vitesse">x1</button><button id="pause">Pause</button><label><input type="checkbox" id="auto"> Enchaîner les vagues</label><button id="menuBtn">Menu</button><button id="best">Bestiaire</button><button id="col">Collection</button><button id="pow" hidden></button></div>
+<div class="row"><button id="go">Lancer la vague 1</button><button id="spd" aria-label="Vitesse">x1</button><button id="pause">Pause</button><label id="autoL"><input type="checkbox" id="auto"> Enchaîner les vagues</label><button id="menuBtn">Menu</button><button id="best">Bestiaire</button><button id="col">Collection</button><button id="pow" hidden></button></div>
 <h2>Gardiens</h2>
 <div id="shop"></div>
 <p id="pdesc"></p>
@@ -192,7 +193,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 </main>
 <script>
 (()=>{let ok=false;try{const k='orbes2.__t';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}if(!ok){let m={};try{if((window.name||'').startsWith('OG2S:'))m=JSON.parse(window.name.slice(5))||{}}catch(e){m={}}const sv=()=>{try{window.name='OG2S:'+JSON.stringify(m)}catch(e){}};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]??null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}window.__noStore=1}})();
-function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go')o[k]=localStorage.getItem(k)}}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go'&&!k.startsWith('orbes2.run'))o[k]=localStorage.getItem(k)}}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function profList(){try{const a=JSON.parse(localStorage.getItem('og.profs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function profCur(){try{let c=localStorage.getItem('og.cur');if(!c){c=(localStorage.getItem('orbes2.name')||'').trim()||'Joueur 1';localStorage.setItem('og.cur',c);if(!profList().includes(c))localStorage.setItem('og.profs',JSON.stringify([...profList(),c]))}return c}catch(e){return'Joueur 1'}}
 function profSnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go')o[k]=localStorage.getItem(k)}return o}
@@ -262,10 +263,10 @@ const E={
  s3:{n:'Shiro',who:'shiro',tint:'#e0f2ff',sp:58,r:22,hp:24,next:['s2'],boss:1,spawn:'pjaune'},
  s2:{n:'Shiro',who:'shiro',tint:'#90caf9',sp:62,r:22,hp:18,next:['s1'],boss:1,spawn:'mjaune'},
  s1:{n:'Shiro',who:'shiro',tint:'#5c6bc0',sp:66,r:22,hp:14,next:null,boss:1,last:1},
- sv4:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#ffccbc',sp:50,r:24,hp:140,next:['sv3'],boss:1,spawn:'brrose'},
- sv3:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#ff8a65',sp:54,r:24,hp:105,next:['sv2'],boss:1,spawn:'oni'},
- sv2:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#e64a19',sp:58,r:24,hp:80,next:['sv1'],boss:1,spawn:'brviolet'},
- sv1:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#5d4037',sp:62,r:24,hp:55,next:null,boss:1,last:1,rec:'shiro'},
+ sv4:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#ffccbc',sp:50,r:24,hp:840,next:['sv3'],boss:1,spawn:'brrose'},
+ sv3:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#ff8a65',sp:54,r:24,hp:630,next:['sv2'],boss:1,spawn:'oni'},
+ sv2:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#e64a19',sp:58,r:24,hp:480,next:['sv1'],boss:1,spawn:'brviolet'},
+ sv1:{n:'Shiro des cendres',who:'shiro',ph:'shiroV',tint:'#5d4037',sp:62,r:24,hp:330,next:null,boss:1,last:1,rec:'shiro'},
  lv5:{n:'Chevalier de lave',who:'lave',ph:'lave',tint:'#ffab40',sp:26,r:26,hp:75,next:['lv4'],boss:1,spawn:'oni'},
  lv4:{n:'Chevalier de lave',who:'lave',ph:'lave',tint:'#ff7043',sp:29,r:26,hp:60,next:['lv3'],boss:1,spawn:'brviolet'},
  lv3:{n:'Chevalier de lave',who:'lave',ph:'lave',tint:'#f4511e',sp:32,r:26,hp:48,next:['lv2'],boss:1,spawn:'ninja'},
@@ -283,11 +284,11 @@ const E={
  ic3:{n:'Chevalier de glace',who:'glace',tint:'#81d4fa',sp:29,r:26,hp:50,next:['ic2'],boss:1,spawn:'ninja'},
  ic2:{n:'Chevalier de glace',who:'glace',tint:'#4fc3f7',sp:32,r:26,hp:40,next:['ic1'],boss:1,spawn:'oni'},
  ic1:{n:'Chevalier de glace',who:'glace',tint:'#0288d1',sp:36,r:26,hp:30,next:null,boss:1,last:1},
- gm5:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#78909c',sp:22,r:30,hp:210,next:['gm4'],boss:1,spawn:'oni'},
- gm4:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#8d6e63',sp:25,r:30,hp:165,next:['gm3'],boss:1,spawn:'ninja'},
- gm3:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#a1887f',sp:28,r:30,hp:125,next:['gm2'],boss:1,spawn:'ninja'},
- gm2:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#cddc39',sp:32,r:30,hp:90,next:['gm1'],boss:1,spawn:'mviolet'},
- gm1:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#5d4037',sp:36,r:30,hp:60,next:null,boss:1,last:1,rec:'gorgo'},
+ gm5:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#78909c',sp:22,r:30,hp:735,next:['gm4'],boss:1,spawn:'oni'},
+ gm4:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#8d6e63',sp:25,r:30,hp:580,next:['gm3'],boss:1,spawn:'ninja'},
+ gm3:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#a1887f',sp:28,r:30,hp:440,next:['gm2'],boss:1,spawn:'ninja'},
+ gm2:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#cddc39',sp:32,r:30,hp:315,next:['gm1'],boss:1,spawn:'mviolet'},
+ gm1:{n:'Gorgo le titan',who:'gorgo',ph:'gorgoM',tint:'#5d4037',sp:36,r:30,hp:210,next:null,boss:1,last:1,rec:'gorgo'},
  k5:{n:'Karotte',who:'karotte',tint:HAIR_LV[4],sp:26,r:26,hp:755,next:['k4'],boss:1,spawn:'ninja'},
  k4:{n:'Karotte',who:'karotte',tint:HAIR_LV[3],sp:30,r:26,hp:565,next:['k3'],boss:1,spawn:'ninja'},
  k3:{n:'Karotte',who:'karotte',tint:HAIR_LV[2],sp:34,r:26,hp:420,next:['k2'],boss:1,spawn:'ninja'},
@@ -307,11 +308,11 @@ const E={
  am3:{n:'Navire amiral fantôme',who:'amiral',tint:'#3e2723',sp:24,r:30,hp:70,next:['am2'],boss:1,boat:1,spawn:'bat'},
  am2:{n:'Navire amiral fantôme',who:'amiral',tint:'#4e342e',sp:27,r:30,hp:55,next:['am1'],boss:1,boat:1,spawn:'bat'},
  am1:{n:'Navire amiral fantôme',who:'amiral',tint:'#212121',sp:31,r:30,hp:40,next:null,boss:1,boat:1,last:1},
- tk5:{n:'Seigneur Tako',who:'tako',tint:'#ab47bc',sp:24,r:28,hp:170,next:['tk4'],boss:1,boat:1,spawn:'crabe'},
- tk4:{n:'Seigneur Tako',who:'tako',tint:'#9c27b0',sp:27,r:28,hp:125,next:['tk3'],boss:1,boat:1,spawn:'umi'},
- tk3:{n:'Seigneur Tako',who:'tako',tint:'#8e24aa',sp:30,r:28,hp:95,next:['tk2'],boss:1,boat:1,spawn:'ninja'},
- tk2:{n:'Seigneur Tako',who:'tako',tint:'#6a1b9a',sp:34,r:28,hp:65,next:['tk1'],boss:1,boat:1,spawn:'crabe'},
- tk1:{n:'Seigneur Tako',who:'tako',tint:'#4a148c',sp:38,r:28,hp:42,next:null,boss:1,boat:1,last:1,rec:'tako'}
+ tk5:{n:'Seigneur Tako',who:'tako',tint:'#ab47bc',sp:24,r:28,hp:595,next:['tk4'],boss:1,boat:1,spawn:'crabe'},
+ tk4:{n:'Seigneur Tako',who:'tako',tint:'#9c27b0',sp:27,r:28,hp:440,next:['tk3'],boss:1,boat:1,spawn:'umi'},
+ tk3:{n:'Seigneur Tako',who:'tako',tint:'#8e24aa',sp:30,r:28,hp:330,next:['tk2'],boss:1,boat:1,spawn:'ninja'},
+ tk2:{n:'Seigneur Tako',who:'tako',tint:'#6a1b9a',sp:34,r:28,hp:230,next:['tk1'],boss:1,boat:1,spawn:'crabe'},
+ tk1:{n:'Seigneur Tako',who:'tako',tint:'#4a148c',sp:38,r:28,hp:145,next:null,boss:1,boat:1,last:1,rec:'tako'}
 };
 /* Familles : esprit masqué > pousse ; couleurs vert < bleu < jaune < rose < violet (provisoire) */
 const COL=[['vert','#6cc04a',60,'vert','verte','vertes','verts'],['bleu','#3d8bfd',80,'bleu','bleue','bleues','bleus'],['jaune','#ffc93a',105,'jaune','jaune','jaunes','jaunes'],['rose','#ff6fa8',130,'rose','rose','roses','roses'],['violet','#9b5de5',155,'violet','violette','violettes','violets']];
@@ -370,14 +371,14 @@ const T={
  taiko:{n:'Bao le tambour',d:'Ne frappe pas les Yokai : son rythme fait tirer plus vite les gardiens autour de lui.',cost:380,range:110,rate:1,dmg:0,pierce:0,buff:.2,pc:'#c62828'},
  archer:{n:'Yumi l’archère',d:'Tire sur toute la carte. Un seul gros coup, lent. Son œil d’aigle voit les Kitsune invisibles ; elle touche les Tengu en vol.',cost:420,range:1200,rate:2.4,dmg:4,pierce:1,psp:1300,snipe:1,det:1,pc:'#8d6e63'},
  sceau:{n:'Fuda, poseur de sceaux',d:'Colle des sceaux de papier sur le chemin. Ils explosent sous les pieds des Yokai, même invisibles (pas sur les Tengu en vol).',cost:360,range:110,rate:2.2,dmg:2,pierce:6,trap:1,pc:'#fff3c4'},
- plouf:{n:'Plouf, grenouille de la mare',d:'Ne se pose que sur la mare. Sa langue attrape un Yokai (même en vol), le blesse et le fait reculer.',cost:400,range:175,rate:1.3,dmg:2,pierce:1,water:1,tongue:1,pc:'#ff6f91'},
+ plouf:{n:'Plouf, grenouille de la mare',d:'Ne se pose que sur la mare. Sa langue attrape 2 Yokai à la fois (4 au niveau 5), même en vol, les blesse et les fait reculer.',cost:340,range:185,rate:.95,dmg:3,pierce:1,water:1,tongue:1,pc:'#ff6f91'},
  kai:{n:'Kaï l’invocateur',d:'Invoque UN Kaimon où tu veux dans sa très grande zone, chacun avec ses pouvoirs : Braisille (feu, anti-boucliers), Zibou (éclair, voit les Kitsune, anti-Tengu) ou Bulbe (eau, trempe : +1 dégât pour tous, anti-Kappa). Change quand tu veux.',cost:450,range:230,rate:.9,dmg:1,pierce:1,psp:380,splash:45,summon:1,pc:'#ff7a2a'},
  gorgo:{n:'Gorgo',d:'HÉROS 🪨 Terre : un seul par partie. Graines à racines : le Yokai touché est bloqué un instant.',cost:550,range:115,rate:.8,dmg:2,pierce:1,psp:420,root:.7,pc:'#7a5230',uniq:1,rec:'gorgo'},
  shiro:{n:'Shiro',d:'HÉROS 🌪️ Air : un seul par partie. Lance des kunaïs sur plusieurs Yokai à la fois.',cost:800,range:140,rate:.45,dmg:1,pierce:1,psp:620,multi:3,pc:'#cfd8dc',uniq:1,rec:'shiro'},
  kuro:{n:'Mère Kuro',d:'HÉROS UNIQUE : un seul par partie. Sa malédiction blesse tous les Yokai autour d’elle.',cost:550,range:95,rate:.9,dmg:1,pierce:6,aura:1,pc:'#9c4dcc',uniq:1,rec:'kuro'},
  glace:{n:'Chevalier de glace',d:'HÉROS UNIQUE : un seul par partie. Éclats de glace qui blessent et ralentissent.',cost:700,range:130,rate:.55,dmg:2,pierce:2,psp:520,slow:1.2,pc:'#b3e5fc',uniq:1,rec:'glace'},
  rin:{n:'Rin et sa jonque',d:'Une petite jonque qui ne se pose que sur l’eau. Son canon tire des boulets qui explosent en zone, +2 dégâts sur les bateaux.',cost:450,range:150,rate:1.3,dmg:2,pierce:1,splash:45,psp:380,water:1,vsboat:2,pc:'#37474f'},
- ama:{n:'Ama et sa jonque',d:'Ama la plongeuse et sa jonque rouge ne se posent que sur l’eau. Ses harpons explosifs touchent en zone, même sous l’eau (Umibōzu +2), et font +2 dégâts aux bateaux.',cost:450,range:150,rate:1.1,dmg:2,pierce:2,psp:520,splash:40,water:1,diver:1,vsboat:2,pc:'#00acc1'},
+ ama:{n:'Ama et sa jonque',d:'Ama la plongeuse et sa jonque rouge ne se posent que sur l’eau. Ses harpons explosifs touchent en zone, même sous l’eau (Umibōzu +2), et font +2 dégâts aux bateaux.',cost:400,range:175,rate:.7,dmg:3,pierce:2,psp:560,splash:64,water:1,diver:1,vsboat:2,pc:'#00acc1'},
  tako:{n:'Seigneur Tako',d:'HÉROS 💧 Eau : un seul par partie. Ses tentacules attrapent jusqu’à 3 Yokai autour de lui, les blessent et les immobilisent un instant.',cost:600,range:105,rate:1.2,dmg:2,pierce:3,melee:1,grab:1,root:.9,pc:'#8e24aa',uniq:1,rec:'tako'},
  kairo:{n:'Karotte',d:'HÉROS 🔥 Feu : un seul par partie. Boules jaunes, puis boules rapides au niveau 2, laser bleu en rafale au 3, continu au 4, énorme au 5.',cost:850,range:165,rate:.3,dmg:2,pierce:2,psp:700,pc:'#9ff3ff',hero:1,uniq:1,rec:'kairo'}
 };
@@ -423,7 +424,7 @@ let TRAPS=[];const TSPOT={};
 function trapSpots(t,r){const key=t.id+':'+Math.round(r)+':'+t.x+':'+t.y;if(!TSPOT[key]){const a=[];for(let d=20;d<LEN-20;d+=12){const[x,y]=posAt(d);if(Math.hypot(x-t.x,y-t.y)<r)a.push(d)}TSPOT[key]=a}return TSPOT[key]}
 function buffOf(t){let m=1;for(const o of S.towers){const b=T[o.t];if(!b.buff||o===t||o.stun>0)continue;const s=stat(o);if(Math.hypot(o.x-t.x,o.y-t.y)<=s.range)m=Math.max(m,1+s.buff)}return m}
 const FARM={iv:5,g:l=>10+6*(l-1),far:85};let FLT=[];
-function stat(t){const b=T[t.t],l=t.lv;return{multi:(b.multi||1)+Math.floor((l-1)/2),root:b.root?b.root+.1*(l-1):0,range:b.range+(b.melee||b.aura?6:15)*(l-1),rate:b.rate*Math.pow(.8,l-1),dmg:b.dmg?b.dmg+(l>=3?1:0)+(l>=5?1:0):(l>=4?1:0),pierce:b.pierce+(l>=2?1:0)+(l>=4?1:0),splash:b.splash?b.splash+(t.t==='mage'?13:10)*(l-1):0,psp:b.psp,slow:b.slow?b.slow+.5*(l-1):0,chain:2+Math.floor(l/2),gain:b.farm?FARM.g(l):0,buff:b.buff?b.buff+.05*(l-1):0,push:b.tongue?45+10*(l-1):0,traps:b.trap?3+(l-1):0,...(b.snipe?{dmg:b.dmg+2*(l-1),range:b.range}:{}),...(t.t==='kairo'&&l===2?{rate:b.rate*.34,dmg:1}:{})}}
+function stat(t){const b=T[t.t],l=t.lv;return{multi:(b.multi||1)+Math.floor((l-1)/2),root:b.root?b.root+.1*(l-1):0,range:b.range+(b.melee||b.aura?6:15)*(l-1),rate:b.rate*Math.pow(.8,l-1),dmg:b.dmg?b.dmg+(l>=3?1:0)+(l>=5?1:0):(l>=4?1:0),pierce:b.pierce+(l>=2?1:0)+(l>=4?1:0),splash:b.splash?b.splash+(t.t==='mage'?13:10)*(l-1):0,psp:b.psp,slow:b.slow?b.slow+.5*(l-1):0,chain:2+Math.floor(l/2),gain:b.farm?FARM.g(l):0,buff:b.buff?b.buff+.05*(l-1):0,push:b.tongue?45+10*(l-1):0,...(b.tongue?{pierce:2+Math.floor((l-1)/2)}:{}),traps:b.trap?3+(l-1):0,...(b.snipe?{dmg:b.dmg+2*(l-1),range:b.range}:{}),...(t.t==='kairo'&&l===2?{rate:b.rate*.34,dmg:1}:{})}}
 
 /* ---------- Vagues (provisoire) ---------- */
 const WAVES1=[
@@ -462,13 +463,13 @@ const WAVES2=[
  [['pbleu',12,0.7],['mvert',4,1]],
  [['pbleu',14,0.5],['mbleu',4,1]],
  [['pjaune',10,0.6],['mbleu',6,0.8]],
- [['pjaune',12,0.5],['bat',1,0]],
- [['pjaune',10,0.6],['bat',2,3]],
- [['mjaune',5,1],['pviolet',4,1.2]],
- [['prose',12,0.5],['bat',2,2.5]],
- [['mrose',10,0.8],['bat',2,2.5]],
- [['ninja',2,2.5],['mjaune',10,0.5],['kit',3,1.2]],
- [['mrose',8,0.8],['umi',1,0],['rprose',4,1]],
+  [['pjaune',9,0.6],['bat',1,0]],
+  [['pjaune',8,0.7],['bat',1,0]],
+  [['mjaune',4,1],['pviolet',3,1.4]],
+  [['prose',9,0.6],['bat',1,0]],
+  [['mrose',6,1],['bat',1,0]],
+  [['ninja',1,0],['mjaune',7,0.7],['kit',2,1.5]],
+  [['mrose',7,0.9],['umi',1,0],['rprose',3,1.2]],
  [['portE',1,0],['bat',3,2],['mviolet',4,1]],
  [['ninja',3,1.8],['umi',2,3],['kap',3,1.5]],
  [['pviolet',14,0.4],['bat',3,1.8],['mrose',4,1]],
@@ -502,10 +503,13 @@ const WAVES2=[
 ];
 const WAVES3=WAVES2.map(w=>w.map(([t,n,g])=>[{bat:'mviolet',umi:'mviolet',gull:'pviolet',ten:'mrose',kit:'mrose',kap:'mviolet',lan:'mviolet',onibi:'mrose',crabe:'ninja',rpjaune:'mjaune',rprose:'mrose',ub3:'ku4',tk5:'gm5'}[t]||t,n,g]));
 const WAVES4=WAVES3.map(w=>w.map(([t,n,g])=>[t==='gm5'?'lv5':t==='ce3'?'le3':t==='ic4'?'lv5':/^p(vert|bleu|jaune|rose|violet)$/.test(t)?'fl'+t.slice(1):/^rp/.test(t)?'fl'+t.slice(2):/^m(vert|bleu|jaune|rose|violet)$/.test(t)?'br'+t.slice(1):t,n,g]));
+for(let i=3;i<16;i++)WAVES3[i]=(i<12?WAVES2:WAVES3)[i].map(([t,n,g])=>[(i<12&&{bat:'mjaune',umi:'mrose',kit:'prose',kap:'mrose',rprose:'mjaune'}[t])||t,E[t].boss||E[t].gate?n:Math.max(1,Math.round(n*.75)),g]);
 for(let i=30;i<39;i++)WAVES4.push(WAVES4[i].map(([t,n,g])=>/^port/.test(t)?[t,n,g]:[t,Math.round(n*1.35),+(g/1.35).toFixed(3)]));
 WAVES4[44].unshift(['portSv',1,0]);
 for(let i=0;i<10;i++)WAVES4[i]=WAVES1[i].filter(([t])=>!/^(g\d|port)/.test(t)).map(([t,n,g])=>[/^p(vert|bleu|jaune|rose|violet)$/.test(t)?'fl'+t.slice(1):/^m(vert|bleu|jaune|rose|violet)$/.test(t)?'br'+t.slice(1):t,n,g]);
+for(let i=4;i<18;i++)WAVES4[i]=WAVES4[i].map(([t,n,g])=>[t,E[t].boss||E[t].gate?n:Math.max(1,Math.round(n*0.8)),g]);
 WAVES4.push([['portA',3,3],['sv4',1,0],['oni',10,.8],['ninja',16,.4],['brviolet',14,.5],['flviolet',40,.12]]);
+[[WAVES1,0.02,1.15],[WAVES2,0.07,1.9],[WAVES3,0.05,1.6],[WAVES4,0.04,1.5]].forEach(([A,pas,max])=>{for(let i=20;i<A.length;i++){const m=Math.min(max,1+(i-19)*pas);A[i]=A[i].map(([t,n,g])=>E[t].gate||E[t].boss?[t,n,g]:[t,Math.round(n*m),+(g/m).toFixed(3)])}});
 const WAVES=L4?WAVES4:L3?WAVES3:L2?WAVES2:WAVES1;
 const NW=WAVES.length;
 function bList(W){const set=new Set();const add=k=>{const d=E[k];if(!d||set.has(k)||d.decoy||d.echo||!DESC[k])return;set.add(k);if(!d.boss)(d.next||[]).forEach(add);if(d.emit)add(d.emit);if(d.spawn)add(d.spawn);if(d.gate&&d.next)d.next.forEach(add)};W.forEach(w=>w.forEach(g=>add(g[0])));return[...set].sort((a,b)=>{const ia=BORDER0.indexOf(a),ib=BORDER0.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib)})}
@@ -536,8 +540,10 @@ const IKEY='orbes2.intro',WKEY='orbes2.warn'+LV;
 function introSeen(key){try{return JSON.parse(localStorage.getItem(key||IKEY)||'[]')}catch(e){return[]}}
 function introCheck(t){const k=E[t]&&E[t].rg?'rg':t;if(!INTRO[k])return;const a=introSeen();if(a.includes(k)||(S.introQ||[]).includes(k))return;(S.introQ=S.introQ||[]).push(k);a.push(k);try{localStorage.setItem(IKEY,JSON.stringify(a));localStorage.setItem(WKEY,JSON.stringify(introSeen(WKEY).concat([k])))}catch(e){}if(!S.modal){S.introK=k;S.modal='intro'}}
 function see(t){if(!S.seen)S.seen=[];if(S.seen.includes(t))return;S.seen.push(t);try{localStorage.setItem('orbes2.seen',JSON.stringify(S.seen))}catch(e){}}
-const hpMul=()=>{const k=S.wave-NW;return k>0?1+k*.15+k*k*.012:1},eco=()=>S.wave>NW?.4:1;
-function spawnAt(t,d,sk){see(t);introCheck(t);const e={id:S.id++,t,top:t,d:Math.max(0,d),hp:Math.ceil((E[t].hp||1)*hpMul()),dead:0,s:sk??Math.floor(Math.random()*4)};S.enemies.push(e);if(t==='s3'||t==='sv4')for(const off of[-45,45,-90])S.enemies.push({id:S.id++,t:'leurre',d:e.d+off,off,owner:e.id,hp:1,dead:0,s:0});return e}
+const hpMul=()=>{const k=S.wave-NW;return k>0?1+k*.15+k*k*.012:1},eco=()=>S.wave>NW?.4:S.wave>20?[0, 1, 0.7, 0.7, 0.7][LV]:1;
+const hpM=t=>S.wave>NW||S.wave<=20||E[t].boss||(E[t].hp||1)<8?hpMul():1+(S.wave-20)*[0, 0.03, 0.16, 0.08, 0.08][LV];
+function spawnAt(t,d,sk){see(t);introCheck(t);const e={id:S.id++,t,top:t,d:Math.max(0,d),hp:Math.ceil((E[t].hp||1)*hpM(t)),dead:0,s:sk??Math.floor(Math.random()*4)};S.enemies.push(e);if(t==='s3'||t==='sv4')for(const off of[-45,45,-90])S.enemies.push({id:S.id++,t:'leurre',d:e.d+off,off,owner:e.id,hp:1,dead:0,s:0});return e}
+const WNAME=['','La Prairie','Le Port en feu','La Montagne enneigée','Le Volcan'];
 const LVN=['','Prairie','Port','Montagne','Volcan'];
 function logRun(res){if(S.logged)return;S.logged=1;try{const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');h.push({d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{}});while(h.length>40)h.shift();localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}}
 function statsText(){let h=[];try{h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]')}catch(e){}const nm=k=>T[k]?T[k].n.split(',')[0]:k;
@@ -552,12 +558,23 @@ function statsText(){let h=[];try{h=JSON.parse(localStorage.getItem('orbes2.hist
   if(g.left!=null)L.push('  Chakra non dépensé à la fin : '+g.left);if(g.lk&&Object.keys(g.lk).length)L.push('  Vies perdues par vague : '+Object.entries(g.lk).map(([w,v])=>'v'+w+' −'+v).join(', '));if(g.ly&&Object.keys(g.ly).length)L.push('  Vies perdues par Yokai : '+Object.entries(g.ly).sort((a,b)=>b[1]-a[1]).map(([n,v])=>n+' −'+v).join(', '));
   if(g.sp)L.push('  Chakra investi : '+(Object.entries(g.sp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', ')||'rien'))}
  return L.join('\n')}
+/* Partie en cours : enregistrée entre les vagues, reprise après un rechargement */
+const RUNK=n=>'orbes2.run'+n;let runTxt='',runAt=0;
+const RUNF=['money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed'];
+function clearRun(n){runTxt='';try{localStorage.removeItem(RUNK(n||LV))}catch(e){}}
+function saveRun(){
+ if(S.running||S.over||(S.won&&!S.free)||(!S.wave&&!S.towers.length))return;
+ const o={};for(const k of RUNF)if(S[k]!==undefined)o[k]=S[k];
+ o.towers=S.towers.map(t=>{const q={};for(const k of['id','t','x','y','lv','spent','kills','made','mode','elem','mon','shad','mx','my'])if(t[k]!==undefined)q[k]=t[k];return q});
+ const tx=JSON.stringify(o);if(tx===runTxt)return;runTxt=tx;try{localStorage.setItem(RUNK(LV),tx)}catch(e){}}
+function readRun(n){try{const o=JSON.parse(localStorage.getItem(RUNK(n))||'null');return o&&Array.isArray(o.towers)&&o.wave>=0?o:null}catch(e){return null}}
+function loadRun(){const o=readRun(LV);if(!o)return;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];f.towers=o.towers.filter(t=>T[t.t]).map(t=>({cd:0,ang:0,...t}));S=f}
 function saveRec1(){try{const b=+(localStorage.getItem('orbes2.best'+SK)||0);if(S.wave>b)localStorage.setItem('orbes2.best'+SK,String(S.wave));if(S.won)localStorage.setItem('orbes2.win'+SK,'1')}catch(e){}}
 function startWave(){
  if(S.running||S.over||S.modal)return;
  if(S.won&&!S.free)return;
  if(S.wave===0&&!S.pwPicked&&curPow()){S.pwPicked=1;S.pwThenStart=1;ui.place=null;S.modal='pow';return}
- S.wave++;saveRec1();S.running=1;S.wt=0;S.queue=[];
+ saveRun();S.wave++;saveRec1();S.running=1;S.wt=0;S.queue=[];
  let t=0;
  for(const[ty,n,gap]of waveDef(S.wave)){for(let i=0;i<n;i++){S.queue.push({t:ty,at:t});t+=gap}t+=1}
  warnAhead();
@@ -588,7 +605,7 @@ function hit(e,dmg,src){
   if(!def.next){e.dead=1;return}
   if(land!==e.d){e.d=land;S.fx.push({x,y,c:'#90caf9',t:0,big:34})}
   def.next.slice(1).forEach((c,i)=>spawnAt(c,e.d-14*(i+1),e.s));
-  e.t=def.next[0];e.under=0;e.hp=Math.ceil((E[e.t].hp||1)*(E[e.t].hp>1?hpMul():1));see(e.t);
+  e.t=def.next[0];e.under=0;e.hp=Math.ceil((E[e.t].hp||1)*(E[e.t].hp>1?hpM(e.t):1));see(e.t);
   if(E[e.t].boss){dmg=0;S.banner={txt:E[e.t].n+' !',t:2};if(E[e.t].who==='shiro'){const ds=S.enemies.filter(o=>o.owner===e.id&&!o.dead);if(ds.length){const o=ds[Math.floor(Math.random()*ds.length)],[ax,ay]=ep(e);e.d+=o.off;o.off=-o.off;const[bx,by]=ep(e);S.fx.push({x:ax,y:ay,c:'#cfd8dc',t:0,big:30},{x:bx,y:by,c:'#cfd8dc',t:0,big:30})}}}
  }
 }
@@ -601,6 +618,14 @@ function valid(x,y,ign,k){
  if(OBST.some(([ox,oy,or])=>Math.hypot(ox-x,oy-y)<or+12))return false;
  return !S.towers.some(t=>t.id!==ign&&Math.hypot(t.x-x,t.y-y)<36);
 }
+function whyNot(k,x,y){
+ if(S.money<costOf(k))return'Pas assez de chakra';
+ if(T[k].water&&!isWater(x,y,18))return'Se pose sur l’eau';
+ if(towerAt(x,y)||S.towers.some(t=>Math.hypot(t.x-x,t.y-y)<36))return'Trop près d’un gardien';
+ if(T[k].farm&&distToPath(x,y)<FARM.far)return'Trop près du chemin';
+ if(distToPath(x,y)<36)return'Pas sur le chemin';
+ if(!T[k].water&&(isWater(x,y)||L2&&isWater(x,y,-22)))return'Pas sur l’eau';
+ return'Pas de place ici'}
 const towerAt=(x,y,ign)=>S.towers.find(t=>t.id!==ign&&Math.hypot(t.x-x,t.y-y)<24);
 const canMerge=()=>false;
 function upgrade(t){if(!t||t.lv>=MAXLV)return 0;const c=upCost(t);if(S.money<c)return 0;S.money-=c;levelUp(t,c);return 1}
@@ -658,7 +683,7 @@ function update(dt){
   e.d+=d.sp*dt*slowF(e)*(S.wave>NW?1+(S.wave-NW)*.02:1)*(L3&&!d.fly&&onIce(e.d)?1.8:1);
   if(e.slow>0)e.slow-=dt;
   if(e.burn>0){e.burn-=dt;if(e.burn<=0){born.push(e);}}
-  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:50):leakCost(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;S.lives-=lc}if(S.lives<=0&&!S.over){S.lives=0;S.over=1;S.modal='over';logRun('défaite')}continue}
+  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:50):leakCost(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;S.lives-=lc}if(S.lives<=0&&!S.over){S.lives=0;S.over=1;S.modal='over';logRun('défaite');clearRun()}continue}
   if(d.gate){e.em=(e.em??d.every)-dt;if(e.em<=0){e.em=d.every;born.push([d.emit,e.d-8])}
    if(d.emit2){e.em2=(e.em2??3)-dt;if(e.em2<=0&&S.enemies.filter(o=>!o.dead&&E[o.t].echo).length>=(S.wave>NW?8:4))e.em2=1.5;if(e.em2<=0){e.em2=d.every2;const k=d.emit2[(e.ei=(e.ei??-1)+1)%d.emit2.length];born.push([k,e.d-8]);}}}
   if(!d.boss)continue;
@@ -690,7 +715,7 @@ function update(dt){
    const p={x:t.mx,y:t.my,ox:t.mx,oy:t.my,tg:tg.id,ang:t.ang,sp:s.psp,dmg:s.dmg,pierce:1,splash:0,hit:[],life:1.2,c:MON[mo].c,k:'mon_'+mo,src:t.id,lv:t.lv};
    if(mo==='feu'){p.unsh=1;p.splash=s.splash+(t.lv>=4?15:0)+(t.lv>=5?15:0);p.elem='feu';t.cd=s.rate*cm}else if(mo==='elec'){p.det=1;p.vsfly=2;p.chain=s.chain+1;p.root=.35;p.sp=700;t.cd=s.rate*.85*cm}else{p.dmg=s.dmg+1;p.pierce=s.pierce+2;p.wet=3+.5*(t.lv-1);p.vsarm=2;p.sp=320;p.elem='eau';t.cd=s.rate*1.5*cm}
    S.shots.push(p);continue}
-  if(b.tongue){const tg=pickTargets(t,s,1)[0];if(!tg){t.cd=0;continue}const[bx,by]=ep(tg);t.ang=Math.atan2(by-t.y,bx-t.x);t.cd=s.rate*cm;t.anim=.2;S.fx.push({x:t.x,y:t.y,tx:bx,ty:by,c:'#ff6f91',t:0,tongue:1});hit(tg,s.dmg+(E[tg.t].fireImm?2:0),t.id);if(!tg.dead&&!E[tg.t].boss&&!E[tg.t].gate)tg.d=Math.max(0,tg.d-s.push);continue}
+  if(b.tongue){const tl=pickTargets(t,s,s.pierce);if(!tl.length){t.cd=0;continue}t.cd=s.rate*cm;t.anim=.2;{const[bx,by]=ep(tl[0]);t.ang=Math.atan2(by-t.y,bx-t.x)}for(const tg of tl){const[bx,by]=ep(tg);S.fx.push({x:t.x,y:t.y,tx:bx,ty:by,c:'#ff6f91',t:0,tongue:1});hit(tg,s.dmg+(E[tg.t].fireImm?2:0),t.id);if(!tg.dead&&!E[tg.t].boss&&!E[tg.t].gate)tg.d=Math.max(0,tg.d-s.push)}continue}
   if(b.nez){const tg=pickTargets(t,s,1)[0];if(!tg){t.cd=0;continue}const[bx,by]=ep(tg);t.ang=Math.atan2(by-t.y,bx-t.x);t.cd=s.rate*cm;t.anim=.15;coupNez(t,s,tg);continue}
   if(b.melee||b.aura){
    const tg=pickTargets(t,s,s.pierce);if(!tg.length){t.cd=0;continue}
@@ -756,7 +781,7 @@ function update(dt){
  S.enemies=S.enemies.filter(e=>!e.dead);
  if(S.running&&!S.queue.length&&!S.enemies.length&&!S.over){
   S.running=0;S.money+=Math.round(CFG.bonus(S.wave)*(S.wave>NW?.5:1));addXP(20);if(S.wave===NW&&!S.free)addXP(200);
-  if(S.wave===NW&&!S.free){S.won=1;saveRec1();logRun('victoire');if(!S.modal)S.modal='win'}
+  if(S.wave===NW&&!S.free){S.won=1;saveRec1();logRun('victoire');clearRun();if(!S.modal)S.modal='win'}
   else if(S.auto)S.autoT=1;
  }
  if(S.autoT>0&&(S.autoT-=dt)<=0){S.autoT=0;if(S.auto&&tut!==2)startWave()}
@@ -1354,7 +1379,7 @@ function draw(){
   if(e.root>0){ctx.strokeStyle='#6b4a2e';ctx.lineWidth=3;for(const s2 of[-1,1]){ctx.beginPath();ctx.moveTo(x+s2*d.r,y+d.r*.9);ctx.quadraticCurveTo(x+s2*d.r*.3,y,x+s2*d.r*.6,y-d.r*.5);ctx.stroke()}}
   if(e.slow>0){if(e.slowK==='glace'){ctx.fillStyle='#b3e5fc88';ctx.strokeStyle='#4fc3f7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,d.r*1.05,0,7);ctx.fill();ctx.stroke()}else web(ctx,x,y,d.r*1.15)}
   if(e.burn>0){ctx.fillStyle='#ff8a2a';for(let i=0;i<3;i++){const a=now*6+i*2.1;ctx.beginPath();ctx.arc(x+Math.cos(a)*d.r*.7,y-d.r*.3+Math.sin(a)*d.r*.4,3,0,7);ctx.fill()}}
-  if(d.gate||d.oni||d.bar){const w=d.gate?48:32,mx=Math.ceil(d.hp*hpMul());const yy=y-d.r*(yHaut(d)-.95)-10;ctx.fillStyle='#1b1b1b';ctx.fillRect(x-w/2,yy,w,7);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-w/2+1,yy+1,(w-2)*Math.min(1,e.hp/mx),5)}
+  if(d.gate||d.oni||d.bar){const w=d.gate?48:32,mx=Math.ceil(d.hp*hpM(e.t));const yy=y-d.r*(yHaut(d)-.95)-10;ctx.fillStyle='#1b1b1b';ctx.fillRect(x-w/2,yy,w,7);ctx.fillStyle='#ff5a4a';ctx.fillRect(x-w/2+1,yy+1,(w-2)*Math.min(1,e.hp/mx),5)}
  }
  for(const t of [...S.towers].sort((a,b)=>a.y-b.y)){
   {const el=TEL[t.t],P={feu:['#ff7a3d','#c2410c'],eau:['#4aa8ff','#1d5fb8'],terre:['#c58a4a','#7a4f22'],air:['#e9f4ff','#8fb3cc']}[el]||['#d8d8d8','#8a8a8a'];ctx.fillStyle='#00000040';rrect(ctx,t.x-23,t.y+4,46,20,7);ctx.fill();ctx.fillStyle=P[1];ctx.strokeStyle='#1b1b1b';ctx.lineWidth=2.5;rrect(ctx,t.x-22,t.y+1,44,20,7);ctx.fill();ctx.stroke();ctx.fillStyle=P[0];rrect(ctx,t.x-20,t.y+1,40,12,6);ctx.fill();if(t.lv>1){ctx.font="800 11px 'Baloo 2',Nunito,sans-serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1b1b1b';ctx.strokeText('niv '+t.lv,t.x,t.y+30);ctx.fillStyle='#ffe066';ctx.fillText('niv '+t.lv,t.x,t.y+30)}}
@@ -1394,7 +1419,7 @@ function draw(){
   if(f.slash){const k=f.t/.2;ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=5;ctx.beginPath();ctx.arc(f.x,f.y,f.big*(.6+k*.4),f.ang-1,f.ang+1);ctx.stroke();ctx.globalAlpha=1;continue}
   if(f.boom){const k=f.t/.35,R=f.big*(.45+k*.6);ctx.globalAlpha=Math.max(0,1-k*k);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'#fff6c2');g.addColorStop(.35,'#ffc23a');g.addColorStop(.75,'#ff6a1acc');g.addColorStop(1,'#ff3d0000');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#14141a';ctx.beginPath();for(let i=0;i<=20;i++){const a=i/20*6.283,q=R*(i%2?.82:1);ctx.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}ctx.closePath();ctx.stroke();ctx.globalAlpha=1;continue}
   const k=f.t/.35;ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,(f.big||16)*(.4+k*.8),0,7);ctx.stroke();ctx.globalAlpha=1}
- for(const f of FLT){const k=f.t/1.3;ctx.globalAlpha=1-k*k;ctx.font='900 17px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0b2a3a';const tx=f.plain?f.txt:f.txt+' chakra';ctx.strokeText(tx,f.x,f.y-k*30);ctx.fillStyle=f.plain?'#eceff1':'#7fe3ff';ctx.fillText(tx,f.x,f.y-k*30);ctx.globalAlpha=1}
+ for(const f of FLT){const k=f.t/1.3;ctx.globalAlpha=1-k*k;ctx.font='900 '+(f.fs||17)+'px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=f.fs?f.fs/4:4;ctx.strokeStyle='#0b2a3a';const tx=f.plain?f.txt:f.txt+' chakra';ctx.strokeText(tx,f.x,f.y-k*30);ctx.fillStyle=f.no?'#ffb3a8':f.plain?'#eceff1':'#7fe3ff';ctx.fillText(tx,f.x,f.y-k*30);ctx.globalAlpha=1}
  if(ui.drag&&ui.drag.moved&&ui.hover){
   const src=S.towers.find(t=>t.id===ui.drag.id);
   if(src){const[x,y]=ui.hover,tg=towerAt(x,y,src.id),m=canMerge(tg,src.t,src.lv);ghost(src.t,x,y,m||(!tg&&valid(x,y,src.id,src.t)),m,src.lv,stat(src).range||24)}
@@ -1441,7 +1466,7 @@ function renderSel(){
  el.innerHTML=`<h2>${T[t.t].n} · niveau ${t.lv}${t.lv>=MAXLV?' (max)':''}</h2><p><b>Yokai cassés : <span id="kills">${t.kills||0}</span></b></p><div class="row" role="group" aria-label="Cible">${[['premier','Premier'],['dernier','Dernier'],['fort','Plus résistant']].map(([m,l])=>`<button class="tgt" data-m="${m}" aria-pressed="${(t.mode||'premier')===m}">${l}</button>`).join('')}</div>${t.t==='kai'?`<div class="row" role="group" aria-label="Monstre">${[['feu','Braisille (feu)'],['elec','Zibou (éclair)'],['eau','Bulbe (eau)']].map(([m,l])=>`<button class="tgt mon" data-n="${m}" aria-pressed="${(t.mon||'feu')===m}">${l}</button>`).join('')}</div><p class="note">${KPOW.find(q=>q[0]===(t.mon||'feu'))[1]}. Touche un endroit de sa zone pour y placer le Kaimon.</p>`:''}${t.t==='ombre'?`<div class="row" role="group" aria-label="Ombre">${[['lame','Lame'],['lien','Lien'],['eclair','Éclaireuse']].map(([m,l])=>`<button class="tgt shd" data-o="${m}" aria-pressed="${(t.shad||'lame')===m}">${l}</button>`).join('')}</div>`:''}<p>Portée ${s.range} · ${T[t.t].slow?'ralentit '+s.slow.toFixed(1)+' s'+(s.dmg?' · dégâts '+s.dmg:'')+' · touche '+s.pierce+' Yokai par tir':T[t.t].melee||T[t.t].aura?'dégâts '+s.dmg+' · '+s.pierce+' Yokai touchés par coup':T[t.t].multi?'dégâts '+s.dmg+' · '+s.multi+' kunaïs':T[t.t].root?'dégâts '+s.dmg+' · bloque '+s.root.toFixed(1)+' s':t.t==='mage'&&t.elem==='eau'?'dégâts '+s.dmg+' · '+(s.chain+1)+' rebonds':'dégâts '+s.dmg+' · perce '+s.pierce+(s.splash?' · zone '+s.splash:'')}</p><div class="row">${t.lv>=MAXLV?'<p class="note">Niveau maximum atteint.</p>':`<button class="upg" id="upg">Améliorer : niveau ${t.lv+1} · ${upCost(t)} chakra</button>`}<button id="sell">Vendre · ${Math.round(t.spent*.7)}</button></div>`;
  el.querySelectorAll('.mon').forEach(b=>b.onclick=()=>{t.mon=b.dataset.n;renderSel()});el.querySelectorAll('.tgt:not(.elm):not(.shd):not(.mon)').forEach(b=>b.onclick=()=>{t.mode=b.dataset.m;renderSel()});el.querySelectorAll('.shd').forEach(b=>b.onclick=()=>{t.shad=b.dataset.o;renderSel()});el.querySelectorAll('.elm').forEach(b=>b.onclick=()=>{t.elem=b.dataset.e;renderSel()});
  if(T[t.t].buff||T[t.t].trap){const cb=el.querySelector('[aria-label=Cible]');if(cb&&T[t.t].buff)cb.remove();const ps=[...el.querySelectorAll('p')].find(p=>/Portée/.test(p.textContent));if(ps)ps.textContent=T[t.t].buff?'Portée '+s.range+' · les gardiens dans sa zone tirent '+Math.round(s.buff*100)+' % plus vite':'Portée '+s.range+' · '+s.traps+' sceaux max · dégâts '+s.dmg+' · touche '+s.pierce+' Yokai par explosion'}
- if(T[t.t].tongue){const ps=[...el.querySelectorAll('p')].find(p=>/Portée/.test(p.textContent));if(ps)ps.textContent='Portée '+s.range+' · dégâts '+s.dmg+' · fait reculer de '+s.push}
+ if(T[t.t].tongue){const ps=[...el.querySelectorAll('p')].find(p=>/Portée/.test(p.textContent));if(ps)ps.textContent='Portée '+s.range+' · dégâts '+s.dmg+' · attrape '+s.pierce+' Yokai · fait reculer de '+s.push}
  if(T[t.t].farm){const cb=el.querySelector('[aria-label=Cible]');if(cb)cb.remove();const ps=[...el.querySelectorAll('p')].find(p=>/Portée/.test(p.textContent));if(ps)ps.textContent='+'+s.gain+' chakra toutes les '+FARM.iv+' s pendant les vagues · déjà produit : '+(t.made||0);const k0=el.querySelector('#kills');if(k0)k0.parentElement.parentElement.remove()}
  if($('upg'))$('upg').onclick=()=>{if(upgrade(t))renderSel()};
  el.insertAdjacentHTML('beforeend','<button id="selx" aria-label="Fermer">✕ Fermer</button>');$('selx').onclick=()=>{ui.sel=null;renderSel()};fit();
@@ -1485,7 +1510,8 @@ cv.addEventListener('pointerdown',e=>{
  if(S.modal)return;
  if(ui.place){
   const r=tryPlace(ui.place,x,y);
-  if(r){if(r===2||ui.place==='mage')ui.sel=towerAt(x,y).id;if(!e.shiftKey||!ui.place||S.money<costOf(ui.place))ui.place=null;renderSel()}
+   if(!r&&!(S.banner&&/unique/.test(S.banner.txt))){const z=960/Math.max(200,cv.getBoundingClientRect().width),fs=Math.round(Math.max(17,15*z));FLT=FLT.filter(f=>!f.no);FLT.push({x:Math.max(fs*6,Math.min(W-fs*6,x)),y:Math.max(fs*2.6,y-24),txt:whyNot(ui.place,x,y),t:0,plain:1,no:1,fs})}
+   if(r){if(r===2||ui.place==='mage')ui.sel=towerAt(x,y).id;if(!e.shiftKey||!ui.place||S.money<costOf(ui.place))ui.place=null;renderSel()}
   return;
  }
  const ks=S.towers.find(q=>q.id===ui.sel&&T[q.t].summon);
@@ -1576,8 +1602,9 @@ function showModal(){
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}<p> Tu peux continuer en mode libre, avec des vagues de plus en plus dures.</p><div class="row"><button class="main" id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
-  $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
+  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}${LV<4?`<p><b>🔓 Monde ${LV+1} débloqué : ${WNAME[LV+1]} !</b></p>`:''}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row">${LV<4?'<button class="main" id="mNext">Monde suivant</button>':''}<button ${LV<4?'':'class="main" '}id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
+  if($('mNext'))$('mNext').onclick=()=>sw(LV+1);
+   $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
   $('mAgain').onclick=restart;
  }else{
   b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Un boss a atteint '+VNAME:'Les Yokai ont atteint '+VNAME}</h3>${xpBox()}<p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
@@ -1587,7 +1614,7 @@ function showModal(){
  {const st=document.querySelector('.stage');if(st)st.style.zIndex=m.hidden?'':'11'}
  m.classList.toggle('full',S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
 }
-function restart(){if(S.wave>0&&!S.logged)logRun('abandon');setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
+function restart(){if(S.wave>0&&!S.logged)logRun('abandon');clearRun();setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
 
 let last=0,acc=0;
 /* ---------- Tutoriel ---------- */
@@ -1597,14 +1624,14 @@ const TUT=[
  {t:'1. Pose ton premier gardien',x:'Choisis Vechau dans la liste des gardiens, puis touche l’herbe à côté du chemin. Pas sur le chemin ni sur la mare, les arbres ou les rochers.',done:()=>S.towers.length>0,card:'gars'},
  {t:'2. Lance la vague',x:'Appuie sur le bouton jaune « Lancer la vague » (ou la barre Espace). Les Yokai sortent de la faille et veulent atteindre Hotaru-mura, le village.',done:()=>S.wave>=1},
  {t:'3. Améliore ton gardien',x:'Touche ton Vechau (le cercle jaune), puis appuie sur « Améliorer ». Il passe au niveau 2, bien plus fort.',show:()=>!S.running&&S.wave>=1,done:()=>S.towers.some(t=>t.lv>=2),card:'gars',ring:1},
- {t:'Bravo, niveau 2 !',x:'Chaque amélioration coûte un peu plus cher, jusqu’au niveau 5. Tu peux aussi glisser un gardien sur une case vide pour le déplacer. Les boss vaincus (vagues 6, 12, 18, 24 et 30) rejoignent ton équipe',ok:1,done:()=>S.towers.some(t=>t.lv>=3)},
+ {t:'Bravo, niveau 2 !',x:'Chaque amélioration coûte un peu plus cher, jusqu’au niveau 5. Tu peux aussi glisser un gardien sur une case vide pour le déplacer. Bats le boss final du monde et tu pourras le recruter comme héros, pour 3 Orbes, dans la Collection.',ok:1,done:()=>S.towers.some(t=>t.lv>=3)},
  {t:'Dernier conseil',x:'Touche un gardien posé pour voir combien de Yokai il a cassés et choisir sa cible : premier, dernier ou plus résistant. Bonne défense !',ok:1,done:()=>!!ui.sel}
 ];
 function tutStep(){
  while(tut<TUT.length&&TUT[tut].done())setTut(tut+1);
  const st=TUT[tut],el=$('tip');
  const show=st&&!ui.menu&&!S.modal&&!S.over&&(!st.show||st.show());
- if(!show){if(!el.hidden)el.hidden=true;document.querySelectorAll('.card.pulse').forEach(c=>c.classList.remove('pulse'));return null}
+ document.body.classList.toggle('tuto',!!show);if(!show){if(!el.hidden)el.hidden=true;document.querySelectorAll('.card.pulse').forEach(c=>c.classList.remove('pulse'));return null}
  if(el.hidden||el.dataset.s!=tut){el.hidden=false;el.dataset.s=tut;$('tipT').textContent=st.t;$('tipX').textContent=st.x;$('tipOk').hidden=!st.ok}
  for(const k of VIS())$('c-'+k)?.classList.toggle('pulse',st.card===k);
  return st;
@@ -1633,6 +1660,7 @@ function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(!S.paused&&!S.modal&&!ui.menu){for(let i=0;i<S.speed;i++)update(dt)}
  draw();hud();showModal();
+ if(ts-runAt>700){runAt=ts;saveRun()}
  requestAnimationFrame(frame);
 }
 function th1(){const c=$('th1').getContext('2d');c.fillStyle='#ead8b8';c.fillRect(0,0,480,300);c.strokeStyle='#2b5f66';c.lineWidth=26;c.lineJoin='round';c.beginPath();[[0,45],[115,45],[115,150],[55,150],[55,255],[215,255],[215,105],[325,105],[325,235],[425,235],[425,65],[480,65]].forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
@@ -1642,6 +1670,7 @@ function th1(){const c=$('th1').getContext('2d');c.fillStyle='#ead8b8';c.fillRec
  const c4=$('th4').getContext('2d');if(L3)c4.drawImage(bg,0,0,480,300);else{sketchMountain(c4);if(gk('orbes2.win2')!=='1')lockT(c4)}
  const c5=$('th5').getContext('2d');if(L4)c5.drawImage(bg,0,0,480,300);else{sketchVolcano(c5);if(gk('orbes2.win3')!=='1')lockT(c5)}
  const c2=$('th2').getContext('2d');if(LV!==1){sketchPrairie(c2);return}c2.drawImage(bg,0,0,480,300);c2.save();c2.scale(.5,.5);drawTower(c2,'croc',300,330,24,0,2);drawTower(c2,'fila',700,230,24,0,1);drawTower(c2,'mage',470,200,24,0,3,'feu');drawOrb(c2,180,300,'mrose',5);drawOrb(c2,400,260,'ninja',8);drawOrb(c2,600,250,'pjaune',3);c2.restore()}
+function sw(n){saveRun();try{localStorage.setItem('orbes2.lvl',String(n));localStorage.setItem('orbes2.go','1')}catch(e){}location.reload()}
 function openMenu(){
  ui.menu=true;ui.place=null;$('menu').hidden=false;
  const gk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -1650,13 +1679,12 @@ function openMenu(){
  $('rec1').textContent=(w1?'Terminé ! ':'')+'30 vagues · record : '+(r1?'vague '+r1:'aucune partie')+' · Yokai surtout '+domEl(WAVES1);
  $('rec3').textContent=w2||L3?(w3?'Terminé ! ':'')+'40 vagues · 3 boss · record : '+(r3?'vague '+r3:'aucune partie')+' · Yokai surtout '+domEl(WAVES3):'Termine le port (vague 40) pour débloquer la montagne.';
  $('rec2').textContent=w1||L2?(w2?'Terminé ! ':'')+'40 vagues · 3 boss · record : '+(r2?'vague '+r2:'aucune partie')+' · Yokai surtout '+domEl(WAVES2):'Termine la prairie (vague 30) pour débloquer le port.';
- const inGame=S.wave>0&&!S.over;
- const here=inGame?`<button class="main big" id="wc">Continuer (vague ${S.wave})</button><button id="wn">Nouvelle partie</button>`:`<button class="main big" id="wn">Jouer</button>`;
- const lb=(n,lab,u)=>LV===n?here:u?`<button class="main big" id="go${n}">${lab}</button>`:'';
+ const inGame=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free);
+ const here=inGame?`<button class="main big" id="wc">Continuer (vague ${S.running?S.wave:S.wave+1})</button><button id="wn">Nouvelle partie</button>`:`<button class="main big" id="wn">Jouer</button>`;
+ const lb=(n,lab,u)=>{if(LV===n)return here;const q=u&&readRun(n);return u?`<button class="main big" id="go${n}">${q?'Reprendre (vague '+(q.wave+1)+')':lab}</button>`:''};
  $('w1b').innerHTML=lb(1,'Aller à la prairie',1);$('w2b').innerHTML=lb(2,'Aller au port',w1);$('w3b').innerHTML=lb(3,'Aller à la montagne',w2);$('w4b').innerHTML=lb(4,'Aller au volcan',w3);
  if(inGame)$('wc').onclick=closeMenu;
- $('wn').onclick=()=>{restart();closeMenu()};
- const sw=n=>{try{localStorage.setItem('orbes2.lvl',String(n));localStorage.setItem('orbes2.go','1')}catch(e){}location.reload()};
+ $('wn').onclick=()=>{const b=$('wn');if(inGame&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? La partie en cours sera effacée';return}restart();closeMenu()};
  for(const n of[1,2,3,4])if($('go'+n))$('go'+n).onclick=()=>sw(n);
  $('mBest').textContent='Bestiaire '+(S.seen||[]).filter(k=>BORDER.includes(k)).length+'/'+BORDER.length;
  $('mCol').textContent='Collection '+KEYS.filter(owned).length+'/'+KEYS.length;menuProg();
@@ -1668,10 +1696,10 @@ $('mBest').onclick=()=>{S.modal='best';showModal()};
 $('mStats').onclick=()=>{S.modal='stats';showModal()};$('mSave').onclick=()=>{S.modal='save';showModal()};$('mProf').textContent='👤 '+profCur();$('mProf').onclick=()=>{S.modal='prof';showModal()};
 $('mCol').onclick=()=>{S.modal='col';showModal()};
 
-$('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Niveau, Orbes, gardiens et boss recrutés seront effacés. Clique encore pour confirmer.';return}try{['orbes2.prog','orbes2.intro','orbes2.warn1','orbes2.warn2','orbes2.warn3','orbes2.best3','orbes2.win3','orbes2.pw','orbes2.rec','orbes2.karotte','orbes2.best','orbes2.win','orbes2.best2','orbes2.win2','orbes2.seen','orbes2.best4','orbes2.win4','orbes2.warn4'].forEach(k=>localStorage.removeItem(k))}catch(e){}PROG.xp=0;PROG.orbs=0;PROG.unl=[];PROG.team=[];PROG.bb=[];S.recruited=[];S.seen=[];saveProg();b.dataset.ok='';b.textContent='Progression remise à zéro ✓';restart();renderShop();openMenu()};
+$('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Niveau, Orbes, gardiens et boss recrutés seront effacés. Clique encore pour confirmer.';return}try{['orbes2.prog','orbes2.intro','orbes2.warn1','orbes2.warn2','orbes2.warn3','orbes2.best3','orbes2.win3','orbes2.pw','orbes2.rec','orbes2.karotte','orbes2.best','orbes2.win','orbes2.best2','orbes2.win2','orbes2.seen','orbes2.best4','orbes2.win4','orbes2.warn4','orbes2.run1','orbes2.run2','orbes2.run3','orbes2.run4'].forEach(k=>localStorage.removeItem(k))}catch(e){}PROG.xp=0;PROG.orbs=0;PROG.unl=[];PROG.team=[];PROG.bb=[];S.recruited=[];S.seen=[];saveProg();b.dataset.ok='';b.textContent='Progression remise à zéro ✓';restart();renderShop();openMenu()};
 function menuProg(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.round(100*(PROG.xp-a)/(z-a));const el=$('mProg');if(el)el.innerHTML=`<b>Niveau ${L}</b> · ${Math.floor(PROG.xp-a)} / ${z-a} XP · <b>${PROG.orbs} Orbe${PROG.orbs>1?'s':''}</b>${PROG.orbs?' (à dépenser dans la Collection)':''}<div class="bar"><i style="width:${pc}%"></i></div>`;const tb=$('mTeam');if(tb)tb.textContent='Mon équipe ('+teamList().length+'/6)';const mc=$('mCol');if(mc)mc.textContent='Collection '+KEYS.filter(owned).length+'/'+KEYS.length}
 function start(d){
- if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;
+ if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;else loadRun();
  if(!Array.isArray(S.recruited))S.recruited=loadRec();if(!S.seen)S.seen=loadSeen();
  renderSel();th1();openMenu();try{if(localStorage.getItem('orbes2.go')==='1'){localStorage.removeItem('orbes2.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
