@@ -109,10 +109,10 @@ const MONSTRES = {
   megot: { img: ['m_megot'], h: 160, r: 38, vie: 80, vitesse: 176, degats: 10, portee: 540, arme: 0.62, repos: 1.37, poids: 1, or: 3, animal: true, tireur: true, feu: true },
   serpent: { img: ['m_serpent'], h: 175, r: 46, vie: 150, vitesse: 182, degats: 14, portee: 380, arme: 0.66, repos: 1.15, poids: 0.6, or: 4, animal: true, fonce: 430 },
   // Trois monstres à rôle : ils aident la horde au lieu de taper fort (voir SOUTIENS)
-  neonterne: { img: ['m_neon'], h: 205, r: 40, vie: 60, vitesse: 0, degats: 0, portee: 0, arme: 1, repos: 1, poids: 0, or: 4, animal: true, soin: { part: 0.05, rayon: 380 }, nom: 'Néonterne', conseil: 'Il soigne la horde : casse-le en premier' },
+  neonterne: { img: ['m_neon'], h: 205, r: 40, vie: 60, vitesse: 0, degats: 0, portee: 0, arme: 1, repos: 1, poids: 0, or: 4, animal: true, soin: { part: 0.05, rayon: 380 }, nom: 'Néonterne', conseil: 'Il soigne les petits monstres : casse-le en premier' },
   cartox: { img: ['m_golem'], h: 185, r: 50, vie: 80, vitesse: 150, degats: 6, zone: 145, portee: 125, arme: 0.7, repos: 1.2, poids: 0.4, or: 4, animal: true, garde: { reduit: 0.5, rayon: 340 }, nom: 'Cartox', conseil: 'Il protège la horde : roule dedans pour casser sa protection' },
   coffre: { img: ['m_mimic'], h: 128, r: 52, vie: 60, vitesse: 0, degats: 0, portee: 0, arme: 1, repos: 1, poids: 0, or: 8, piege: { reveil: 340, crache: 'capsule', n: 3, delai: 6, max: 6 }, nom: 'Coffre-Rebut', conseil: 'Un faux coffre ! Casse-le avant la deuxième salve' },
-  ferraille: { img: ['m_ferraille'], h: 330, r: 92, vie: 1150, vitesse: 100, degats: 24, zone: 270, portee: 210, arme: 0.84, repos: 1.01, poids: 0.05, or: 18, animal: true, elite: true, nom: 'Golem de ferraille' },
+  ferraille: { img: ['m_ferraille'], h: 330, r: 92, vie: 700, vitesse: 100, degats: 24, zone: 270, portee: 210, arme: 0.84, repos: 1.01, poids: 0.05, or: 18, animal: true, elite: true, nom: 'Golem de ferraille' },
   boss: { img: ['b_idle'], h: 400, r: 105, vie: 1900, vitesse: 94, degats: 14, zone: 270, portee: 230, arme: 0.84, repos: 0.83, poids: 0, or: 40, boss: true, nom: 'Totem de papier' },
   dragon: { img: ['g_idle'], h: 470, r: 135, vie: 2500, vitesse: 108, degats: 16, zone: 300, portee: 300, arme: 0.84, repos: 0.72, poids: 0, or: 60, boss: true, nom: 'Dragon de la casse' },
   sylphe: { img: ['s_idle'], h: 450, r: 105, vie: 2800, vitesse: 130, degats: 15, zone: 300, portee: 300, arme: 0.95, repos: 0.8, poids: 0, or: 50, boss: true, vole: 26, nom: 'Sylphe corrompu',
@@ -126,6 +126,8 @@ const CHAINE = { delai: 3, degats: 0.01, degatsMax: 0.6, vitesse: 0.004, vitesse
 // vie et degats : multipliés à CHAQUE vague ; acceleration : la vie grimpe de plus en plus vite. Avec les Failles sans fin, c'est ce qui rend la défaite certaine un jour ou l'autre.
 // pause : secondes entre deux manches, le temps de l'annonce.
 // Début lent (peu d'ennemis, faibles), puis tout monte très vite : quantite + plus × manche + plusVite × manche² ennemis, vivants + vivantsPlus × manche à la fois (au plus maxVivants), et des meutes de plus en plus rapprochées.
+// Aucun combat sans fin (23/12) : passé debut secondes face au chat, un gros monstre ou un gardien s'épuise et prend hausse fois plus de dégâts à chaque seconde de plus.
+const EPUISE = { debut: 20, hausse: 1.08 };
 const VAGUES = { pause: 2.2, departVie: 0.8, vie: 1.8, acceleration: 1, departDegats: 0.8, degats: 1.2, quantite: 14, plus: 10, plusVite: 1, vivants: 8, vivantsPlus: 7, maxVivants: 85, gardien: 5, vieGardien: [0.3, 0.6], elite: 8, assauts: 8 };
 // ================= Failles =================
 // Une partie = 25 manches (les 5 cartes). La terminer ouvre la Faille suivante, où l'on repart de la manche 1 avec son arbre, face à des ennemis plus forts.
@@ -135,7 +137,7 @@ const FAILLE = { manches: 25, vie: 8, degats: 1.5, points: 1, prime: 10,
   teinte: { ambiance: [238, 226, 255], halo: '244,214,255', brume: '150,90,230', porte: '205,130,255', poussiere: ['225,160,255', '255,205,250'] } };
 // Fruits de vie posés au sol : part de vie rendue, secondes entre deux apparitions (deux fois moins sous 40 % de vie), nombre maximum qui attend, chance qu'un monstre en laisse un.
 // Ils ne se ramassent que si le chat est blessé, et n'attirent que de près : il faut aller les chercher.
-const SOINS = { part: 0.15, delai: 16, max: 4, petit: 0.012, grand: 0.08, attire: 130 };
+const SOINS = { part: 0.15, delai: 22, max: 3, petit: 0.012, grand: 0.08, attire: 130 };
 // Ce qui se casse sur les cartes : toutes les armes le brisent. xp = part du niveau en cours qu'il contient, glands = en combien de Glands.
 // vie = part de vie du fruit, chance = chance d'en trouver un, avec = chance que le fruit vienne en plus de l'expérience au lieu de la remplacer.
 // Le coffre a exactement le dessin du Coffre-Rebut : on ne sait lequel est vrai qu'en s'approchant.
@@ -162,7 +164,7 @@ const ARMES = {
 };
 // Fusions : deux armes au niveau FUSION.niveau peuvent toujours fusionner, quelles qu'elles soient (orbites.js). Les trois ci-dessous sont dessinées à la main, les autres se composent toutes seules. L'arme obtenue remplace les deux,
 // garde les dégâts de chacune et les multiplie par FUSION.bonus. Son niveau de départ est la moyenne des deux, puis elle monte comme une arme.
-const FUSION = { niveau: 5, bonus: 1.5 };
+const FUSION = { niveau: 5, bonus: 1.5, max: 50, apres: 1.15 }; // max = niveau le plus haut d'une fusion (après ARME_MAX ses dégâts montent de « apres » par niveau, son dessin s'arrête à ARME_MAX)
 Object.assign(ARMES, {
   // L'arme de départ de chaque classe, la seule au début ; les autres classes ne la trouvent jamais. delai = temps entre deux attaques, en secondes
   hache: { famille: 'contact', classe: 'maillet', nom: 'Hache', img: 'i_hache', texte: 'Balaie tout devant toi.', plus: 'Dégâts +50 %, elle frappe plus large.', p: 2.8, delai: 0.9, rayon: l => 235 + 16 * l, angle: 220 },
@@ -219,7 +221,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 m'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-23 m2'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent' };
 

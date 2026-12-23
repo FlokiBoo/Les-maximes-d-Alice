@@ -124,8 +124,9 @@ function ouvrir(d) { // vase, caisse ou coffre : il éclate et son contenu tombe
 }
 // Tout ce qui se casse à moins de r du point
 const casserAutour = (x, y, r) => { for (const d of decor) if (d.bois && !d.casse && Math.abs(d.x - x) < r + d.r && H(d.x - x, (d.y - y) * PERSPECTIVE) < r + d.r) casser(d); };
+const fragile = m => (m.garde ? MONSTRES.cartox.garde.reduit : 1) * (m.age > EPUISE.debut ? EPUISE.hausse ** (m.age - EPUISE.debut) : 1);
 function blesser(m, puissance, x, y, o) {
-  const crit = Math.random() < heros.critique, v = Math.round(heros.attaque * coupTalent(m) * (1 + bonusChaine()) * puissance * maitrise(source) * (crit ? 1.7 + talent('critfort') : 1) * (m.gel > 0 ? 1 + talent('gel') + EFFETS.glace * (acquis.orbeglace || 0) : 1) * al(0.92, 1.08) * (m.garde ? MONSTRES.cartox.garde.reduit : 1)); m.dort = false;
+  const crit = Math.random() < heros.critique, v = Math.round(heros.attaque * coupTalent(m) * (1 + bonusChaine()) * puissance * maitrise(source) * (crit ? 1.7 + talent('critfort') : 1) * (m.gel > 0 ? 1 + talent('gel') + EFFETS.glace * (acquis.orbeglace || 0) : 1) * al(0.92, 1.08) * fragile(m)); m.dort = false;
   compterDegats(m, v); m.vie -= v; mesures.d += v; m.flash = 0.11; m.vu = 3; m.secoue = 0.18;
   const n = Math.max(1, H(m.x - x, m.y - y)), ux = (m.x - x) / n, uy = (m.y - y) / n, k = (o.recul || 0) * m.c.poids;
   m.kx += ux * k; m.ky += uy * k;
@@ -236,7 +237,8 @@ function eclaterZone(z) {
 function majMonstres(dt) {
   const h = heros; let assauts = 0; const gardes = monstres.filter(m => m.type === 'cartox' && !m.mort && m.apparition <= 0 && m.etourdi <= 0); for (const m of monstres) if (m.c.petit && m.arme > 0) assauts++;
   for (const m of monstres) {
-    m.garde = !m.c.boss && gardes.some(q => q !== m && dist(q, m) < q.c.garde.rayon);
+    if (!m.c.petit && m.vie < m.vieMax) { m.age = (m.age || 0) + dt; if (m.age > EPUISE.debut && !m.las && (m.c.boss || m.c.elite)) { m.las = true; annoncer(`${m.c.nom} s'épuise`, 2.2, 'Tes coups lui font de plus en plus mal'); } }
+    m.garde = !m.c.boss && !m.c.elite && gardes.some(q => q !== m && dist(q, m) < q.c.garde.rayon);
     const c = m.c; m.phase += dt; m.flash = Math.max(0, m.flash - dt); m.secoue = Math.max(0, m.secoue - dt); m.vu = Math.max(0, m.vu - dt); m.elan = Math.max(0, m.elan - dt);
     m.x += m.kx * dt; m.y += m.ky * dt * 0.8; if (!etatElement(m, dt)) continue; if (m.saut > 0) { m.saut -= dt; m.x += m.sautV[0] * dt; m.y += m.sautV[1] * dt; } const f = Math.exp(-6.5 * dt); m.kx *= f; m.ky *= f; garder(m);
     if (m.apparition > 0) { m.apparition -= dt; continue; }
@@ -479,7 +481,7 @@ function interfaceJeu() {
   cases = []; if (tactile) commandesTactiles(L, B); else commandesClavier(L, B, u, r, yb, ph);
   const boss = monstres.find(m => m.c.boss) || monstres.find(m => m.c.elite); const bas = 34 * u;
   if (boss) { const w = Math.min(560, L * 0.5), X = L / 2 - w / 2, yo = tactile && L < B ? 215 * u : 0; // en portrait, sous les chiffres du haut
-    ecrire(boss.c.nom, L / 2, yo + 27 * u, 26 * u); g.fillStyle = '#2b1a0c'; bande(X - 5, yo + 45 * u, w + 10, 24, 12); g.fillStyle = '#ff7a3c'; bande(X, yo + 45 * u + 5, Math.max(14, w * Math.max(0, boss.vie / boss.vieMax)), 14, 7); g.fillStyle = 'rgba(255,255,255,.35)'; bande(X + 4, yo + 45 * u + 7, Math.max(6, w * Math.max(0, boss.vie / boss.vieMax) - 8), 4, 2); }
+    ecrire(boss.c.nom + (boss.las ? ", épuisé" : ''), L / 2, yo + 27 * u, 26 * u); g.fillStyle = '#2b1a0c'; bande(X - 5, yo + 45 * u, w + 10, 24, 12); g.fillStyle = '#ff7a3c'; bande(X, yo + 45 * u + 5, Math.max(14, w * Math.max(0, boss.vie / boss.vieMax)), 14, 7); g.fillStyle = 'rgba(255,255,255,.35)'; bande(X + 4, yo + 45 * u + 7, Math.max(6, w * Math.max(0, boss.vie / boss.vieMax) - 8), 4, 2); }
   dessinerVague(L, B, u);
   dessinerArmes(L, B, u);
   dessinerMesures(L, B, u);

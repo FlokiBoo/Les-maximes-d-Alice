@@ -32,7 +32,7 @@ const cadenceChene = l => Math.max(2.2, ARMES.chene.delai - 0.65 * l);
 // Une fusion garde les niveaux qu'avaient ses deux armes ; chaque niveau gagné ensuite fait monter les deux.
 let fusions = {}; // fusion → [niveau de la 1re arme, niveau de la 2e, niveau de la fusion à sa création]
 const affine = k => ARMES[k].famille === DEPARTS[monArme].famille, affinite = k => (affine(k) ? BONUS_FAMILLE : 1) * talent(ARMES[k].famille) * FORTES.degats ** stylesArme(k).filter(aForte).length; // bonus de la classe sur sa famille d'armes
-const partFusion = (k, i) => affinite(ARMES[k].de[i]) * ARMES[ARMES[k].de[i]].p * ARME_NIVEAU ** (fusions[k][i] + armes[k] - fusions[k][2] - 1) * FUSION.bonus;
+const partFusion = (k, i) => affinite(ARMES[k].de[i]) * ARMES[ARMES[k].de[i]].p * ARME_NIVEAU ** (fusions[k][i] + forme(k) - fusions[k][2] - 1) * FUSION.apres ** Math.max(0, armes[k] - ARME_MAX) * FUSION.bonus;
 const forceArme = k => (ARMES[k].de ? partFusion(k, 0) + partFusion(k, 1) : affinite(k) * ARMES[k].p * ARME_NIVEAU ** ((armes[k] || 1) - 1));
 
 function partie() {
@@ -82,7 +82,7 @@ function envoyerParties() { if (!classeur) return; for (const [id, p] of Object.
 // ================= Vagues =================
 // Entre deux manches : les Glands reviennent au chat, le bandeau annonce la suite, puis la horde surgit
 function preparerVague() {
-  semerCassables(); combat = false; gardien = vague % VAGUES.gardien === 0; attente = VAGUES.pause; totalVague = nombreVague(); Son.jouer('manche');
+  semerCassables(); combat = false; gardien = vague % VAGUES.gardien === 0; if (gardien) for (const m of monstres) if (SOUTIENS.roles.includes(m.type)) { m.vie = 0; m.mort = true; Fx.fumee(m.x, m.y, 6, '190,230,200', m.r); } attente = VAGUES.pause; totalVague = nombreVague(); Son.jouer('manche');
   banniere = { s: faille && vague === 1 ? nomFaille(faille) : `Manche ${vague}`, sous: gardien ? `Le gardien arrive : ${MONSTRES[donjon.boss].nom}` : `${totalVague} ennemis approchent`, t: 0, d: VAGUES.pause + 0.3, ruban: true };
 }
 const nombreVague = () => Math.round((VAGUES.quantite + VAGUES.plus * vague + VAGUES.plusVite * vague ** 2) * (gardien ? 0.7 : 1));
@@ -137,12 +137,14 @@ function majProgression(dt) {
 // ================= Choix entre 4 cartes =================
 function tirage(sauf = []) {
   const V = voies(), pretesFortes = Object.keys(V).filter(s => V[s] >= VOIES.seuil), n = 4 + talent('carte'), L = [], cle = c => c.t + c.k; for (const s of DEPARTS[monArme].voies) V[s]++; // la classe donne une petite avance à ses voies
-  const T = [...Object.keys(ARMES).filter(k => (armes[k] ? armes[k] < ARME_MAX : !ARMES[k].de && !porteuse(k))).map(k => ({ t: 'arme', k })), ...Object.keys(BONUS).filter(k => (acquis[k] || 0) < (BONUS[k].max || 99) && (!BONUS[k].fort || pretesFortes.includes(BONUS[k].fort))).map(k => ({ t: 'bonus', k }))];
+  const T = [...Object.keys(ARMES).filter(k => (armes[k] ? armes[k] < niveauMax(k) : !ARMES[k].de && !porteuse(k))).map(k => ({ t: 'arme', k })), ...Object.keys(BONUS).filter(k => (acquis[k] || 0) < (BONUS[k].max || 99) && (!BONUS[k].fort || pretesFortes.includes(BONUS[k].fort))).map(k => ({ t: 'bonus', k }))];
   const force = c => Math.max(0, ...stylesCarte(c).map(s => V[s])), tenue = c => (c.t === 'arme' ? armes : acquis)[c.k];
   const poids = c => (1 + VOIES.pas * Math.min(VOIES.max, force(c))) * (c.t === 'bonus' ? (BONUS[c.k].fort ? VOIES.forte : stylesCarte(c).length ? 1 : VOIES.force) : ARMES[c.k].de || affine(c.k) ? VOIES.famille : 1) * (tenue(c) ? VOIES.suite : 1);
   const piocher = F => { let P = T.filter(c => F(c) && !sauf.includes(cle(c))); if (!P.length) P = T.filter(F); if (!P.length) return null; let r = Math.random() * P.reduce((s, c) => s + poids(c), 0), c = P[P.length - 1]; for (const q of P) if ((r -= poids(q)) <= 0) { c = q; break; } T.splice(T.indexOf(c), 1); L.push(c); return c; };
   // 1. Une arme déjà prise, encore sous le niveau de fusion : la plus avancée si une autre attend déjà sa partenaire
   const M = T.filter(c => c.t === 'arme' && armes[c.k] && !ARMES[c.k].de && armes[c.k] < niveauFusion()), haut = Math.max(...M.map(c => armes[c.k])); piocher(pretes().length === 1 && haut > 1 ? c => M.includes(c) && armes[c.k] === haut : c => M.includes(c));
+  // et toujours une montée de fusion, quand il y en a une
+  piocher(c => c.t === 'arme' && armes[c.k] && ARMES[c.k].de);
   // 2. Une carte hors de toutes tes voies, pour pouvoir en changer ; 3. le reste suit tes voies
   for (let i = 0; i < VOIES.autres; i++) { const h = piocher(c => stylesCarte(c).length && force(c) === 0 && !tenue(c)); if (h) h.autre = true; } while (L.length < n && piocher(() => true));
   return L.sort(() => Math.random() - 0.5);
@@ -154,7 +156,7 @@ function proposer(cartes, change = false) { // cartes : celles déjà tirées, q
     const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
     e('span', 'etat', D.fort ? 'Carte forte' : c.autre ? 'Autre voie' : c.t === 'bonus' ? (l ? `Bonus ${l} \u2192 ${l + 1}` : 'Bonus') : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
     const z = e('span', 'familles'); if (c.t === 'arme' && (D.de || [c.k]).some(affine)) puce(z, `${DEPARTS[monArme].nom} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`, 'classe'); for (const s of stylesCarte(c)) puce(z, STYLES[s], s);
-    if (D.fort) b.classList.add('forte'); e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
+    if (D.fort) b.classList.add('forte'); e('span', 'texte', c.t === 'arme' && l ? (l >= ARME_MAX ? `Dégâts +${Math.round((FUSION.apres - 1) * 100)}\u00a0%.` : D.plus) : D.texte);
     if (c.t === 'arme') e('span', 'duo', noteFusion(c.k, l + 1)); e('kbd', 'touche', String(i + 1));
     b.onclick = () => prendre(i); Z.append(b);
   });
@@ -218,7 +220,7 @@ function majArmes(dt) {
   for (const m of monstres) if (m.coups) for (const k in m.coups) m.coups[k] -= dt;
   majOrbites();
   for (const k in armes) for (const c of ARMES[k].auto ? ARMES[k].de : [k]) { // une fusion composée fait tirer chacune de ses deux moitiés
-    const A = ARMES[c], q = c === k ? k : k + c; if (!A.delai) continue; minuteurs[q] = (minuteurs[q] || 0) - dt * cadence() * rythme(c); if (minuteurs[q] > 0) continue; const l = armes[k], p = c === k ? forceArme(k) : forceDe(c); minuteurs[q] = c === 'chene' || c === 'automne' ? cadenceChene(l) : A.delai; source = k; const nt = tirs.length, nc = chenes.length;
+    const A = ARMES[c], q = c === k ? k : k + c; if (!A.delai) continue; minuteurs[q] = (minuteurs[q] || 0) - dt * cadence() * rythme(c); if (minuteurs[q] > 0) continue; const l = forme(k), p = c === k ? forceArme(k) : forceDe(c); minuteurs[q] = c === 'chene' || c === 'automne' ? cadenceChene(l) : A.delai; source = k; const nt = tirs.length, nc = chenes.length;
     TIRS[c](l, p); if (c !== k && minuteurs[c] > 0) { minuteurs[q] = minuteurs[c]; minuteurs[c] = 0; } if (familleDe(c) === 'magie' && c !== 'baguette' && Math.random() < talent('double_sort')) TIRS[c](l, p); for (const t of tirs.slice(nt)) t.src = k; for (const x of chenes.slice(nc)) x.src = k;
   }
 }
@@ -448,7 +450,7 @@ const COULEURS_EFFETS = { sang: ['#ff5a68', '255,60,70'], poison: ['#a6ff3d', '1
 function majEffets(m, dt) { // faux si le monstre vient de mourir de ses blessures
   for (const k in COULEURS_EFFETS) {
     const q = m[k]; if (!q) continue; q.t -= dt; q.tic = (q.tic ?? 0.5) - dt; if (Math.random() < 0.12) { if (k === 'flamme') Fx.flamme(m.x, m.y - m.z - m.h * 0.35, m.r * 0.6, 1, 24); else Fx.braises(m.x, m.y - m.h * 0.4, m.r * 0.6, 1, COULEURS_EFFETS[k][1]); }
-    if (q.tic <= 0) { q.tic += 0.5; const v = Math.round(q.v * (m.garde ? MONSTRES.cartox.garde.reduit : 1)); source = q.s; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; if (Math.random() < 0.5) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: COULEURS_EFFETS[k][0], d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } }
+    if (q.tic <= 0) { q.tic += 0.5; const v = Math.round(q.v * fragile(m)); source = q.s; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; if (Math.random() < 0.5) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: COULEURS_EFFETS[k][0], d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } }
     if (q.t <= 0) m[k] = null;
   }
   return true;

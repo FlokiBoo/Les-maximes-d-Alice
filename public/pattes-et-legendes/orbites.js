@@ -3,7 +3,8 @@
 // Dans tous les cas, chaque coup pose les effets des deux.
 
 // ================= Fusions =================
-const porteuse = k => (armes[k] ? k : Object.keys(armes).find(f => ARMES[f].de && ARMES[f].de.includes(k))), niveauArme = k => { const f = porteuse(k); return f ? armes[f] : 0; };
+const niveauMax = k => (ARMES[k].de ? FUSION.max : ARME_MAX), forme = k => Math.min(armes[k] || 0, ARME_MAX); // forme = niveau qui compte pour le nombre et la taille des objets
+const porteuse = k => (armes[k] ? k : Object.keys(armes).find(f => ARMES[f].de && ARMES[f].de.includes(k))), niveauArme = k => { const f = porteuse(k); return f ? forme(f) : 0; };
 const forceDe = k => { const f = porteuse(k); return !f ? 0 : f === k ? forceArme(k) : partFusion(f, ARMES[f].de.indexOf(k)); }; // la part d'une arme, seule ou dans une fusion
 const tourne = k => !!ARMES[k].tours, SEULE = new Set(['boucliers']); // les boucliers gardent toujours leur propre cercle
 const croisee = f => ARMES[f].de && ARMES[f].de.every(k => tourne(k) && !SEULE.has(k));
@@ -20,9 +21,9 @@ const pretes = sauf => Object.keys(armes).filter(k => k !== sauf && !ARMES[k].de
 function cercles() {
   const L = [], double = talent('double');
   for (const k in armes) {
-    const A = ARMES[k], ajoute = (c, s, n, r, v) => L.push({ k, c, s, n, r, v, marche: ARMES[c].marche || (s && ARMES[s].marche), l: armes[k] });
-    if (croisee(k)) { const [c, s] = A.de, C = ARMES[c], S = ARMES[s]; ajoute(c, s, Math.max(C.n(armes[k]), S.n(armes[k])) + 1, Math.max(C.rayon, S.rayon) * 1.06, Math.sign(C.tours) * Math.max(Math.abs(C.tours), Math.abs(S.tours) * 0.85)); }
-    else for (const c of A.de || [k]) if (tourne(c)) ajoute(c, null, ARMES[c].n(armes[k]), ARMES[c].rayon, ARMES[c].tours);
+    const A = ARMES[k], ajoute = (c, s, n, r, v) => L.push({ k, c, s, n, r, v, marche: ARMES[c].marche || (s && ARMES[s].marche), l: forme(k) });
+    if (croisee(k)) { const [c, s] = A.de, C = ARMES[c], S = ARMES[s]; ajoute(c, s, Math.max(C.n(forme(k)), S.n(forme(k))) + 1, Math.max(C.rayon, S.rayon) * 1.06, Math.sign(C.tours) * Math.max(Math.abs(C.tours), Math.abs(S.tours) * 0.85)); }
+    else for (const c of A.de || [k]) if (tourne(c)) ajoute(c, null, ARMES[c].n(forme(k)), ARMES[c].rayon, ARMES[c].tours);
   }
   if (double) { const q = L.find(o => !SEULE.has(o.c)); if (q) L.push({ ...q, r: q.r * 1.6, v: -q.v, inv: true }); }
   return L;

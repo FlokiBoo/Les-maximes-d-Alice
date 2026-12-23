@@ -80,7 +80,7 @@ const couleurArme = c => c;
 function toucheElement(m, e) { if (e === 'givre') { m.gel = m.c.boss ? 1 : 2.4; } if (e === 'fige') { m.gel = Math.max(m.gel || 0, 1.2); m.etourdi = Math.max(m.etourdi, m.c.boss ? 0.15 : 1); } if (e === 'feu') { if (!(m.feu > 0)) m.tFeu = 0.5; m.feu = 2.5; m.brule = source; Fx.flamme(m.x, m.y - m.z - m.h * 0.3, m.r * 0.5, 2, 26); } }
 function etatElement(m, dt) { // faux si le monstre vient de mourir brûlé
   m.gel = Math.max(0, (m.gel || 0) - dt); if (m.mort || !majEffets(m, dt)) return false;
-  if (m.feu > 0) { m.feu -= dt; m.tFeu -= dt; if (Math.random() < 0.35) Fx.flamme(m.x, m.y - m.z - m.h * 0.35, m.r * 0.6, 1, 24); if (m.tFeu <= 0) { m.tFeu = 0.5; const v = Math.round(heros.attaque * 0.35 * talent('brulure') * forceDe('feu') * (m.garde ? MONSTRES.cartox.garde.reduit : 1)); source = m.brule; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: '#ffa04a', d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } } }
+  if (m.feu > 0) { m.feu -= dt; m.tFeu -= dt; if (Math.random() < 0.35) Fx.flamme(m.x, m.y - m.z - m.h * 0.35, m.r * 0.6, 1, 24); if (m.tFeu <= 0) { m.tFeu = 0.5; const v = Math.round(heros.attaque * 0.35 * talent('brulure') * forceDe('feu') * fragile(m)); source = m.brule; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: '#ffa04a', d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } } }
   return true;
 }
 function voileElement(m) { if (m.gel > 0) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, m.x, m.y - m.z - m.h * 0.45, m.h * 0.62, '60,150,255', 0.42); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } }
@@ -127,7 +127,7 @@ function dessinerTrombe(t) { const im = img.s_idle, h = 235 * Math.min(1, t.t / 
 // ================= Monstres à rôle =================
 function majSoutien(m, dt, d) {
   const c = m.c; m.n += dt;
-  if (c.soin) { m.soignes = []; if (m.etourdi > 0) return; for (const o of monstres) if (o !== m && !o.mort && !o.c.boss && o.vie < o.vieMax && o.apparition <= 0 && dist(o, m) < c.soin.rayon) { o.vie = Math.min(o.vieMax, o.vie + o.vieMax * c.soin.part * dt); if (m.soignes.length < 10) m.soignes.push(o); if (Math.random() < 0.04) Fx.texte('+', o.x, o.y - o.h, { r: 34, c: '#6dff7a', d: 0.7 }); } return; }
+  if (c.soin) { m.soignes = []; if (m.etourdi > 0) return; for (const o of monstres) if (o !== m && !o.mort && o.c.petit && o.vie < o.vieMax && o.apparition <= 0 && dist(o, m) < c.soin.rayon) { o.vie = Math.min(o.vieMax, o.vie + o.vieMax * c.soin.part * dt); if (m.soignes.length < 10) m.soignes.push(o); if (Math.random() < 0.04) Fx.texte('+', o.x, o.y - o.h, { r: 34, c: '#6dff7a', d: 0.7 }); } return; }
   const P = c.piege; m.dir = heros.x > m.x ? 1 : -1;
   if (m.image === 'o_coffre') { if (m.dort && d > P.reveil) return; m.dort = false; m.image = 'm_mimic'; m.elan = 0.35; m.repos = 0.9; Son.jouer('boss'); Fx.onde(m.x, m.y, 200, '255,170,60'); Fx.fumee(m.x, m.y, 10); presenter(m); return; }
   m.repos -= dt; if (m.repos > 0) return; const n = Math.min(P.n, P.max - monstres.filter(o => o.pere === m).length); m.repos = P.delai; if (n < 1) return; m.elan = 0.35; Son.jouer('tir');
