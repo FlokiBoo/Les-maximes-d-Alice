@@ -126,36 +126,64 @@ function tirage() {
   // Tirage au poids : l'arme de départ, la famille de la classe et les objets faits pour elle sortent plus souvent ; les armes déjà prises aussi, pour arriver aux fusions
   const poids = c => { if (c.t === 'bonus') { const q = BONUS[c.k].pour; return (q ? (q.includes(monArme) ? CHANCES.pour : CHANCES.contre) : CHANCES.tous); }
     const a = ARMES[c.k], l = armes[c.k] || 0; return (a.classe ? CHANCES.depart : a.de || affine(c.k) ? CHANCES.famille : CHANCES.autre) * (l ? CHANCES.suite : 1) * (l > 1 && l < niveauFusion() ? CHANCES.paire : 1); };
-  L.push(...montrerPaires(pairesPretes().slice(0, 2)));
   // Une arme prête attend une partenaire : l'arme la plus avancée parmi les autres est toujours proposée
-  if (!L.length && pretes().length) { const c = A.filter(k => armes[k] > 1 && !ARMES[k].de && armes[k] < niveauFusion()).sort((a, b) => armes[b] - armes[a] || Math.random() - 0.5)[0]; if (c) { L.push({ t: 'arme', k: c }); A.splice(A.indexOf(c), 1); } }
+  if (pretes().length === 1) { const c = A.filter(k => armes[k] > 1 && !ARMES[k].de && armes[k] < niveauFusion()).sort((a, b) => armes[b] - armes[a] || Math.random() - 0.5)[0]; if (c) { L.push({ t: 'arme', k: c }); A.splice(A.indexOf(c), 1); } }
   const T = [...A.map(k => ({ t: 'arme', k })), ...B.map(k => ({ t: 'bonus', k }))].map(c => ({ c, p: poids(c) }));
   while (L.length < n && T.length) { let r = Math.random() * T.reduce((s, q) => s + q.p, 0), i = 0; while (i < T.length - 1 && (r -= T[i].p) > 0) i++; L.push(T.splice(i, 1)[0].c); }
   return L.sort(() => Math.random() - 0.5);
 }
-// Dès qu'une arme atteint le niveau de fusion et qu'une autre l'attend, les fusions possibles s'affichent aussitôt, sans coûter de niveau. arme = celle qui vient de l'atteindre
-function proposerFusion(arme) { proposer([...montrerPaires(pairesPretes().filter(p => p.includes(arme)).slice(0, 3)), { t: 'attendre', k: arme }]); }
-function proposer(fusion) {
-  choix = { t: 0, L: fusion || tirage(), fusion: !!fusion }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = fusion ? 'Fusion prête !' : `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
+function proposer(cartes) { // cartes : celles déjà tirées, quand on revient de l'écran de fusion
+  choix = { t: 0, L: cartes || tirage() }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
   choix.L.forEach((c, i) => {
-    const D = c.t === 'bonus' ? BONUS[c.k] : c.t === 'attendre' ? { ...ARMES[c.k], nom: 'Pas maintenant', texte: 'Tu gardes tes armes séparées. Une fusion te sera reproposée à chaque niveau.' } : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, duo = c.t === 'arme' && !D.de && l + 1 >= niveauFusion() - 1 && l < niveauFusion(), b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
+    const D = c.t === 'bonus' ? BONUS[c.k] : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
     const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
-    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : c.t === 'attendre' ? 'Plus tard' : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
+    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
     if (c.t === 'bonus' && D.pour) { const z = e('span', 'familles'), x = document.createElement('span'), oui = D.pour.includes(monArme); x.className = `famille ${DEPARTS[D.pour[0]].famille}${oui ? ' oui' : ''}`; x.textContent = oui ? 'Pour ta classe' : `Plutôt ${DEPARTS[D.pour[0]].style.toLowerCase()}`; z.append(x); }
-    if (c.t === 'arme' || c.t === 'fusion') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
-    if (c.t === 'fusion') e('span', 'duo', `Réunit ${ARMES[D.de[0]].nom} et ${ARMES[D.de[1]].nom}. Dégâts +50 %.`); else if (duo && l + 1 === niveauFusion() && pretes(c.k).length) e('span', 'duo', `Fusion tout de suite avec ${pretes(c.k).slice(0, 2).map(k => ARMES[k].nom).join(' ou ')}.`); else if (duo) e('span', 'duo', `Au niveau ${niveauFusion()}, fusionne avec n'importe quelle autre arme de niveau ${niveauFusion()}.`); e('kbd', 'touche', String(i + 1));
+    if (c.t === 'arme') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
+    if (c.t === 'arme') e('span', 'duo', noteFusion(c.k, l + 1)); e('kbd', 'touche', String(i + 1));
     b.onclick = () => prendre(i); Z.append(b);
   });
-  $('choix').hidden = false; Z.children[fusion ? 0 : 1].focus();
+  $('choix').hidden = false; $('versForge').hidden = pretes().length < 2; Z.children[1].focus();
 }
 // Famille de l'arme, en couleur ; le bonus de la classe s'affiche avec
 function badge(b, f) { const x = document.createElement('span'), oui = f === DEPARTS[monArme].famille; x.className = `famille ${f}${oui ? ' oui' : ''}`; x.textContent = FAMILLES[f] + (oui ? ` +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%` : ''); b.append(x); }
 function prendre(i) {
-  if (!choix || choix.t < 0.35 || !choix.L[i]) return; const c = choix.L[i], gratuit = choix.fusion; if (c.t === 'attendre') { /* rien ne change */ } else if (c.t === 'fusion') fusionnerArmes(c.k); else if (c.t === 'arme') { armes[c.k] = (armes[c.k] || 0) + 1; minuteurs[c.k] = 0.25; } else acquis[c.k] = (acquis[c.k] || 0) + 1;
-  eclats[c.k] = 1; calculer(); if (c.k === 'vie') heros.vie = heros.vieMax; choix = null; if (!gratuit) aChoisir--; $('choix').hidden = true; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); Son.jouer('pret');
-  if (c.t === 'arme' && armes[c.k] === niveauFusion() && pairesPretes().some(p => p.includes(c.k))) proposerFusion(c.k); else if (aChoisir > 0) proposer();
+  if (!choix || choix.t < 0.35 || !choix.L[i]) return; const c = choix.L[i]; if (c.t === 'arme') { armes[c.k] = (armes[c.k] || 0) + 1; minuteurs[c.k] = 0.25; } else acquis[c.k] = (acquis[c.k] || 0) + 1;
+  eclats[c.k] = 1; calculer(); if (c.k === 'vie') heros.vie = heros.vieMax; choix = null; aChoisir--; $('choix').hidden = true; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); Son.jouer('pret');
+  if (c.t === 'arme' && armes[c.k] === niveauFusion() && pretes().length > 1) ouvrirForge(c.k); else if (aChoisir > 0) proposer();
 }
 
+// ================= Écran de fusion =================
+// Il s'ouvre dès que deux armes sont prêtes, puis par un bouton à chaque niveau. On touche deux armes, on voit le résultat, on valide ou non. C'est gratuit.
+let choisies = [], cartesGardees = null;
+// Ce que dit une carte d'arme à propos de la fusion ; l = le niveau qu'elle aura
+function noteFusion(k, l) {
+  const A = ARMES[k], n = niveauFusion(), autres = pretes(k).map(q => ARMES[q].nom); if (A.de) return `Fusion de ${ARMES[A.de[0]].nom} et ${ARMES[A.de[1]].nom}.`;
+  if (l < n) return `Au niv. ${n}, elle pourra fusionner avec une autre arme de niv. ${n}.`;
+  return autres.length ? `Prête à fusionner avec ${autres.length > 2 ? autres.length + ' autres armes' : autres.join(' ou ')}.` : `Prête à fusionner dès qu'une autre arme sera niv. ${n}.`;
+}
+function ouvrirForge(arme) {
+  const P = pretes(); choisies = P.length === 2 ? P : arme ? [arme] : []; choix = { t: 0, L: [], forge: true }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('choix').hidden = true; $('forge').hidden = false; $('forge').scrollTop = 0;
+  const Z = $('farmes'); Z.textContent = ''; for (const k of P) { const b = document.createElement('button'), im = document.createElement('img'), s = document.createElement('strong'), n = document.createElement('span'); b.type = 'button'; b.dataset.arme = k; im.src = `img/${ARMES[k].img}.webp`; im.alt = ''; s.textContent = ARMES[k].nom; n.textContent = `Niv. ${armes[k]}`; b.append(im, s, n); b.onclick = () => choisirPourFusion(k); Z.append(b); }
+  montrerFusion(); (choisies.length === 2 ? $('fusionner') : [...Z.children].find(b => !choisies.includes(b.dataset.arme))).focus();
+}
+function choisirPourFusion(k) { // retoucher une arme l'enlève ; une troisième remplace la dernière choisie
+  if (choix.t < 0.25) return; if (choisies.includes(k)) choisies = choisies.filter(q => q !== k); else choisies = [...choisies.slice(0, 1), k]; Son.jouer('gland'); montrerFusion();
+}
+function montrerFusion() {
+  for (const b of $('farmes').children) b.setAttribute('aria-pressed', choisies.includes(b.dataset.arme)); const R = $('fresultat'), deux = choisies.length === 2; R.textContent = ''; $('fusionner').disabled = !deux; $('faide').textContent = pretes().length > 2 ? 'Touche les deux armes à réunir' : 'Tes deux armes peuvent se réunir';
+  const e = (p, t, c, s) => { const x = document.createElement(t); if (c) x.className = c; if (s) x.textContent = s; p.append(x); return x; }, image = (p, k, c) => { const x = e(p, 'img', c); x.src = `img/${k}.webp`; x.alt = ''; }, L = e(R, 'div', 'somme');
+  const A = deux ? ARMES[fusionDe2(...choisies)] : null, [a, b] = A ? A.de : choisies; for (const [k, s] of [[a, '+'], [b, '=']]) { const z = e(L, 'span', 'case'); if (k) image(z, ARMES[k].img); else e(z, 'i', '', '?'); e(L, 'b', '', s); } const z = e(L, 'span', 'case bilan'); if (A) { image(z, A.img); if (A.img2) image(z, A.img2, 'petit'); } else e(z, 'i', '', '?');
+  if (!A) { e(R, 'p', '', choisies.length ? `Choisis l'arme à réunir avec ${ARMES[choisies[0]].nom}.` : 'Le résultat s\'affichera ici.'); return; }
+  e(R, 'strong', '', A.nom); e(R, 'p', '', `${ARMES[a].nom} + ${ARMES[b].nom}, niv. ${Math.round((armes[a] + armes[b]) / 2)}`); e(R, 'p', '', `${A.texte} Dégâts +50\u00a0%.`);
+}
+function fermerForge(fusion) {
+  $('forge').hidden = true; choix = null; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
+  cartesGardees = null; if (aChoisir > 0) proposer(fusion ? null : L);
+}
+function validerFusion() { if (!choix || !choix.forge || choix.t < 0.35 || choisies.length < 2) return; const f = fusionDe2(...choisies); fusionnerArmes(f); eclats[f] = 1; calculer(); fermerForge(true); }
+$('fusionner').addEventListener('click', validerFusion); $('fnon').addEventListener('click', () => { if (choix && choix.t > 0.35) fermerForge(false); });
+$('versForge').addEventListener('click', () => { if (!choix || choix.t < 0.35) return; cartesGardees = choix.L; ouvrirForge(); });
 function fusionnerArmes(f) {
   const [a, b] = ARMES[f].de, l = Math.round((armes[a] + armes[b]) / 2), h = heros; fusions[f] = [armes[a], armes[b], l]; delete armes[a]; delete armes[b]; armes[f] = l; minuteurs[f] = 0.4;
   Fx.flash(0.6, '255,244,190'); Fx.boule(h.x, h.y, 60, 620, '255,205,60', 0.6); for (const r of [520, 340, 190]) Fx.onde(h.x, h.y, r, '255,214,90', 0.7, 40); Fx.colonne(h.x, h.y, 150, 1000, '255,240,150', 1.1); Fx.secouer(18); Fx.coupDeZoom(0.1); Son.jouer('victoire'); annoncer(ARMES[f].nom, 2.2, 'Fusion');
@@ -232,7 +260,7 @@ function ouvrirBilan(titre, texte, n, fin) {
   for (const [k, v] of D) { const [nom, im] = nomSource(k), l = e(Z, 'li'), i = e(l, 'img'); i.src = `img/${im}.webp`; i.alt = ''; e(l, 'span', 'n', armes[k] ? `${nom} (niv. ${armes[k]})` : nom); e(l, 'b', '', `${Math.round(v / total * 100)} %`); e(e(l, 'i', 'jauge'), 'i').style.width = v / D[0][1] * 100 + '%'; }
   if (fin === 'mort' && R.dernier) e(X, 'p', 'fatal', `Coup fatal : ${nomEnnemi(R.dernier)}`); const L = parNom(R.recus).slice(0, 3);
   e(X, 'p', '', L.length ? `Ce qui t'a fait le plus mal : ${L.map(([k, v]) => `${k} (${Math.round(v / subis * 100)}\u00a0%)`).join(', ')}.` : 'Aucun coup reçu.');
-  $('ecran').hidden = $('choix').hidden = $('arbre').hidden = true; $('bilan').hidden = false; $('bilan').scrollTop = 0; verrouArbre = performance.now() + 600; $('versArbre').focus({ preventScroll: true });
+  $('ecran').hidden = $('choix').hidden = $('forge').hidden = $('arbre').hidden = true; $('bilan').hidden = false; $('bilan').scrollTop = 0; verrouArbre = performance.now() + 600; $('versArbre').focus({ preventScroll: true });
 }
 $('versArbre').addEventListener('click', () => { if (performance.now() < verrouArbre) return; $('bilan').hidden = true; ouvrirArbre($('btitre').textContent, bilan()); });
 $('rejouer2').addEventListener('click', () => { if (performance.now() < verrouArbre) return; Son.demarrer(); choisirArme(); });
@@ -485,7 +513,7 @@ function secondeVie() { if (vies < 1) return false; vies--; const h = heros; soi
 // ================= Écrans et menus =================
 function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
 function pause() { if (etat !== 'jeu') return; etat = 'pause'; Son.pause(true); panneau('Pause', 'La horde attend.', 'Reprendre', true); }
-function reprendre() { etat = 'jeu'; $('ecran').hidden = $('choix').hidden = $('arbre').hidden = $('bilan').hidden = $('armurerie').hidden = true; if (document.activeElement) document.activeElement.blur(); Son.pause(false); }
+function reprendre() { etat = 'jeu'; $('ecran').hidden = $('choix').hidden = $('forge').hidden = $('arbre').hidden = $('bilan').hidden = $('armurerie').hidden = true; if (document.activeElement) document.activeElement.blur(); Son.pause(false); }
 $('jouer').addEventListener('click', () => { Son.demarrer(); if (etat === 'pause') reprendre(); else if (etat === 'perdu' || etat === 'titre') choisirArme(); });
 // Même navigation partout, au clavier comme à la manette : flèches ou croix, Entrée ou ✕
 $('rejouer').addEventListener('click', () => { if (performance.now() < verrouArbre) return; Son.demarrer(); choisirArme(); });
@@ -500,7 +528,8 @@ function deplacer(d) { const B = boutonsMenu(), i = B.indexOf(document.activeEle
 function toucheMenu(c) {
   if (!$('armurerie').hidden && c === 'Escape') { quitterArmurerie(); return true; }
   if (!$('arbre').hidden) { if (c === 'Tab') { changerChemin(touches.ShiftLeft ? -1 : 1); return true; } if (FLECHES[c]) { viserBouton(...FLECHES[c]); return true; } if (c === 'Escape' && etat === 'titre') { fermerArbre(); return true; } }
-  if (c === 'Escape' && etat === 'pause') reprendre(); else if (etat === 'choix' && /^(Digit|Numpad)[1-4]$/.test(c)) prendre(+c.slice(-1) - 1);
+  if (c === 'Escape' && etat === 'pause') reprendre(); else if (etat === 'choix' && /^(Digit|Numpad)[1-4]$/.test(c)) { if (choix.forge) { const b = $('farmes').children[+c.slice(-1) - 1]; if (b) b.click(); } else prendre(+c.slice(-1) - 1); }
+  else if (!$('forge').hidden && c === 'Escape') $('fnon').click(); else if (!$('forge').hidden && FLECHES[c]) viserBouton(...FLECHES[c]);
   else if (['ArrowLeft', 'ArrowUp', 'KeyA', 'KeyW'].includes(c)) deplacer(-1); else if (['ArrowRight', 'ArrowDown', 'KeyD', 'KeyS'].includes(c)) deplacer(1); else if (c === 'KeyP' || c === 'Enter' || c === 'Space') { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } else return false;
   return true;
 }
@@ -511,6 +540,11 @@ function manetteMenu(neuf, s) {
     for (const [i, d] of [[14, [-1, 0]], [15, [1, 0]], [12, [0, -1]], [13, [0, 1]]]) if (neuf(i)) viserBouton(...d);
     if (H(s[0], s[1]) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); if (Math.abs(s[0]) > Math.abs(s[1])) viserBouton(Math.sign(s[0]), 0); else viserBouton(0, Math.sign(s[1])); } } else stickMenu = 0;
     if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else viserBouton(0, 1); } if (neuf(1) && etat === 'titre') fermerArbre(); if (neuf(4)) changerChemin(-1); if (neuf(5)) changerChemin(1); if (neuf(9)) $('rejouer').click(); return;
+  }
+  if (!$('forge').hidden) {
+    for (const [i, d] of [[14, [-1, 0]], [15, [1, 0]], [12, [0, -1]], [13, [0, 1]]]) if (neuf(i)) viserBouton(...d); if (neuf(1)) { $('fnon').click(); return; }
+    if (H(s[0], s[1]) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); if (Math.abs(s[0]) > Math.abs(s[1])) viserBouton(Math.sign(s[0]), 0); else viserBouton(0, Math.sign(s[1])); } } else stickMenu = 0;
+    if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else viserBouton(0, 1); } return;
   }
   if (neuf(14) || neuf(12)) deplacer(-1); if (neuf(15) || neuf(13)) deplacer(1); const v = Math.abs(s[0]) > Math.abs(s[1]) ? s[0] : s[1]; if (Math.abs(v) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); deplacer(Math.sign(v)); } } else stickMenu = 0;
   if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } if (neuf(9) && etat !== 'choix') { if (etat === 'pause') reprendre(); else if (!$('bilan').hidden) $('versArbre').click(); else $('jouer').click(); }

@@ -12,11 +12,8 @@ function fusionDe2(a, b) { // renvoie la clé de la fusion des deux armes, en la
   const rang = k => (ARMES[k].objet ? 0 : tourne(k) ? 1 : ARMES[k].classe ? 2 : 3), [c, s] = rang(a) <= rang(b) ? [a, b] : [b, a], C = ARMES[c], S = ARMES[s], f = `${c}_${s}`;
   ARMES[f] = { auto: true, de: [c, s], famille: C.famille, img: C.img, img2: S.img, nom: `${C.seul} ${S.objet && C.objet ? 'et ' + S.seul.toLowerCase() : S.avec}`, texte: `Chaque coup ${DITS[c]} et ${DITS[s]}.`, plus: 'Dégâts +50 % pour les deux armes réunies.' }; return f;
 }
-function oublierFusions() { pairesVues = {}; for (const k in ARMES) if (ARMES[k].auto) delete ARMES[k]; }
+function oublierFusions() { for (const k in ARMES) if (ARMES[k].auto) delete ARMES[k]; }
 const pretes = sauf => Object.keys(armes).filter(k => k !== sauf && !ARMES[k].de && armes[k] >= niveauFusion()); // armes prêtes à fusionner
-function pairesPretes() { const L = pretes(), P = []; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) P.push([L[i], L[j]]); return P.sort((p, q) => (pairesVues[p] || 0) - (pairesVues[q] || 0) || Math.random() - 0.5); }
-let pairesVues = {}; // combien de fois chaque paire a été proposée : les moins vues passent d'abord, pour qu'aucune ne manque
-const montrerPaires = P => P.map(p => { pairesVues[p] = (pairesVues[p] || 0) + 1; return { t: 'fusion', k: fusionDe2(...p) }; });
 
 // ================= Cercles =================
 // Un cercle = une arme qui tourne : c l'arme dessinée, s celle qui la croise dans une fusion
