@@ -73,7 +73,7 @@ aside details{font-size:14px}aside details[open]{max-height:30vh;overflow:auto}
 .world h3{font:800 22px/1.1 'Baloo 2',system-ui,sans-serif;margin:0}
 .world p{margin:0;font-size:15px;color:var(--muted)}
 .world.lock canvas{filter:grayscale(1) brightness(.6)}
-.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--line);color:var(--ink);font-weight:800;text-decoration:none}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--line);color:var(--ink);font-weight:800;text-decoration:none}.lnk[hidden]{display:none}.lnk.main{background:var(--acc);color:#2a2000}
 .world .main{background:var(--acc);color:#2a2000}
 #menu .big{min-height:56px;font-size:18px;flex:1}
 #tip{position:absolute;top:10px;left:10px;width:min(380px,46%);pointer-events:none;opacity:.96;background:var(--panel);color:var(--ink);border:3px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px #0006;display:grid;gap:6px;font-size:15px;line-height:1.35}
@@ -194,7 +194,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 </main>
 <script>
 (()=>{let ok=false;try{const k='orbes2.__t';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}if(!ok){let m={};try{if((window.name||'').startsWith('OG2S:'))m=JSON.parse(window.name.slice(5))||{}}catch(e){m={}}const sv=()=>{try{window.name='OG2S:'+JSON.stringify(m)}catch(e){}};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]??null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}window.__noStore=1}})();
-function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go'&&!k.startsWith('orbes2.run'))o[k]=localStorage.getItem(k)}if(o['orbes2.hist'])o['orbes2.hist']=JSON.stringify(JSON.parse(o['orbes2.hist']).map(({x,...g})=>g))}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go'&&!k.startsWith('orbes2.run')&&!/^orbes2\.(hist0|bil)/.test(k))o[k]=localStorage.getItem(k)}if(o['orbes2.hist'])o['orbes2.hist']=JSON.stringify(JSON.parse(o['orbes2.hist']).map(({x,...g})=>g))}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function profList(){try{const a=JSON.parse(localStorage.getItem('og.profs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function profCur(){try{let c=localStorage.getItem('og.cur');if(!c){c=(localStorage.getItem('orbes2.name')||'').trim()||'Joueur 1';localStorage.setItem('og.cur',c);if(!profList().includes(c))localStorage.setItem('og.profs',JSON.stringify([...profList(),c]))}return c}catch(e){return'Joueur 1'}}
 function profSnap(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('orbes2.')&&k!=='orbes2.go')o[k]=localStorage.getItem(k)}return o}
@@ -576,7 +576,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='23/12 n°4';
+const VER='23/12 n°5';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -603,14 +603,25 @@ const fureur=()=>S.wave>NW||!S.fur?0:(S.wave===NW?.5:1)*S.fur*Math.max(0,1-((S.l
 function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(!(L3||L4)||S.wave<21||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(FUR.max,a+(p>=5?-4:p||av>.9?-1:L4&&S.wave>35&&av<.55?2:av<.75?1:0)))}
 const WNAME=['','La Prairie','Le Port en feu','La Montagne enneigée','Le Volcan'];
 const LVN=['','Prairie','Port','Montagne','Volcan'];
-function logRun(res){if(S.logged)return;S.logged=1;try{if(S.running)finVague();const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');h.push(ficheRun(res));while(h.length>40)h.shift();h.slice(0,-10).forEach(g=>delete g.x);localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}}
+function logRun(res){if(S.logged)return;S.logged=1;try{if(S.running)finVague();const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');h.push(ficheRun(res));while(h.length>40)h.shift();h.slice(0,-10).forEach(g=>delete g.x);localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}bilanVerif()}
 function ficheRun(res){const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver,rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
   g:[...S.towers.map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0)]),...(S.sold||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),t.x])]}}}
-function statsText(){let h=[];try{h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]')}catch(e){}const nm=k=>T[k]?T[k].n.split(',')[0]:k;
- let pn='';try{pn=localStorage.getItem('orbes2.name')||''}catch(e){}if(S.wave>0&&!S.logged)h.push(ficheRun('partie en cours'));
+/* Bilan : toutes les 2 parties, on propose au joueur d'envoyer ses stats. Une fois copié puis fermé, il repart de zéro
+   (jamais la progression) ; le dernier bilan reste relisible dans « Copier mes stats » s'il n'a pas été envoyé. */
+const lisJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+let bilanDu=false;
+const bilanN=()=>lisJ('orbes2.hist',[]).filter(g=>g.x&&(g.r!=='abandon'||g.w>=5)).length; // un départ aussitôt relancé ne compte pas
+function bilanVerif(){const n=bilanN();bilanDu=n>=2&&n>lisJ('orbes2.bilvu',0)}
+function bilanFerme(){try{
+ if(localStorage.getItem('orbes2.bilcop')){const h=localStorage.getItem('orbes2.hist');if(h&&h!=='[]')localStorage.setItem('orbes2.hist0',h);for(const k of['hist','bilcop','bilvu'])localStorage.removeItem('orbes2.'+k)}
+ else localStorage.setItem('orbes2.bilvu',String(bilanN()))}catch(e){}bilanVerif()}
+async function copieTxt(ta){ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+ if(navigator.clipboard)try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){}return ok}
+function statsText(vieux){let h=lisJ(vieux?'orbes2.hist0':'orbes2.hist',[]);const nm=k=>T[k]?T[k].n.split(',')[0]:k;
+ let pn='';try{pn=localStorage.getItem('orbes2.name')||''}catch(e){}if(!vieux&&S.wave>0&&!S.logged)h.push(ficheRun('partie en cours'));
  const L=['Orbes et Gardiens · stats'+(pn?' de '+pn:'')+' · joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes · '+h.length+' parties'];
- h.reverse().forEach((g,i)=>{if(g.x&&i<3)return L.push('',...detailRun(g,nm));
-  if(i>=3){if(i===3)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+LVN[g.n]+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
+ h.reverse().forEach((g,i)=>{if(g.x&&i<4)return L.push('',...detailRun(g,nm));
+  if(i>=4){if(i===4)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+LVN[g.n]+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
   const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
   L.push('  Équipe : '+(Object.entries(g.tm).map(([k,a])=>nm(k)+' ×'+a.length+' (niv. '+a.join('/')+')').join(', ')||'aucun gardien'));
   L.push('  Dégâts : '+(Object.entries(g.dm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)+' ('+Math.round(v*100/tot)+' %)').join(', ')||'aucun'));
@@ -1626,7 +1637,7 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
  if(e.target.closest&&e.target.closest('input,button')&&e.code==='Space')return;
  if(/^Digit[0-9]$/.test(e.code))choose(VIS()[(+e.code[5]+9)%10]);
  else if(e.code==='Space'){e.preventDefault();if(S.running&&curPow()&&!(S.pwcd>0))usePow();else startWave()}
- else if(e.code==='Escape'){if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'){S.modal=null;showModal()}ui.place=null;ui.sel=null;renderSel()}
+ else if(e.code==='Escape'){if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'){if(S.modal==='stats'&&$('mClose'))$('mClose').click();else{S.modal=null;showModal()}}ui.place=null;ui.sel=null;renderSel()}
  else if(e.code==='KeyB'&&!S.modal){S.modal='best';showModal()}
  else if(e.code==='KeyC'&&!S.modal){S.modal='col';showModal()}
  else if(e.code==='KeyP')S.paused=S.paused?0:1;
@@ -1638,7 +1649,7 @@ function showModal(){
  if(!S.modal){m.hidden=true;b.dataset.k='';const st=document.querySelector('.stage');if(st)st.style.zIndex='';return}
  if(b.dataset.k===S.modal&&!m.hidden)return;
  b.dataset.k=S.modal;m.hidden=false;
- b.className=S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'?'wide':'';
+ b.className=S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='bilan'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'?'wide':'';
  if(S.modal==='col'){
   const own=owned;
   const skRow=k=>{const mine=(PROG.sk[k]||[]),eq=PROG.eq[k]||'';return `<div class="skr"><button class="sk ${eq?'':'on'}" data-k="${k}" data-s="">Normal</button>${SKINS.map(q=>mine.includes(q.id)?`<button class="sk ${eq===q.id?'on':''}" data-k="${k}" data-s="${q.id}">${q.n}${eq===q.id?' ✓':''}</button>`:`<button class="sk buy2" data-k="${k}" data-s="${q.id}" ${PROG.orbs<q.c?'disabled':''}>${q.n} · ${q.c} Orbes</button>`).join('')}</div>`};
@@ -1682,24 +1693,32 @@ function showModal(){
   $('svL').onclick=()=>{const n=loadCode($('svI').value);if(!n){$('svM').textContent='Code invalide. Vérifie que tu l’as copié en entier.';return}$('svM').textContent='Progression chargée ✓';try{Object.assign(PROG,JSON.parse(localStorage.getItem('orbes2.prog')||'{}'))}catch(e){}S.seen=loadSeen();S.recruited=loadRec();renderShop();setTimeout(()=>{S.modal=null;showModal();openMenu()},700)};
   $('mClose').onclick=()=>{S.modal=null;showModal()};
  }else if(S.modal==='stats'){
-  const nmv=(()=>{try{return localStorage.getItem('orbes2.name')||''}catch(e){return''}})();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Tes 3 dernières parties en détail, les autres en une ligne (victoires, défaites, parties abandonnées ou en cours). Copie ce texte et envoie-le.</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button><button id="mClose">Fermer</button></div>`;
-  S.stAsk=0;const ta=$('stT'),ni=$('stN');ni.value=nmv;ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('orbes2.name',ni.value.trim())}catch(e){}ta.value=statsText();$('stC').textContent='Copier'};$('stC').onclick=()=>{ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>{$('stC').textContent='Copié ✓'}).catch(()=>{});if(ok)$('stC').textContent='Copié ✓'};$('mClose').onclick=()=>{S.modal=null;showModal()};
+  const nmv=(()=>{try{return localStorage.getItem('orbes2.name')||''}catch(e){return''}})();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Tes 4 dernières parties en détail, les autres en une ligne (victoires, défaites, parties abandonnées ou en cours). Copie ce texte et envoie-le : une fois copié, le bilan repart de zéro (pas ta progression).</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button>${lisJ('orbes2.hist0',[]).length?'<button id="stV">Revoir le bilan précédent</button>':''}<button id="mClose">Fermer</button></div>`;
+  S.stAsk=0;const ta=$('stT'),ni=$('stN');ni.value=nmv;ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('orbes2.name',ni.value.trim())}catch(e){}ta.value=statsText(vieux);$('stC').textContent='Copier'};let vieux=false;$('stC').onclick=async()=>{const ok=await copieTxt(ta);if(!$('stC'))return;$('stC').textContent=ok?'Copié ✓':'Copie bloquée : sélectionne le texte';try{if(ok&&!vieux&&bilanN())localStorage.setItem('orbes2.bilcop','1')}catch(e){}};if($('stV'))$('stV').onclick=()=>{vieux=!vieux;ta.value=statsText(vieux);$('stC').textContent='Copier';$('stV').textContent=vieux?'Revenir au bilan actuel':'Revoir le bilan précédent'};$('mClose').onclick=()=>{try{if(localStorage.getItem('orbes2.bilcop'))bilanFerme()}catch(e){}S.modal=null;showModal()};
+ }else if(S.modal==='bilan'){
+   b.innerHTML=`<h3>📋 Envoie ton bilan !</h3><p>Tu as fini ${bilanN()} parties. Tes stats aident à équilibrer le jeu.</p><p><label>Ton prénom : <input id="stN" maxlength="24" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb;max-width:150px"></label></p><textarea id="stT" readonly aria-label="Ton bilan" style="width:100%;height:84px;font:11px/1.35 monospace;border-radius:8px;padding:6px"></textarea><p id="blX" role="status">Ta progression (niveau, Orbes, mondes) n’est jamais effacée.</p><div class="row"><button class="main big" id="blC">Copier et envoyer à Maxime sur WhatsApp</button><a class="lnk main" id="blW" hidden target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mon bilan Orbes et Gardiens :\n')}">Ouvrir WhatsApp</a><button id="mClose">Plus tard</button></div>`;
+   const ta=$('stT'),ni=$('stN');try{ni.value=localStorage.getItem('orbes2.name')||''}catch(e){}ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('orbes2.name',ni.value.trim())}catch(e){}ta.value=statsText()};
+   $('blC').onclick=async()=>{const ok=await copieTxt(ta);if(!$('blX'))return;
+    if(!ok){$('blX').innerHTML='<b>La copie automatique est bloquée.</b> Appuie longtemps sur le texte, « Tout sélectionner », puis « Copier ».';ta.style.height='160px'}
+    else $('blX').innerHTML='<b>Copié ✓</b> Ouvre WhatsApp, choisis Maxime, puis colle ton bilan dans le message.';
+    try{if(ok)localStorage.setItem('orbes2.bilcop','1')}catch(e){}$('blC').textContent=ok?'Copier encore':'Réessayer';$('blC').classList.remove('main');$('blW').hidden=false;$('mClose').textContent=ok?'C’est envoyé, fermer':'Plus tard'};
+   $('mClose').onclick=()=>{bilanFerme();S.modal=null;showModal()};
  }else if(S.modal==='recruit'){
   const rk=S.recruitK||'kairo';b.innerHTML=`<canvas width="220" height="220"></canvas><h3>${T[rk].n} est vaincu !</h3><p>${PROG.bb.includes(rk)?'Tu possèdes déjà son pouvoir.':`Son pouvoir « ${POW[rk]?POW[rk].n:''} » est maintenant <b>disponible dans la Collection</b> : achète-le pour ${BCOST(rk)} Orbes : tu gagnes son pouvoir${HEROK.includes(rk)?' et '+T[rk].n+' devient le héros '+elT(TEL[rk])+' à poser':''}. ${POW[rk]?POW[rk].d:''}`}</p><div class="row"><button class="main" id="mOk">Super !</button></div>`;
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}${LV<4?`<p><b>🔓 Monde ${LV+1} débloqué : ${WNAME[LV+1]} !</b></p>`:''}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row">${LV<4?'<button class="main" id="mNext">Monde suivant</button>':''}<button ${LV<4?'':'class="main" '}id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
+  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}${LV<4?`<p><b>🔓 Monde ${LV+1} débloqué : ${WNAME[LV+1]} !</b></p>`:''}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row">${LV<4?'<button class="main" id="mNext">Monde suivant</button>':''}<button ${LV<4?'':'class="main" '}id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
   if($('mNext'))$('mNext').onclick=()=>sw(LV+1);
    $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
   $('mAgain').onclick=restart;
  }else{
-  b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Un boss a atteint '+VNAME:'Les Yokai ont atteint '+VNAME}</h3>${xpBox()}<p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();S.modal='stats';S.stAsk=1;showModal()};
+  b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Un boss a atteint '+VNAME:'Les Yokai ont atteint '+VNAME}</h3>${xpBox()}<p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
   $('mAgain').onclick=restart;
  }
- if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{S.modal=null;showModal()};b.prepend(x)}
+ if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{const f=S.modal==='stats'&&$('mClose');if(f)return f.onclick();S.modal=null;showModal()};b.prepend(x)}
  {const st=document.querySelector('.stage');if(st)st.style.zIndex=m.hidden?'':'11'}
- m.classList.toggle('full',S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
+ m.classList.toggle('full',S.modal==='bilan'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
 }
 function restart(){if(S.wave>0&&!S.logged)logRun('abandon');clearRun();setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
 
@@ -1746,6 +1765,7 @@ addEventListener('resize',fit);try{new ResizeObserver(fit).observe(document.quer
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(!S.paused&&!S.modal&&!ui.menu){S.rt=(S.rt||0)+dt;if(S.running)(S.vt=S.vt||{})[S.speed]=(S.vt[S.speed]||0)+dt;for(let i=0;i<S.speed;i++)update(dt)}
+ if(bilanDu&&!S.modal&&!S.running&&!S.over&&!(S.won&&!S.free)){bilanDu=false;S.modal='bilan'}
  draw();hud();showModal();
  if(ts-runAt>700){runAt=ts;saveRun()}
  requestAnimationFrame(frame);
@@ -1788,6 +1808,7 @@ function menuProg(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.r
 function start(d){
  if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;else loadRun();
  if(!Array.isArray(S.recruited))S.recruited=loadRec();if(!S.seen)S.seen=loadSeen();
+ try{if(localStorage.getItem('orbes2.bilcop'))bilanFerme()}catch(e){}bilanVerif();
  renderSel();th1();openMenu();try{if(localStorage.getItem('orbes2.go')==='1'){localStorage.removeItem('orbes2.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
 window.__orbes={statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,dropTower,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
