@@ -15,7 +15,7 @@
 <section id="ecran" class="titre">
   <div class="boite">
     <h1 id="gros">Pattes &amp; Légendes</h1>
-    <p id="texte">Des salves de monstres-déchets, de plus en plus fortes. À chaque niveau, choisis une arme. 25 manches à survivre, puis des Failles toujours plus dures. Chaque niveau atteint te donne des points pour ton arbre de compétences, et tu reviens plus fort.</p>
+    <p id="texte">Des salves de monstres-déchets, de plus en plus fortes. À chaque niveau, choisis une arme. 50 manches à survivre, puis des Failles toujours plus dures. Chaque niveau atteint te donne des points pour ton arbre de compétences, et tu reviens plus fort.</p>
     <button id="jouer" type="button" disabled>Chargement…</button>
     <button id="depart" class="second" type="button" hidden></button>
     <button id="musique" class="second" type="button">Musique : oui</button>
@@ -28,7 +28,7 @@
         <tbody>
           <tr><td>Se déplacer</td><td>Analogue à gauche</td></tr>
           <tr><td><kbd>R</kbd></td><td>Roulade</td></tr>
-          <tr><td><kbd>U</kbd></td><td>Ultime, quand il brille</td></tr>
+          <tr><td><kbd>U</kbd></td><td>Attaque spéciale, après une fusion</td></tr>
         </tbody>
       </table>
       <table class="touches">
@@ -36,7 +36,7 @@
         <tbody>
           <tr><td>Se déplacer</td><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches</td><td>Stick gauche</td></tr>
           <tr><td>Roulade</td><td><kbd>I</kbd> ou Espace</td><td>✕</td></tr>
-          <tr><td>Ultime, quand il brille</td><td><kbd>J</kbd> ou clic</td><td>◯</td></tr>
+          <tr><td>Attaque spéciale, après une fusion</td><td><kbd>J</kbd> ou clic</td><td>◯</td></tr>
         </tbody>
       </table>
       <p class="petit touches">Tes armes attaquent toutes seules. Échap : pause. M : couper la musique. N : couper tout le son.</p>
@@ -50,6 +50,7 @@
   <div id="voies" aria-label="Tes voies"></div>
   <div id="cartes"></div>
   <div id="sousCartes"><button id="versForge" type="button" hidden>Fusionner deux armes</button><button id="changer" class="second" type="button">Changer les cartes</button></div>
+  <p id="poche" aria-live="polite"></p>
 </section>
 
 <section id="forge" hidden aria-label="Fusion de deux armes">
@@ -62,7 +63,7 @@
 
 <section id="armurerie" hidden aria-label="Choix de la classe">
   <h2>Choisis ta classe</h2>
-  <p>Elle change ton ultime et renforce une famille d'armes</p>
+  <p>Elle renforce une famille d'armes</p>
   <div id="rayonArmes"></div>
 </section>
 
@@ -105,7 +106,9 @@
 <script src="effets.js"></script>
 <script src="jeu.js"></script>
 <script src="donjon.js"></script>
+<script src="boss.js"></script>
 <script src="orbites.js"></script>
+<script src="speciales.js"></script>
 <script src="salves.js"></script>
 <script src="../menu.js" defer></script>
 </body>

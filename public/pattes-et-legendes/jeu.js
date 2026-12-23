@@ -146,18 +146,19 @@ function tuer(m, ux, uy) { chargerSeve(HEROS.seve.mort * (m.c.petit ? 1 : 4)); i
   tues++;
   Fx.briser(s, m.x, m.y, m.z, w, m.h, m.dir > 0, ux, uy, m.c.petit ? 3 : 5); if (!m.c.petit) Fx.onde(m.x, m.y, m.r * 3.4); Fx.braises(m.x, m.y, m.r * 1.3, m.c.boss ? 70 : m.c.petit ? 4 : 14); Fx.fumee(m.x, m.y, m.c.petit ? 2 : 6, '230,220,190', m.r);
   lacher(m.x, m.y, m.c.or + (m.c.elite ? 20 : 0));
-  if (Math.random() < (m.c.petit ? SOINS.petit : SOINS.grand) && !m.c.boss) lacher(m.x, m.y, 1, 'soin');
+  if (Math.random() < (m.c.petit ? SOINS.petit : SOINS.grand) && !m.c.boss && butins.filter(b => b.k === 'soin').length < 2 * SOINS.max) lacher(m.x, m.y, 1, 'soin');
   if (m.c.division) for (const d of [-1, 1]) { const p = creer(m.c.division, m.x + d * 46, m.y); p.apparition = 0; p.kx = d * 420; p.repos = 0.7; }
   if (m.c.animal) liberer(m.x, m.y);
+  if (m.c.eclatement && zones.length < 30) zone({ qui: m.type + ':éclatement', x: m.x, y: m.y, r: 95, d: 0.45, degats: m.c.eclatement });
   if (m.c.explose) zone({ qui: m.type + ':explosion', x: m.x, y: m.y, r: 175, d: 0.75, degats: 16, toxique: true, c: '140,255,60' });
   if (!m.c.boss && !enExplosion && Math.random() < talent('explosion')) eclatements.push({ x: m.x, y: m.y, t: 0.12 });
-  if (m.c.boss) {
+  if (m.revenant) revenantVaincu(m); else if (m.c.boss) {
     for (const n of ['n_renard', 'n_lapin', 'n_herisson', 'n_grenouille', 'n_renard', 'n_lapin']) liberer(m.x + al(-70, 70), m.y + al(-40, 40), n);
     for (const a of monstres) if (a !== m && !a.mort) { a.vie = 0; tuer(a, 0, 0); }
     zones = []; tirs = []; Fx.flash(0.9); Fx.secouer(32); Fx.fissure(m.x, m.y, 420); Fx.colonne(m.x, m.y, 190, 900, '255,230,130', 1.2); Son.jouer('enorme'); ralenti = 1.1; gardienVaincu(m);
   }
 }
-function lacher(x, y, n, k = 'gland', xpUn = 1, part = SOINS.part) { if (k === 'gland' && butins.length > 170) { gagnerXp(n * xpUn); return; } for (let i = 0; i < n; i++) { const a = al(0, TAU), s = al(90, 340); butins.push({ k, xp: xpUn, part, x, y, z: 20, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, vz: al(260, 460), t: 0 }); } }
+function lacher(x, y, n, k = 'gland', xpUn = 1, part = SOINS.part) { if (k === 'gland' && butins.length > 170) { gagnerXp(n * xpUn); empocher(n); return; } for (let i = 0; i < n; i++) { const a = al(0, TAU), s = al(90, 340); butins.push({ k, xp: xpUn, part, x, y, z: 20, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6, vz: al(260, 460), t: 0 }); } }
 function liberer(x, y, n) {
   n = n || ['n_renard', 'n_herisson', 'n_lapin', 'n_grenouille'][Math.floor(Math.random() * 4)];
   const d = x > heros.x ? 1 : -1; if (libres.length > 12) return;
@@ -165,26 +166,18 @@ function liberer(x, y, n) {
 }
 function toucherHeros(v, x, y, force = 420, qui = 'inconnu') {
   const h = heros; if (h.invul > 0 || h.mort || etat !== 'jeu') return false;
-  if (choix || esquiver()) return false; v = Math.round(v * 10 * VAGUES.departDegats * VAGUES.degats ** (vague - 1) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; riposter(); h.mal = 0.3; h.invul = 0.55; h.seve = Math.min(100, h.seve + HEROS.seve.touche);
+  if (choix || esquiver()) return false; v = Math.round(v * 10 * VAGUES.departDegats * croissance('degats', vague) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; riposter(); h.mal = 0.3; h.invul = 0.55; h.seve = Math.min(100, h.seve + HEROS.seve.touche);
   const n = Math.max(1, H(h.x - x, h.y - y)); h.vx = (h.x - x) / n * force; h.vy = (h.y - y) / n * force * 0.7;
   Fx.secouer(13); Fx.flash(0.28, '255,50,40'); Fx.texte('-' + nombre(v), h.x, h.y - 160, { r: 36, c: '#ff6a55' }); Son.jouer('mal'); arret = 0.05;
   if (h.vie <= 0) { if (secondeVie()) return true; h.vie = 0; h.mort = true; ralenti = 1.2; setTimeout(() => { if (etat === 'jeu') finir(); }, 1300); }
   return true;
 }
 
-// L'ultime : la seule attaque lancée à la main
-function lancerUltime() {
-  const h = heros; if (h.seve < 100) return; h.seve = 0;
-  if (ULTIMES[monArme]) { ULTIMES[monArme](viser(1000)); return; }
-  const c = viser(700); h.sort = 'chene'; h.tSort = 0; h.invul = 1.2;
-  const p = { x: c ? c.x : h.x + Math.cos(h.angle) * 280, y: c ? c.y : h.y + Math.sin(h.angle) * 200, r: 20 }; garder(p);
-  chenes.push({ x: p.x, y: p.y, t: 0, tombe: false }); for (const s of [-1, 1]) { const q = { x: p.x + s * 430, y: p.y + s * 130, r: 20, vole: true }; garder(q); chenes.push({ x: q.x, y: q.y, t: s < 0 ? -0.16 : -0.32, tombe: false }); } Son.jouer('vague'); Fx.colonne(h.x, h.y, 90, 700, '255,220,90', 0.8); Fx.braises(h.x, h.y, 80, 30); ralenti = 0.35;
-}
 function majHeros(dt) {
   const h = heros, [dx, dy] = direction();
   for (const k in voulu) voulu[k] -= dt;
   const veut = k => voulu[k] > 0, pris = k => { voulu[k] = 0; };
-  for (const k of ['invul', 'mal', 'cdRoule', 'cri']) h[k] = Math.max(0, h[k] - dt);
+  for (const k of ['invul', 'mal', 'cdRoule', 'cri', 'froid']) h[k] = Math.max(0, (h[k] || 0) - dt); if (h.froid > 0 && Math.random() < 0.3) Fx.braises(h.x, h.y - 40, 40, 1, '180,235,255');
   h.vieVue += (h.vie - h.vieVue) * Math.min(1, dt * 7); h.poseT += dt;
   const avantZ = h.z; if (h.z > 0 || h.vz > 0) { h.vz -= 2600 * dt; h.z += h.vz * dt; if (h.z <= 0) { h.z = 0; h.vz = 0; } }
   if (h.mort) { h.x += h.vx * dt; h.y += h.vy * dt; h.vx *= 0.92; h.vy *= 0.92; garder(h); return; }
@@ -203,11 +196,11 @@ function majHeros(dt) {
     else { h.pose = 'a_sol'; if (t > 0.17) { h.sort = null; h.invul = Math.max(h.invul, 0.3); } } // arrivée au sol
   } else {
     h.tGeste -= dt; if (h.mal > 0.12) { vx = h.vx; vy = h.vy; h.vx *= 0.9; h.vy *= 0.9; }
-    const v = HEROS.vitesse * h.allure * (1 + Math.min(CHAINE.vitesseMax, compteur * CHAINE.vitesse)); vx += dx * v; vy += dy * v * 0.8;
+    const v = HEROS.vitesse * (h.froid > 0 ? 0.6 : 1) * h.allure * (1 + Math.min(CHAINE.vitesseMax, compteur * CHAINE.vitesse)); vx += dx * v; vy += dy * v * 0.8;
     if (dx || dy) { h.angle = Math.atan2(dy, dx); if (Math.abs(dx) > 0.15) h.dir = dx < 0 ? -1 : 1; const a = Math.floor(h.marche) % 6; h.marche += dt * 15 * H(dx, dy); const b = Math.floor(h.marche) % 6; h.pose = 'r' + (b + 1); if (a !== b && (b === 0 || b === 3)) Fx.fumee(h.x, h.y, 2, '205,190,140', 16, 50); }
     else { h.pose = h.cri > 0 ? 'a_cri' : 'h_idle'; h.marche = 0; }
   }
-  if (!h.sort && h.roule <= 0 && veut('chene')) { pris('chene'); lancerUltime(); }
+  if (!h.sort && h.roule <= 0 && veut('chene')) { pris('chene'); Speciale.lancer(); }
   if (h.tGeste > 0 && !h.sort && h.roule <= 0) h.pose = h.geste;
   h.dos = Math.sin(h.angle) < -0.3;
   h.x += vx * dt; h.y += vy * dt; garder(h);
@@ -216,18 +209,18 @@ function majHeros(dt) {
 
 // ================= Monstres =================
 function creer(type, x, y) { // plus solides à chaque vague
-  const c = MONSTRES[type], e = 10 * VAGUES.departVie * VAGUES.vie ** (vague - 1) * VAGUES.acceleration ** ((vague - 1) ** 2) * FAILLE.vie ** faille, b = e * (c.boss ? Math.min(VAGUES.vieGardien[1], VAGUES.vieGardien[0] + 0.015 * vague) : 1);
-  const m = { type, c, image: c.img[Math.floor(Math.random() * c.img.length)], x, y, z: c.vole || 0, vole: !!c.vole, h: c.h, r: c.r, vie: c.vie * (c.boss || c.elite ? b : e), vieMax: c.vie * (c.boss || c.elite ? b : e), dir: -1, kx: 0, ky: 0, arme: 0, repos: al(0.3, 1.2), etourdi: 0, pris: 0, flash: 0, secoue: 0, vu: 0,
+  const c = MONSTRES[type], e = 10 * VAGUES.departVie * croissance('vie', vague) * FAILLE.vie ** faille, b = e * (c.boss ? Math.min(VAGUES.vieGardien[1], VAGUES.vieGardien[0] + 0.015 * vague) : 1);
+  const m = { type, c, image: c.img[Math.floor(Math.random() * c.img.length)], x, y, z: c.vole || 0, vole: !!c.vole, h: c.h, r: c.r, vie: c.vie * (c.boss || c.elite ? b : e), vieMax: c.vie * (c.boss || c.elite ? b : e), poly: plan[0] && plan[0].poly, dir: -1, kx: 0, ky: 0, arme: 0, repos: al(0.3, 1.2), etourdi: 0, pris: 0, flash: 0, secoue: 0, vu: 0,
     phase: al(0, TAU), apparition: c.boss ? 1.5 : 0.55, tour: Math.random() < 0.5 ? 1 : -1, n: 0, elan: 0 };
   monstres.push(m); return m;
 }
 const auteur = m => m.type + (m.att ? ':' + m.att : ''); // qui attaque, et avec quel coup : sert au bilan de fin de partie
 let acteur = null;
-function zone(o) { const z = Object.assign({ t: 0, k: 'rond', plein: true, qui: acteur ? auteur(acteur) : 'inconnu' }, o); zones.push(z); return z; }
+function zone(o) { const z = Object.assign({ t: 0, k: 'rond', plein: true, qui: acteur ? auteur(acteur) : 'inconnu' }, o); if (acteur && acteur.revenant && z.degats) z.degats *= RETOURS.degats; zones.push(z); return z; }
 function eclaterZone(z) {
-  if (z.k === 'anneau') return;
+  if (z.k === 'anneau') return; if (z.pousse) POUSSES[z.pousse](z);
   if (z.k === 'cone' || z.k === 'rect') { if (z.feu) return; if (z.vent) Son.jouer('gros'); if (dansZone(z)) toucherHeros(z.degats, z.x, z.y, z.force || 420, z.qui); return; }
-  const touche = dist(heros, z) < z.r + heros.r * 0.4; if (touche) toucherHeros(z.degats, z.x, z.y, z.force || 420, z.qui);
+  const touche = dist(heros, z) < z.r + heros.r * 0.4; if (touche && z.froid) { heros.froid = z.froid; Fx.texte('Gelé !', heros.x, heros.y - 190, { r: 32, c: '#bfeaff', d: 0.9 }); } if (touche) toucherHeros(z.degats, z.x, z.y, z.force || 420, z.qui);
   Fx.onde(z.x, z.y, z.r * 1.15, z.c || '255,120,60', 0.4, 22); Fx.fumee(z.x, z.y, Math.round(z.r / 14), '200,178,130', z.r * 0.3, z.r * 1.8);
   if (z.toxique) { flaques.push({ qui: z.qui, x: z.x, y: z.y, r: z.r * 0.72, t: 0, d: 4.5 }); Fx.braises(z.x, z.y, z.r * 0.8, 24, '150,255,70'); Son.jouer('gros'); }
   else if (z.eclair) { Son.jouer('eclair'); for (let i = 0; i < 6; i++) { const a = al(0, TAU); Fx.foudre(z.x, z.y - 70, z.x + Math.cos(a) * z.r, z.y + Math.sin(a) * z.r * 0.65); } Fx.etincelles(z.x, z.y, 50, 14, '150,255,110'); }
@@ -241,7 +234,8 @@ function majMonstres(dt) {
     m.garde = !m.c.boss && !m.c.elite && gardes.some(q => q !== m && dist(q, m) < q.c.garde.rayon);
     const c = m.c; m.phase += dt; m.flash = Math.max(0, m.flash - dt); m.secoue = Math.max(0, m.secoue - dt); m.vu = Math.max(0, m.vu - dt); m.elan = Math.max(0, m.elan - dt);
     m.x += m.kx * dt; m.y += m.ky * dt * 0.8; if (!etatElement(m, dt)) continue; if (m.saut > 0) { m.saut -= dt; m.x += m.sautV[0] * dt; m.y += m.sautV[1] * dt; } const f = Math.exp(-6.5 * dt); m.kx *= f; m.ky *= f; garder(m);
-    if (m.apparition > 0) { m.apparition -= dt; continue; }
+    const G = GARDIENS[m.type]; if (G && !(m.apparition > 0.1)) { acteur = m; if (G.maj && G.maj(m, dt)) continue; }
+    if (m.apparition > 0) { m.apparition -= dt; continue; } if (m.occupe > 0) { m.occupe -= dt; m.dir = heros.x > m.x ? 1 : -1; continue; }
     if (m.etourdi > 0) { m.etourdi -= dt; if (!m.arme) continue; }
     const d = dist(m, h), ux = (h.x - m.x) / Math.max(1, H(h.x - m.x, h.y - m.y)), uy = (h.y - m.y) / Math.max(1, H(h.x - m.x, h.y - m.y));
     if (c.soin || c.piege) { majSoutien(m, dt, d); continue; } if (m.aspire > 0) { aspirer(m, dt, d); continue; }
@@ -264,9 +258,10 @@ function majMonstres(dt) {
 }
 function armer(m, d) {
   acteur = m; const c = m.c, h = heros; m.arme = c.arme; m.armeMax = c.arme; m.zone = null; m.suivre = false;
-  if (m.type === 'dragon') return armerDragon(m, d); if (m.type === 'sylphe') return armerSylphe(m);
+  if (m.type === 'dragon') return armerDragon(m, d); if (m.type === 'sylphe') return armerSylphe(m); if (GARDIENS[m.type]) return GARDIENS[m.type].armer(m);
   if (m.type === 'ferraille' && ++m.n % 2 === 0) { m.att = 'rayon'; m.angle = Math.atan2((h.y - m.y) * PERSPECTIVE, h.x - m.x); m.zone = zone({ k: 'rect', x: m.x, y: m.y, angle: m.angle, long: 1100, large: 100, d: m.arme, degats: c.degats, proprio: m }); return; } if (m.type === 'ferraille') m.att = 'poing';
-  if (c.fonce) { m.angle = Math.atan2((h.y - m.y) * PERSPECTIVE, h.x - m.x); m.zone = zone({ k: 'rect', x: m.x, y: m.y, angle: m.angle, long: c.fonce, large: 96, d: m.arme, degats: c.degats, proprio: m }); return; }
+  if (c.fonce) { m.angle = Math.atan2((h.y - m.y) * PERSPECTIVE, h.x - m.x); m.zone = zone({ k: 'rect', x: m.x, y: m.y, angle: m.angle, long: c.fonce, large: c.large || 96, d: m.arme, degats: c.degats, proprio: m }); return; }
+  if (c.ligne || c.jet) { m.angle = Math.atan2((h.y - m.y) * PERSPECTIVE, h.x - m.x); m.zone = zone(c.ligne ? { k: 'rect', x: m.x, y: m.y, angle: m.angle, long: c.ligne, large: 74, d: m.arme, degats: c.degats, proprio: m, pousse: 'foudre' } : { k: 'cone', vent: true, x: m.x, y: m.y, angle: m.angle, ouv: 0.9, r: c.jet, d: m.arme, degats: c.degats, proprio: m, force: 800 }); return; }
   if (c.saute) { const k = Math.min(1, 330 / Math.max(1, d)); m.zone = zone({ x: m.x + (h.x - m.x) * k, y: m.y + (h.y - m.y) * k, r: c.zone * 0.75, d: m.arme + 0.3, degats: c.degats, proprio: m }); m.elanVers = [m.zone.x, m.zone.y]; return; }
   if (c.boss) {
     const fache = m.vie < m.vieMax / 2; m.arme = m.armeMax = fache ? 0.72 : 0.98; m.n++;
@@ -278,16 +273,17 @@ function armer(m, d) {
   }
   if (c.tireur) return;
   if (m.type === 'capsule') { m.zone = zone({ x: m.x + (h.x - m.x) * 0.8, y: m.y + (h.y - m.y) * 0.8, r: c.zone * 0.62, d: m.arme, degats: c.degats, proprio: m, force: 200 }); m.elanVers = [m.zone.x, m.zone.y]; return; }
-  const k = m.type === 'pile' ? 0 : 0.55; m.zone = zone({ x: m.x + (h.x - m.x) * k, y: m.y + (h.y - m.y) * k, r: c.zone * 0.8, d: m.arme, degats: c.degats, proprio: m, eclair: c.eclair, c: c.eclair ? '150,255,110' : null });
+  const k = m.type === 'pile' ? 0 : 0.55; m.zone = zone({ x: m.x + (h.x - m.x) * k, y: m.y + (h.y - m.y) * k, r: c.zone * 0.8, d: m.arme, degats: c.degats, proprio: m, froid: c.froid, toxique: c.toxique, eclair: c.eclair, c: c.eclair ? '150,255,110' : c.froid ? '170,235,255' : null });
 }
 function attaquer(m, ux, uy) {
   acteur = m; const c = m.c; m.arme = 0; m.repos = c.repos * al(0.8, 1.25); m.elan = 0.35;
   if (m.type === 'capsule' && m.elanVers) { m.kx = (m.elanVers[0] - m.x) * 5; m.ky = (m.elanVers[1] - m.y) * 5; }
-  if (m.type === 'dragon') return attaquerDragon(m); if (m.type === 'sylphe') return attaquerSylphe(m);
+  if (m.type === 'dragon') return attaquerDragon(m); if (m.type === 'sylphe') return attaquerSylphe(m); if (GARDIENS[m.type]) { if (fache(m)) m.repos *= 0.65; m.elan = 0.55; return GARDIENS[m.type].attaquer(m); }
   if (c.fonce) { Son.jouer('lancer'); m.kx = Math.cos(m.angle) * c.fonce * 5.2; m.ky = Math.sin(m.angle) / PERSPECTIVE * c.fonce * 6.5; Fx.fumee(m.x, m.y, 8); }
   if (m.att === 'rayon') { rayons.push({ x: m.x, y: m.y, h: m.h * 0.42, angle: m.angle, t: 0, d: 0.32, large: 100, long: 1100 }); Son.jouer('eclair'); Son.jouer('gros'); Fx.secouer(13); }
-  if (c.saute && m.elanVers) { m.saut = 0.3; m.sautV = [(m.elanVers[0] - m.x) / 0.3, (m.elanVers[1] - m.y) / 0.3]; }
-  if (c.tireur) { Son.jouer('tir'); const a = Math.atan2(uy, ux); for (const e of c.feu ? [-0.12, 0.12] : [-0.24, 0, 0.24]) tirs.push({ k: 'orbe', qui: auteur(m), x: m.x + ux * 50, y: m.y + uy * 30, z: 70, vx: Math.cos(a + e) * 370, vy: Math.sin(a + e) * 330, reste: 2.6, r: 20, t: 0, degats: c.degats, feu: c.feu }); }
+  if (c.jet) for (let i = 0; i < 16; i++) { const a = m.angle + al(-0.4, 0.4), r = al(50, c.jet * 0.8); Fx.fumee(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r / PERSPECTIVE, 1, '245,250,255', 46, 200); }
+  if (c.saute && m.elanVers) { m.saut = m.sautD = 0.3; m.sautV = [(m.elanVers[0] - m.x) / 0.3, (m.elanVers[1] - m.y) / 0.3]; }
+  if (c.tireur) { Son.jouer('tir'); const a = Math.atan2(uy, ux); for (const e of c.salve ? [0] : c.feu ? [-0.12, 0.12] : [-0.24, 0, 0.24]) tirs.push({ k: 'orbe', qui: auteur(m), x: m.x + ux * 50, y: m.y + uy * 30, z: 70, vx: Math.cos(a + e) * 370, vy: Math.sin(a + e) * 330, reste: 2.6, r: 20, t: 0, degats: c.degats, feu: c.feu }); }
   if (c.boss) {
     const fache = m.vie < m.vieMax / 2; if (fache) m.repos *= 0.6;
     if (m.att === 'onde') { zone({ k: 'anneau', x: m.x, y: m.y, r: 200, v: 520, max: 1000, d: 9, degats: 16 }); if (fache) setTimeout(() => { if (!m.mort && etat === 'jeu') zone({ k: 'anneau', qui: 'boss:onde', x: m.x, y: m.y, r: 120, v: 520, max: 1000, d: 9, degats: 16 }); }, 480); }
@@ -296,7 +292,10 @@ function attaquer(m, ux, uy) {
 }
 function majZones(dt) {
   for (const z of zones) {
-    if (z.fini) continue; z.t += dt;
+    if (z.fini) continue; if (z.proprio && z.proprio.mort) { z.fini = true; continue; }
+    if (z.attend > 0) { z.attend -= dt; if (z.attend > 0) continue; if (z.vise) { z.x = heros.x; z.y = heros.y; } if (z.vise && z.k === 'rect') { z.x -= Math.cos(z.angle) * z.long / 2; z.y -= Math.sin(z.angle) / PERSPECTIVE * z.long / 2; } }
+    else if (z.vise && !z.t && z.k === 'rect') { z.x -= Math.cos(z.angle) * z.long / 2; z.y -= Math.sin(z.angle) / PERSPECTIVE * z.long / 2; }
+    z.t += dt; if (ZONES[z.k]) { ZONES[z.k].maj(z, dt); continue; }
     if (z.k === 'anneau') { z.r += z.v * dt; const d = dist(heros, z); if (Math.abs(d - z.r) < 30 && !z.touche && heros.z < 50) z.touche = toucherHeros(z.degats, z.x, z.y, 420, z.qui); if (z.r > z.max) z.fini = true; if (z.feu) { for (let i = 0; i < 5; i++) { const a = al(0, TAU); Fx.flamme(z.x + Math.cos(a) * z.r, z.y + Math.sin(a) * z.r / PERSPECTIVE, 10, 1, 24); } } else if (Math.random() < 0.7) { const a = al(0, TAU); Fx.fumee(z.x + Math.cos(a) * z.r, z.y + Math.sin(a) * z.r * 0.68, 1, '255,150,90', 26, 40); } }
     else if (z.t >= z.d) { z.fini = true; eclaterZone(z); }
   }
@@ -352,7 +351,7 @@ function majButins(dt) {
     const d = dist(b, heros);
     if (b.t > 0.55 && d < aimant && !heros.mort) { const v = combat || fruit ? 1000 * (1.25 - d / aimant) : 1250; b.vx = (heros.x - b.x) / Math.max(1, d) * v; b.vy = (heros.y - b.y) / Math.max(1, d) * v * 1.3; }
     b.x += b.vx * dt; b.y += b.vy * dt; if (b.t < 0.55 || d >= aimant) garder(Object.assign(b, { r: 4, vole: true }));
-    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * b.part * talent('fruits') * (aForte('chance') ? FORTES.fruits : 1)), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(b.xp); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
+    if (b.t > 0.5 && d < (fruit ? 60 : 42) && (!fruit || blesse)) { b.pris = true; if (fruit) { const v = Math.round(soigner(Math.round(heros.vieMax * b.part * talent('fruits') * (aForte('chance') ? FORTES.fruits : 1)), 'fruits')); Son.jouer('potion'); Fx.texte('+' + nombre(v), heros.x, heros.y - 160, { r: 46, c: '#8dff5a', d: 1.1 }); Fx.onde(heros.x, heros.y, 170, '120,255,110'); Fx.braises(heros.x, heros.y, 50, 26, '120,255,110'); } else { gagnerXp(b.xp); empocher(1); Son.jouer('gland'); Fx.etincelles(heros.x, heros.y, 60, 1, '255,230,120', 200); } }
   }
   butins = butins.filter(b => !b.pris); semerSoins(dt);
   for (const a of libres) { a.t += dt; if (a.t > 0.35) { a.x += a.d * a.v * dt; a.y += a.vy * dt; } }
@@ -393,6 +392,7 @@ function dessinerMonstre(m) {
   let k = m.arme > 0 ? 1 - m.arme / m.armeMax : 0, H2 = m.h, x = m.x, y = m.y - m.z, sx = 1, sy = 1, rot = 0;
   if (m.type === 'dragon') { if (m.arme > 0) { cle = 'g_up'; H2 = m.h * 1.138; } else if (m.elan > 0) { cle = 'g_souffle'; H2 = m.h * 0.912; } y -= m.arme > 0 ? 10 : 0; }
   else if (m.type === 'sylphe') { if (m.arme > 0 || m.aspire > 0 || m.elan > 0) cle = 's_souffle'; const q = Math.sin(temps * (m.aspire > 0 ? 15 : 5)); sx = 1 + q * 0.035; sy = 1 - q * 0.03; if (m.etourdi > 0) sy *= 0.9; }
+  else if (c.pose) { if (m.sous) { ombre(m.x, m.y, m.r * 1.3, 0.45); return; } cle = poseGardien(m); if (cle !== m.image) H2 = m.h * img[cle].height / img[m.image].height; }
   else if (c.boss) { if (m.arme > 0) { cle = 'b_up'; H2 = m.h * 1.103; } else if (m.elan > 0) { cle = 'b_slam'; H2 = m.h * 0.765; } }
   const im = img[cle], w = H2 * im.width / im.height, bouge = m.etourdi <= 0 && m.pris <= 0;
   ombre(m.x, m.y, m.r * 1.15 * app);
@@ -402,9 +402,9 @@ function dessinerMonstre(m) {
   if (m.type.startsWith('mousse')) { sx = 1 + Math.sin(m.phase * 6) * 0.05; sy = 2 - sx; }
   if (k && !c.boss) { const q = k < 0.75 ? k / 0.75 : 1 - (k - 0.75) / 0.25; sx *= 1 + q * 0.13; sy *= 1 - q * 0.15; rot += (m.dir > 0 ? -1 : 1) * 0; x += Math.sin(temps * 70) * 2.4 * k; }
   if (m.elan > 0 && !c.boss) { const q = m.elan / 0.35; sy *= 1 + q * 0.16; sx *= 1 - q * 0.08; }
-  if (m.saut > 0) y -= Math.sin(m.saut / 0.3 * Math.PI) * 120;
+  if (m.saut > 0) y -= Math.sin(m.saut / m.sautD * Math.PI) * (c.boss ? 420 : 120);
   if (m.secoue > 0) x += Math.sin(temps * 95) * 9 * m.secoue / 0.18; if (m.apparition > 0) { sy *= app; sx *= 1.3 - 0.3 * app; }
-  sprite(im, x, y, w, H2, 0.5, m.dir > 0, rot, sx, sy, m.flash > 0 ? (c.boss || c.elite ? 0.3 : 0.7) : k > 0.8 ? 0.35 : m.gel > 0 ? 0.3 : 0, cle); voileElement(m);
+  sprite(im, x, y, w, H2, 0.5, m.dir > 0, rot, sx, sy, m.flash > 0 ? (c.boss || c.elite ? 0.3 : 0.7) : k > 0.8 ? 0.35 : m.gel > 0 ? 0.3 : 0, cle); voileElement(m); if (c.pose) dessinerBulle(m);
   if (m.etourdi > 0) for (let i = 0; i < 3; i++) { const a = temps * 5 + i * TAU / 3; g.fillStyle = '#ffe14d'; g.strokeStyle = '#7a4a08'; g.lineWidth = 3; etoile5(m.x + Math.cos(a) * m.r * 0.8, m.y - m.z - m.h - 8 + Math.sin(a) * 9, 10); }
   if (m.vu > 0 && !c.boss) { const L = Math.max(54, m.r * 1.7), yy = m.y - m.z - m.h - 24; g.globalAlpha = Math.min(1, m.vu * 2); g.fillStyle = '#2b1a0c'; bande(m.x - L / 2 - 3, yy - 3, L + 6, 13, 6); g.fillStyle = '#ff7a3c'; bande(m.x - L / 2, yy, Math.max(4, L * Math.max(0, m.vie / m.vieMax)), 7, 3.5); g.globalAlpha = 1; }
 }
@@ -442,13 +442,13 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 // Clavier et manette : orbes de vie et de Sève, puis la roulade et l'ultime avec leur touche
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
-  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'MAX' : String(Math.floor(h.seve)), h.seve >= 100);
+  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', !Speciale.prete() ? 'Fusion' : h.seve >= 100 ? 'MAX' : String(Math.floor(h.seve)), h.seve >= 100);
   const S = [['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]];
   const etroit = L < 620, c = (etroit ? 30 : 36) * u * (etroit ? 1.25 : 1), pas = c * 2 + 11 * u; let x = etroit ? L - c - 16 : L - 2 * r - 44 * u - c, y = etroit ? yb - r - c - 26 : B - c - 32 * u, n = 0;
   for (const [a, t, m, k] of [...S].reverse()) {
     cases.push({ a, x, y, r: c }); const pret = k <= 0; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, c + 5 * u, 0, TAU); g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = pret ? '#ffd23f' : '#8f6a35'; g.beginPath(); g.arc(x, y, c + 3.5 * u, 0, TAU); g.stroke();
     g.save(); g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const fond = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1), T = TEINTES[a]; fond.addColorStop(0, T[0]); fond.addColorStop(1, T[1]); g.fillStyle = fond; g.fillRect(x - c, y - c, c * 2, c * 2);
-    const I = DEPARTS[monArme].dessins[a], im = img[I[0]], hh = c * I[1], w = hh * im.width / im.height; g.drawImage(im, x - w / 2, y - hh / 2, w, hh);
+    const I = Speciale.dessinBouton(a); if (I) { const im = img[I[0]], hh = c * I[1], w = hh * im.width / im.height; g.drawImage(im, x - w / 2, y - hh / 2, w, hh); }
     if (!pret) { g.fillStyle = 'rgba(25,15,5,.68)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
     if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 1.9, '255,214,70', 0.4 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u);
@@ -458,9 +458,9 @@ function commandesClavier(L, B, u, r, yb, ph) {
 // Un bouton rond : fond, dessin, recharge qui se vide en tournant
 const TEINTES = { chene: ['#fff3a8', '#5f9c22'], roulade: ['#dff4ff', '#4c8fb0'] };
 function boutonTactile(a, lettre, x, y, c, k) {
-  const pret = k <= 0, tenu = Object.values(appuis).includes(a), I = DEPARTS[monArme].dessins[a], im = img[I[0]], h = c * I[1], w = h * im.width / im.height; if (tenu) c *= 0.93;
+  const pret = k <= 0, tenu = Object.values(appuis).includes(a), I = Speciale.dessinBouton(a), im = I && img[I[0]], h = I ? c * I[1] : 0, w = I ? h * im.width / im.height : 0; if (tenu) c *= 0.93;
   g.save(); g.globalAlpha = 0.92; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, c + 5, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = pret ? '#ffd23f' : '#8f6a35'; g.beginPath(); g.arc(x, y, c + 3.5, 0, TAU); g.stroke();
-  g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const f = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); f.addColorStop(0, TEINTES[a][0]); f.addColorStop(1, TEINTES[a][1]); g.fillStyle = f; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = 0.6; g.drawImage(im, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1;
+  g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const f = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); f.addColorStop(0, TEINTES[a][0]); f.addColorStop(1, TEINTES[a][1]); g.fillStyle = f; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = 0.6; if (im) g.drawImage(im, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1;
   if (!pret) { g.fillStyle = 'rgba(25,15,5,.66)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
   if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 2, '255,214,70', 0.45 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   ecrire(lettre, x, y + 1, c * 0.95, pret ? '#fff' : '#d9cdb4'); cases.push({ a, x, y, r: c });
@@ -481,11 +481,11 @@ function interfaceJeu() {
   cases = []; if (tactile) commandesTactiles(L, B); else commandesClavier(L, B, u, r, yb, ph);
   const boss = monstres.find(m => m.c.boss) || monstres.find(m => m.c.elite); const bas = 34 * u;
   if (boss) { const w = Math.min(560, L * 0.5), X = L / 2 - w / 2, yo = tactile && L < B ? 215 * u : 0; // en portrait, sous les chiffres du haut
-    ecrire(boss.c.nom + (boss.las ? ", épuisé" : ''), L / 2, yo + 27 * u, 26 * u); g.fillStyle = '#2b1a0c'; bande(X - 5, yo + 45 * u, w + 10, 24, 12); g.fillStyle = '#ff7a3c'; bande(X, yo + 45 * u + 5, Math.max(14, w * Math.max(0, boss.vie / boss.vieMax)), 14, 7); g.fillStyle = 'rgba(255,255,255,.35)'; bande(X + 4, yo + 45 * u + 7, Math.max(6, w * Math.max(0, boss.vie / boss.vieMax) - 8), 4, 2); }
+    ecrire(boss.c.nom + (boss.revenant ? ', de retour' : '') + (boss.las ? ", épuisé" : ''), L / 2, yo + 27 * u, 26 * u); g.fillStyle = '#2b1a0c'; bande(X - 5, yo + 45 * u, w + 10, 24, 12); g.fillStyle = '#ff7a3c'; bande(X, yo + 45 * u + 5, Math.max(14, w * Math.max(0, boss.vie / boss.vieMax)), 14, 7); g.fillStyle = 'rgba(255,255,255,.35)'; bande(X + 4, yo + 45 * u + 7, Math.max(6, w * Math.max(0, boss.vie / boss.vieMax) - 8), 4, 2); }
   dessinerVague(L, B, u);
   dessinerArmes(L, B, u);
   dessinerMesures(L, B, u);
-  dessinerChaine(L, B, u);
+  dessinerChaine(L, B, u); rappelEnigme(L, B, u);
   if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; ecrire(b.s, L / 2, B * 0.27, 66 * u * (1.6 - 0.6 * k), '#fff'); if (b.sous) ecrire(b.sous, L / 2, B * 0.27 + 52 * u, 25 * u, '#ffc9bd'); g.globalAlpha = 1; }
 }
 

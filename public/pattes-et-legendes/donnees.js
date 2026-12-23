@@ -23,16 +23,28 @@ const SALLES = {
 };
 
 // ================= Arènes =================
-// Une arène dure 5 vagues : 4 vagues de horde puis le gardien. petits / grands = monstres qui y vivent, du plus faible au plus fort.
+// Une arène dure 5 vagues : 4 vagues de horde puis le gardien. Les 5 dessins servent deux fois, avec une autre lumière, d'autres monstres et un autre gardien. petits / grands = monstres qui y vivent, du plus faible au plus fort.
 const ARENES = [
-  { id: 'p1', nom: 'La Grande Clairière', fond: 'fond1', ambiance: [246,248,240], halo: '255,236,196', brume: '40,130,140', porte: '90,240,225', poussiere: ['255,240,160','190,255,140'], sombre: '#0d2a14', boss: 'boss', petits: ['papier', 'canette', 'capsule', 'gobelet'], grands: ['pile', 'fut', 'araignee'],
+  { id: 'p1', nom: 'La Grande Clairière', fond: 'fond1', ambiance: [246,248,240], halo: '255,236,196', brume: '40,130,140', porte: '90,240,225', poussiere: ['255,240,160', '190,255,140'], sombre: '#0d2a14', boss: 'boss', petits: ['papier', 'canette', 'capsule', 'gobelet'], grands: ['pile', 'fut', 'araignee'],
     decor: [['o_pot',560,560],['o_pot',640,510],['o_caisses',3830,560],['o_caisses',580,1980],['o_pot',3760,2010],['o_pot',3850,1960]] },
-  { id: 'g2', nom: 'La Forge engloutie', fond: 'fond2', ambiance: [248,238,230], halo: '255,214,170', brume: '190,70,60', porte: '255,140,50', poussiere: ['255,150,50','255,210,90'], sombre: '#1c0a12', boss: 'dragon', petits: ['ampoule', 'crabe', 'pneu', 'canette'], grands: ['megot', 'serpent', 'fut'],
+  { id: 'g2', nom: 'La Forge engloutie', fond: 'fond2', ambiance: [248,238,230], halo: '255,214,170', brume: '190,70,60', porte: '255,140,50', poussiere: ['255,150,50', '255,210,90'], sombre: '#1c0a12', boss: 'dragon', petits: ['ampoule', 'crabe', 'pneu', 'canette'], grands: ['megot', 'serpent', 'fut'],
     decor: [['o_caisses',900,820],['o_pot',1010,900],['o_caisses',3900,820],['o_pot',3780,900],['o_caisses',600,1800],['o_pot',720,1850],['o_caisses',4200,1800],['o_pot',4080,1850],['p_colonne',1500,1300],['p_colonne',3300,1300],['o_pot',2400,900]] },
-  { id: 'g3', nom: 'Le Cercle des racines', fond: 'fond1', ambiance: [240,244,240], halo: '255,226,176', brume: '40,130,140', porte: '90,240,225', poussiere: ['190,255,140','120,250,235'], sombre: '#061d22', boss: 'sylphe', petits: ['gobelet', 'capsule', 'crabe', 'papier'], grands: ['fantome', 'araignee', 'pile'], decor: [['p_cristal',1300,980],['p_cristal',3500,980],['p_cristal',1500,1620],['p_cristal',3300,1620],['o_pot',2350,640],['o_pot',2480,660],['o_caisses',800,1250],['o_caisses',4000,1250]] },
-  { id: 'g4', nom: 'Le Nid du dragon', fond: 'fond2', ambiance: [248,238,230], halo: '255,214,170', brume: '190,70,60', porte: '255,140,50', poussiere: ['255,150,50','255,210,90'], sombre: '#1c0a12', boss: 'dragon', petits: ['pneu', 'ampoule', 'crabe', 'gobelet'], grands: ['serpent', 'megot', 'fut'], decor: [['o_pot',1300,980],['o_caisses',3500,980],['p_colonne',1250,1560],['p_colonne',3550,1560],['o_pot',2380,900],['o_pot',2480,880],['o_caisses',700,1330],['o_caisses',4100,1330]] },
-  { id: 'g1', nom: 'Les Racines englouties', fond: 'fond1', ambiance: [240,244,240], halo: '255,226,176', brume: '40,130,140', porte: '90,240,225', poussiere: ['190,255,140','120,250,235'], sombre: '#061d22', boss: 'boss', petits: ['papier', 'canette', 'capsule', 'gobelet'], grands: ['pile', 'fut', 'araignee'],
+  { id: 'g3', nom: 'Le Cercle des racines', fond: 'fond1', ambiance: [240,244,240], halo: '255,226,176', brume: '40,130,140', porte: '90,240,225', poussiere: ['190,255,140', '120,250,235'], sombre: '#061d22', boss: 'sylphe', petits: ['journal', 'capsule', 'ballon', 'gobelet'], grands: ['fantome', 'araignee', 'pile'],
+    decor: [['p_cristal',1300,980],['p_cristal',3500,980],['p_cristal',1500,1620],['p_cristal',3300,1620],['o_pot',2350,640],['o_pot',2480,660],['o_caisses',800,1250],['o_caisses',4000,1250]] },
+  { id: 'g4', nom: 'Le Temple des énigmes', fond: 'fond2', ambiance: [255,240,206], halo: '255,226,150', brume: '200,140,50', porte: '255,206,80', poussiere: ['255,220,110', '90,240,255'], sombre: '#2a1a08', boss: 'sphinx', petits: ['bille', 'bouteille', 'crabe', 'pneu'], grands: ['voiture', 'serpent', 'vapeur'],
+    decor: [['o_pot',1300,980],['o_caisses',3500,980],['p_colonne',1250,1560],['p_colonne',3550,1560],['o_pot',2380,900],['o_pot',2480,880],['o_caisses',700,1330],['o_caisses',4100,1330]] },
+  { id: 'g1', nom: 'Le Bois du géant', fond: 'fond1', ambiance: [240,250,226], halo: '226,255,170', brume: '70,130,50', porte: '190,255,90', poussiere: ['190,255,110', '255,226,130'], sombre: '#12240a', boss: 'bigfoot', petits: ['mousse', 'papier', 'frite', 'canette'], grands: ['fauteuil', 'megot', 'araignee'],
     decor: [['o_pot',900,1000],['o_pot',980,950],['o_pot',3900,1010],['o_caisses',1500,800],['o_caisses',3330,800],['p_colonne',1450,1230],['p_colonne',3350,1230],['o_caisses',2050,1800],['o_pot',2750,1850],['o_pot',2380,700],['o_pot',3700,1480]] },
+  { id: 'g2', nom: 'La Salle des écrans', fond: 'fond2', ambiance: [232,236,255], halo: '190,214,255', brume: '70,90,220', porte: '110,190,255', poussiere: ['120,200,255', '255,214,90'], sombre: '#0a1030', boss: 'ecrangoule', petits: ['ampoule', 'capsule', 'bille', 'journal'], grands: ['cable', 'pile', 'frigo'],
+    decor: [['o_caisses',900,820],['o_pot',1010,900],['o_caisses',3900,820],['o_pot',3780,900],['o_caisses',600,1800],['o_pot',720,1850],['o_caisses',4200,1800],['o_pot',4080,1850],['p_colonne',1500,1300],['p_colonne',3300,1300],['o_pot',2400,900]] },
+  { id: 'g4', nom: 'La Marée noire', fond: 'fond2', ambiance: [232,240,250], halo: '214,226,255', brume: '70,60,150', porte: '170,130,255', poussiere: ['190,140,255', '90,240,225'], sombre: '#120a26', boss: 'kraken', petits: ['bouteille', 'gobelet', 'ballon', 'crabe'], grands: ['goudron', 'fut', 'fantome'],
+    decor: [['o_pot',1300,980],['o_caisses',3500,980],['p_colonne',1250,1560],['p_colonne',3550,1560],['o_pot',2380,900],['o_pot',2480,880],['o_caisses',700,1330],['o_caisses',4100,1330]] },
+  { id: 'p1', nom: 'Le Jardin vorace', fond: 'fond1', ambiance: [236,252,226], halo: '236,255,176', brume: '60,150,60', porte: '170,255,90', poussiere: ['200,255,120', '255,190,220'], sombre: '#0e2a10', boss: 'devoreuse', petits: ['frite', 'mousse', 'journal', 'papier'], grands: ['fauteuil', 'araignee', 'megot'],
+    decor: [['o_pot',560,560],['o_pot',640,510],['o_caisses',3830,560],['o_caisses',580,1980],['o_pot',3760,2010],['o_pot',3850,1960]] },
+  { id: 'g1', nom: 'Les Abysses de plastique', fond: 'fond1', ambiance: [222,240,255], halo: '196,232,255', brume: '30,110,190', porte: '90,210,255', poussiere: ['150,230,255', '255,255,255'], sombre: '#06203a', boss: 'leviathan', petits: ['bouteille', 'bille', 'ballon', 'mousse'], grands: ['frigo', 'cable', 'goudron'],
+    decor: [['o_pot',900,1000],['o_pot',980,950],['o_pot',3900,1010],['o_caisses',1500,800],['o_caisses',3330,800],['p_colonne',1450,1230],['p_colonne',3350,1230],['o_caisses',2050,1800],['o_pot',2750,1850],['o_pot',2380,700],['o_pot',3700,1480]] },
+  { id: 'g3', nom: 'Le Cœur de la Fumée', fond: 'fond2', ambiance: [252,232,250], halo: '255,206,240', brume: '170,70,190', porte: '240,130,255', poussiere: ['255,150,240', '255,190,90'], sombre: '#26082e', boss: 'fumee', petits: ['frite', 'bille', 'bouteille', 'journal'], grands: ['voiture', 'vapeur', 'goudron'],
+    decor: [['p_cristal',1300,980],['p_cristal',3500,980],['p_cristal',1500,1620],['p_cristal',3300,1620],['o_pot',2350,640],['o_pot',2480,660],['o_caisses',800,1250],['o_caisses',4000,1250]] },
 ];
 
 // ax = point d'appui horizontal du dessin (en pixels du fichier), e = échelle propre à la planche
@@ -49,7 +61,8 @@ const POSES = {
   q1: { ax: 165 }, q2: { ax: 146 }, q3: { ax: 155 }, q_idle: { ax: 162 }, q_tir: { ax: 167 },
   a_saut: { ax: 165, e: 1.12 }, a_sol: { ax: 125, e: 1.17 }, a_cri: { ax: 193, e: 1.1 },
 };
-const AUTRES_IMAGES = ['o_soin','m_pile','m_caps','m_capb','m_ghost','b_idle','b_up','b_slam','p_chene','p_cristal','p_tronc','p_colonne','n_renard','n_herisson','n_lapin','n_grenouille','titre_chat',
+const AUTRES_IMAGES = ['x_sphinx','x_sphinx2','x_troll','x_troll2','x_tele','x_tele2','x_kraken','x_kraken2','x_tentacule','x_plante','x_plante2','x_levia','x_levia2','x_fumee','x_fumee2','t_frite','t_bille','t_journal','t_bouteille','t_ballon','t_mousse','m_frigo','m_cable','m_voiture','m_goudron','m_fauteuil','m_vapeur',
+  'o_soin','m_pile','m_caps','m_capb','m_ghost','b_idle','b_up','b_slam','p_chene','p_cristal','p_tronc','p_colonne','n_renard','n_herisson','n_lapin','n_grenouille','titre_chat',
   'm_fut','m_araignee','m_ferraille','m_megot','m_serpent','g_idle','g_up','g_souffle','o_pot','o_caisses','t_can1','t_can2','t_pap1','t_pap2','t_gobelet','t_ampoule','t_crabe','t_pneu',
   'i_maillet0','i_maillet1','i_maillet2','i_maillet3','i_casque1','i_gants','i_bottes','i_armure0','i_armure1','i_amulette0','i_amulette1','w_ronde','w_souche','w_racines','w_foudre','w_glace','w_feu','w_feuilles','w_chene',
   'm_neon','m_golem','m_mimic','o_coffre','s_idle','s_souffle','w_soleil','w_foret','w_orage','w_automne','p_automne','i_arc','i_maillet','p_fleche','p_pluie','p_ronces','i_baton','p_rosee','p_fleur','p_totem','p_lotus','i_hache','i_bouclier','i_sang','i_poison','i_fleche_feu','i_fleche_or','o_epee','o_marteau','o_haches','o_sabre','o_poignard','o_shuriken','o_boomerang','o_cristal','o_dragon','o_rune','i_eau','i_anneau'];
@@ -69,19 +82,17 @@ const SORTS = {
 // Familles des armes automatiques. La classe donne un bonus de dégâts (BONUS_FAMILLE) aux armes de sa famille. Il reste modéré : une carte
 // d'une autre famille doit rester un bon choix (un niveau d'arme, lui, vaut ×1,5).
 const FAMILLES = { contact: 'Armes lourdes', distance: 'Armes légères', magie: 'Magie' }, BONUS_FAMILLE = 1.25;
-// La classe choisie avant la partie donne l'arme de départ, l'ultime et la famille d'armes renforcée. vie, resiste, allure = multiplient les valeurs du chat.
+// La classe choisie avant la partie donne l'arme de départ et la famille d'armes renforcée. vie, resiste, allure = multiplient les valeurs du chat.
 const DEPARTS = {
-  maillet: { nom: 'Viking', arme: 'hache', famille: 'contact', img: 'i_hache', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1, ultime: 'Chute des chênes',
+  maillet: { nom: 'Viking', arme: 'hache', famille: 'contact', img: 'i_hache', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1,
     dessins: { chene: ['p_chene', 1.75], roulade: ['h_roll', 1.7] } },
-  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.85, resiste: 1, allure: 1.1, ultime: 'Pluie de flèches',
+  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.85, resiste: 1, allure: 1.1,
     dessins: { chene: ['p_pluie', 1.7], roulade: ['c_roll', 1.6] } },
-  baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1, ultime: 'Grande floraison',
+  baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1,
     dessins: { chene: ['p_lotus', 1.6], roulade: ['f_roll', 1.6] } },
 };
 // Totem fleuri : planté là où tu es ; il étourdit autour de lui, tire des orbes tout seul et soigne le chat resté dans son cercle (soin = part de la vie à chaque tir). max = totems en même temps
 const TOTEM = { rayon: 330, etourdit: 2, choc: 1.6, duree: 8, pas: 0.7, tirs: 2, portee: 760, puissance: 0.8, eclat: 105, soin: 0.01, max: 2 };
-// Grande floraison : un lotus géant s'ouvre sous le chat et le suit. Chaque vague touche tout le monde dans son rayon et soigne le chat
-const FLORAISON = { vagues: [[0.4, 380], [0.95, 520], [1.5, 680]], duree: 2.1, puissance: 3.4, etourdit: 1.2, soin: 0.08 };
 // Bond de ronces : recule d'un saut en tirant un éventail qui étourdit (il coupe donc les pouvoirs de Cartox et de Néonterne), et laisse au départ un piège qui retient (sauf les gardiens) et blesse toutes les 0,5 s
 const POUVOIRS = { // donnés par l'arbre de compétences, ils partent tout seuls. delai en secondes
   seisme: { delai: 7, puissance: 3, rayon: 340, etourdit: 1.2 }, volee: { delai: 3.2, puissance: 1.1, n: 5, ouv: 0.15, perce: 4 }, pluie: { delai: 10, puissance: 0.7, rayon: 330 },
@@ -108,6 +119,20 @@ const MONSTRES = {
   araignee: { img: ['m_araignee'], h: 118, r: 46, vie: 66, vitesse: 230, degats: 9, zone: 120, portee: 300, arme: 0.53, repos: 1.15, poids: 0.9, or: 2, animal: true, saute: true },
   megot: { img: ['m_megot'], h: 160, r: 38, vie: 80, vitesse: 176, degats: 10, portee: 540, arme: 0.62, repos: 1.37, poids: 1, or: 3, animal: true, tireur: true, feu: true },
   serpent: { img: ['m_serpent'], h: 175, r: 46, vie: 150, vitesse: 182, degats: 14, portee: 380, arme: 0.66, repos: 1.15, poids: 0.6, or: 4, animal: true, fonce: 430 },
+  // Arrivés avec les 50 manches
+  frite: { img: ['t_frite'], h: 100, r: 30, vie: 22, vitesse: 185, degats: 6, zone: 96, portee: 100, arme: 0.6, repos: 1.2, poids: 1.1, or: 1, petit: true },
+  bille: { img: ['t_bille'], h: 92, r: 30, vie: 15, vitesse: 230, degats: 7, portee: 380, arme: 0.55, repos: 1.3, poids: 1.5, or: 1, petit: true, fonce: 420 },
+  journal: { img: ['t_journal'], h: 92, r: 28, vie: 10, vitesse: 285, degats: 5, zone: 82, portee: 120, arme: 0.45, repos: 0.9, vole: 62, poids: 1.7, or: 1, petit: true },
+  bouteille: { img: ['t_bouteille'], h: 112, r: 26, vie: 14, vitesse: 205, degats: 6, portee: 430, arme: 0.6, repos: 1.8, poids: 1.4, or: 1, petit: true, tireur: true, salve: 1 },
+  ballon: { img: ['t_ballon'], h: 128, r: 28, vie: 9, vitesse: 175, degats: 5, zone: 90, portee: 95, arme: 0.6, repos: 1.2, vole: 40, poids: 2, or: 1, petit: true, eclatement: 7 },
+  mousse: { img: ['t_mousse'], h: 84, r: 28, vie: 11, vitesse: 270, degats: 4, zone: 78, portee: 84, arme: 0.45, repos: 0.9, poids: 2, or: 1, petit: true },
+  goutte: { img: ['m_goudron'], h: 82, r: 30, vie: 22, vitesse: 200, degats: 6, zone: 88, portee: 90, arme: 0.55, repos: 1.1, poids: 1, or: 1, petit: true },
+  frigo: { img: ['m_frigo'], h: 200, r: 50, vie: 150, vitesse: 140, degats: 10, zone: 200, portee: 170, arme: 0.75, repos: 1.4, poids: 0.5, or: 4, animal: true, froid: 1.8 },
+  cable: { img: ['m_cable'], h: 170, r: 44, vie: 100, vitesse: 165, degats: 11, portee: 560, arme: 0.75, repos: 1.7, poids: 0.9, or: 3, animal: true, ligne: 760 },
+  voiture: { img: ['m_voiture'], h: 172, r: 62, vie: 165, vitesse: 190, degats: 15, portee: 620, arme: 0.85, repos: 1.6, poids: 0.4, or: 4, animal: true, fonce: 720, large: 130 },
+  goudron: { img: ['m_goudron'], h: 160, r: 54, vie: 130, vitesse: 130, degats: 10, zone: 160, portee: 150, arme: 0.8, repos: 1.6, poids: 0.5, or: 3, animal: true, toxique: true, division: 'goutte' },
+  fauteuil: { img: ['m_fauteuil'], h: 176, r: 52, vie: 135, vitesse: 190, degats: 13, zone: 190, portee: 420, arme: 0.65, repos: 1.4, poids: 0.7, or: 3, animal: true, saute: true },
+  vapeur: { img: ['m_vapeur'], h: 188, r: 46, vie: 110, vitesse: 155, degats: 10, portee: 300, arme: 0.75, repos: 1.5, poids: 0.8, or: 3, animal: true, jet: 420 },
   // Trois monstres à rôle : ils aident la horde au lieu de taper fort (voir SOUTIENS)
   neonterne: { img: ['m_neon'], h: 205, r: 40, vie: 60, vitesse: 0, degats: 0, portee: 0, arme: 1, repos: 1, poids: 0, or: 4, animal: true, soin: { part: 0.05, rayon: 380 }, nom: 'Néonterne', conseil: 'Il soigne les petits monstres : casse-le en premier' },
   cartox: { img: ['m_golem'], h: 185, r: 50, vie: 80, vitesse: 150, degats: 6, zone: 145, portee: 125, arme: 0.7, repos: 1.2, poids: 0.4, or: 4, animal: true, garde: { reduit: 0.5, rayon: 340 }, nom: 'Cartox', conseil: 'Il protège la horde : roule dedans pour casser sa protection' },
@@ -115,6 +140,14 @@ const MONSTRES = {
   ferraille: { img: ['m_ferraille'], h: 330, r: 92, vie: 700, vitesse: 100, degats: 24, zone: 270, portee: 210, arme: 0.84, repos: 1.01, poids: 0.05, or: 18, animal: true, elite: true, nom: 'Golem de ferraille' },
   boss: { img: ['b_idle'], h: 400, r: 105, vie: 1900, vitesse: 94, degats: 14, zone: 270, portee: 230, arme: 0.84, repos: 0.83, poids: 0, or: 40, boss: true, nom: 'Totem de papier' },
   dragon: { img: ['g_idle'], h: 470, r: 135, vie: 2500, vitesse: 108, degats: 16, zone: 300, portee: 300, arme: 0.84, repos: 0.72, poids: 0, or: 60, boss: true, nom: 'Dragon de la casse' },
+  // Les gardiens des manches 20 à 50 : leurs attaques sont dans boss.js. pose = dessin quand il attaque
+  sphinx: { img: ['x_sphinx'], pose: 'x_sphinx2', h: 430, r: 125, vie: 2900, vitesse: 96, degats: 15, portee: 300, arme: 1, repos: 0.9, poids: 0, or: 60, boss: true, nom: 'Sphinx des dunes' },
+  bigfoot: { img: ['x_troll'], pose: 'x_troll2', h: 440, r: 120, vie: 3200, vitesse: 120, degats: 16, portee: 300, arme: 0.95, repos: 0.8, poids: 0, or: 60, boss: true, nom: 'Bigfoot' },
+  ecrangoule: { img: ['x_tele'], pose: 'x_tele2', h: 470, r: 105, vie: 3000, vitesse: 90, degats: 15, portee: 300, arme: 0.7, repos: 1, poids: 0, or: 60, boss: true, nom: 'Écrangoule' },
+  kraken: { img: ['x_kraken'], pose: 'x_kraken2', h: 390, r: 130, vie: 3300, vitesse: 85, degats: 15, portee: 300, arme: 0.8, repos: 1, poids: 0, or: 60, boss: true, nom: 'Kraken de mazout' },
+  devoreuse: { img: ['x_plante'], pose: 'x_plante2', h: 500, r: 115, vie: 3400, vitesse: 70, degats: 16, portee: 300, arme: 1, repos: 0.9, poids: 0, or: 60, boss: true, nom: 'Grande Dévoreuse' },
+  leviathan: { img: ['x_levia'], pose: 'x_levia2', h: 450, r: 130, vie: 3400, vitesse: 110, degats: 16, portee: 300, arme: 0.75, repos: 1, poids: 0, or: 60, boss: true, nom: 'Léviathan de plastique' },
+  fumee: { img: ['x_fumee'], pose: 'x_fumee2', h: 560, r: 130, vie: 4200, vitesse: 95, degats: 17, portee: 300, arme: 0.85, repos: 0.9, poids: 0, or: 80, boss: true, nom: 'La Grande Fumée' },
   sylphe: { img: ['s_idle'], h: 450, r: 105, vie: 2800, vitesse: 130, degats: 15, zone: 300, portee: 300, arme: 0.95, repos: 0.8, poids: 0, or: 50, boss: true, vole: 26, nom: 'Sylphe corrompu',
     aspire: { duree: 2.1, force: 330, rayon: 1100, coeur: 215, degats: 18, essouffle: 2 }, trombe: { degats: 10, tours: 0.62, r: 58 } },
 };
@@ -123,17 +156,25 @@ const SOUTIENS = { manche: 6, chance: 0.35, roles: ['neonterne', 'cartox', 'coff
 // Jauge de chaîne : plus on enchaîne sans s'arrêter, plus le chat frappe fort et court vite
 const CHAINE = { delai: 3, degats: 0.01, degatsMax: 0.6, vitesse: 0.004, vitesseMax: 0.2, paliers: [25, 60, 120, 220] };
 // ================= Vagues sans fin =================
-// vie et degats : multipliés à CHAQUE vague ; acceleration : la vie grimpe de plus en plus vite. Avec les Failles sans fin, c'est ce qui rend la défaite certaine un jour ou l'autre.
+// vie et degats : multipliés à CHAQUE vague . Avec les Failles sans fin, c'est ce qui rend la défaite certaine un jour ou l'autre.
 // pause : secondes entre deux manches, le temps de l'annonce.
 // Début lent (peu d'ennemis, faibles), puis tout monte très vite : quantite + plus × manche + plusVite × manche² ennemis, vivants + vivantsPlus × manche à la fois (au plus maxVivants), et des meutes de plus en plus rapprochées.
 // Aucun combat sans fin (23/12) : passé debut secondes face au chat, un gros monstre ou un gardien s'épuise et prend hausse fois plus de dégâts à chaque seconde de plus.
 const EPUISE = { debut: 20, hausse: 1.08 };
-const VAGUES = { pause: 2.2, departVie: 0.8, vie: 1.8, acceleration: 1, departDegats: 0.8, degats: 1.2, quantite: 14, plus: 10, plusVite: 1, vivants: 8, vivantsPlus: 7, maxVivants: 85, gardien: 5, vieGardien: [0.3, 0.6], elite: 8, assauts: 8 };
+const VAGUES = { pause: 2.2, departVie: 0.8, vie: 1.8, departDegats: 0.8, degats: 1.2, tournant: 20, vieApres: 1.4, degatsApres: 1.09, quantite: 14, plus: 10, plusVite: 1, plafond: 450, vivants: 8, vivantsPlus: 7, maxVivants: 85, gardien: 5, vieGardien: [0.3, 0.6], elite: 8, assauts: 8 };
+// Jusqu'à VAGUES.tournant la montée est brutale ; ensuite les armes sont au maximum, alors elle continue moins vite (vieApres, degatsApres). plafond = ennemis par manche au plus.
+const croissance = (k, v) => VAGUES[k] ** (Math.min(v, VAGUES.tournant) - 1) * VAGUES[k + 'Apres'] ** Math.max(0, v - VAGUES.tournant);
+// Les gardiens déjà vaincus qui reviennent sans prévenir. manche = la première possible, chance = par manche, deux = manche où il peut en venir deux de suite. vie, degats, taille = parts d'un vrai gardien.
+const RETOURS = { manche: 20, chance: v => Math.min(0.85, 0.5 + 0.012 * (v - 20)), deux: 35, vie: 0.5, degats: 0.8, taille: 0.85 };
+// ================= Argent =================
+// Chaque Gland ramassé vaut 1 en poche, le temps de la partie. À chaque niveau le premier changement de cartes est gratuit ; les suivants se paient,
+// et chaque changement payé rend le prochain plus cher, jusqu'à la fin de la partie : prix × hausse ^ (déjà payés).
+const CHANGER = { prix: 50, hausse: 1.35 };
 // ================= Failles =================
-// Une partie = 25 manches (les 5 cartes). La terminer ouvre la Faille suivante, où l'on repart de la manche 1 avec son arbre, face à des ennemis plus forts.
+// Une partie = 50 manches (les 10 cartes). La terminer ouvre la Faille suivante, où l'on repart de la manche 1 avec son arbre, face à des ennemis plus forts.
 // vie et degats : multipliés à chaque niveau de Faille ; points : part de points en plus par niveau de Faille ; prime : points offerts quand on termine.
 // Le reste teinte les cartes : lumière lilas claire, brume et tourbillon violets.
-const FAILLE = { manches: 25, vie: 8, degats: 1.5, points: 1, prime: 10,
+const FAILLE = { manches: 50, vie: 8, degats: 1.5, points: 1, prime: 10,
   teinte: { ambiance: [238, 226, 255], halo: '244,214,255', brume: '150,90,230', porte: '205,130,255', poussiere: ['225,160,255', '255,205,250'] } };
 // Fruits de vie posés au sol : part de vie rendue, secondes entre deux apparitions (deux fois moins sous 40 % de vie), nombre maximum qui attend, chance qu'un monstre en laisse un.
 // Ils ne se ramassent que si le chat est blessé, et n'attirent que de près : il faut aller les chercher.
@@ -146,8 +187,9 @@ const CASSABLES = {
   o_caisses: { h: 135, r: 50, xp: 0.035, glands: 5, vie: 0.05, chance: 0.35, avec: 0.4, eclats: ['#8a5a2b', '#5a3515'] },
   o_coffre: { h: 128, r: 52, xp: 0.18, glands: 14, vie: 0.15, chance: 1, avec: 1, tresor: true, eclats: ['#8a5a2b', '#ffc531'] },
 };
-// À chaque manche il en revient : combien, combien de coffres au plus sur la carte, chance d'un coffre, et le nombre total à ne pas dépasser. pres / loin = distance au chat
-const SEMIS = { nombre: 6, max: 18, coffre: 0.5, coffres: 2, caisse: 0.35, pres: 480, loin: 1100 };
+// Posés une seule fois par carte (5 manches), en plus de ceux du décor : ce qui est cassé ne revient qu'à la carte suivante (demandé le 23/12/2026).
+// nombre = vases et caisses, caisse = part de caisses, coffres = coffres sûrs, coffre = chance d'un de plus, ecart = distance entre deux objets
+const SEMIS = { nombre: 20, caisse: 0.35, coffres: 1, coffre: 0.5, ecart: 230 };
 // Niveaux : expérience demandée, puis ce que chaque niveau apporte tout seul
 const NIVEAUX = { besoin: n => Math.round(12 + 15 * n + 2 * n * n), attaque: 1.18, vie: 1.08, maitrise: 1.12 }; // maitrise : en plus, pour l'ultime et les pouvoirs de l'arbre, qui n'ont pas de niveau à eux
 
@@ -221,9 +263,9 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 m2'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-23 n'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
-const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent' };
+const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
 // ================= Armes qui tournent =================
 // n = combien d'objets, rayon en pixels, tours = vitesse (négatif = sens inverse), taille du dessin ; large = touche plus loin autour de l'objet.

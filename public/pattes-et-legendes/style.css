@@ -260,3 +260,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 }
 @media(max-height:460px){#choix{padding:6px 10px;gap:2px}#choix h2{display:none}#voies{margin:0 0 5px}#voies .famille{font-size:12px;padding:4px 10px}#cartes{gap:9px}#cartes .carte{padding:6px 7px 8px;gap:3px}#cartes .carte .dessin{height:13vh}#cartes .carte .nom{font-size:17px}#cartes .carte .texte{font-size:12.5px;line-height:1.2}#cartes .carte .duo{font-size:11.5px;line-height:1.15;padding:3px 6px}#cartes .carte .etat{font-size:12px;padding:2px 9px}#cartes .famille[class*=voie-]{font-size:11px;padding:2px 6px;border-width:1px}#sousCartes{margin-top:8px}#sousCartes button{font-size:14px;padding:6px 14px}}
 @media(max-height:460px){#cartes .carte:focus,#cartes .carte:focus-visible{transform:none;outline-width:4px;outline-offset:2px}}
+
+/* Changer les cartes : le prix dans le bouton, l'argent en poche dessous */
+#changer .prix{margin-left:10px;padding:3px 10px;border-radius:99px;background:#ffc531;color:#3a2208}
+#changer:disabled{opacity:.62;cursor:default}
+#poche{margin:8px 0 0;font:800 17px/1.2 Nunito,sans-serif;color:#ffe9a6;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+@media(max-width:760px){#poche{margin-top:5px;font-size:13.5px}#changer .prix{margin-left:6px;padding:2px 7px}}
+@media(max-height:460px){#poche{margin:3px 0 0;font-size:12.5px}}
+#fresultat .speciale{color:#ffe14d;font-weight:900}

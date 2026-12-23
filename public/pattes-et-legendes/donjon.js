@@ -17,16 +17,16 @@ let flaques = [], souffles = [], rayons = [], passage = null;
 // Une arène = un seul grand sol. On passe à la suivante par le tourbillon, une fois le gardien vaincu.
 function batir(n) {
   niveau = n; donjon = { ...ARENES[n % ARENES.length], ...(faille ? FAILLE.teinte : {}) }; const m = SALLES[donjon.id]; Object.assign(CARTE, m.taille || { l: 4800, h: 2700 }); murs = m.murs.map(([x, y, r]) => ({ x, y, r })); decor = [];
-  monstres = []; tirs = []; zones = []; butins = []; libres = []; chenes = []; pieges = []; pluies = []; totems = []; floraisons = []; flaques = []; souffles = []; rayons = []; Fx.vider(); if (etat !== 'titre') Son.fond(donjon.fond === 'fond2' ? 'forge' : 'combat'); Son.danger(false);
+  monstres = []; tirs = []; zones = []; butins = []; libres = []; chenes = []; pieges = []; pluies = []; totems = []; Speciale.effacer(); flaques = []; souffles = []; rayons = []; tentacules = []; retours = []; Fx.vider(); if (etat !== 'titre') Son.fond(donjon.fond === 'fond2' ? 'forge' : 'combat'); Son.danger(false);
   plan = [{ i: 0, d: donjon, m, x: 0, y: 0, poly: m.sol, centre: m.centre }]; chemins = [m.sol]; combat = false;
   for (const [im, x, y] of donjon.decor) decor.push({ img: im, x, y, choc: 0, ph: al(0, 9), ...{ p_cristal: { h: 140, r: 46, vie: 4 }, p_colonne: { h: 200, r: 44 } }[im], ...cassable(im) });
-  heros.x = m.centre[0]; heros.y = m.centre[1]; heros.vx = heros.vy = 0; heros.angle = 0.3; heros.dir = 1; heros.dos = false; cam.x = heros.x; cam.y = heros.y - 60; cadrer();
+  heros.x = m.centre[0]; heros.y = m.centre[1]; heros.vx = heros.vy = 0; heros.angle = 0.3; heros.dir = 1; heros.dos = false; cam.x = heros.x; cam.y = heros.y - 60; cadrer(); semerCassables();
 }
 const cassable = im => CASSABLES[im] && { h: CASSABLES[im].h, r: CASSABLES[im].r, vie: 1, bois: true, coffre: im === 'o_coffre' };
-function semerCassables() { // entre deux manches, des vases, des caisses et parfois un coffre reviennent autour du chat
-  decor = decor.filter(d => !d.casse); const pose = im => { const p = pres(al(SEMIS.pres, SEMIS.loin)); decor.push({ img: im, x: p.x, y: p.y, choc: 0, ph: al(0, 9), ...cassable(im) }); Fx.fumee(p.x, p.y, 4, '230,220,190', 40); };
-  if (decor.filter(d => d.coffre).length < SEMIS.coffres && Math.random() < SEMIS.coffre) pose('o_coffre');
-  for (let n = Math.min(SEMIS.nombre, SEMIS.max - decor.filter(d => d.bois).length); n > 0; n--) pose(Math.random() < SEMIS.caisse ? 'o_caisses' : 'o_pot');
+function semerCassables() { // une seule fois, en arrivant sur la carte : ce qui est cassé ne revient pas avant la carte suivante
+  const p0 = plan[0], pose = im => { let p = null; for (let k = 0; k < 40 && !p; k++) { const q = placeLibre(p0, 330); if (dist(q, heros) > 300 && !decor.some(d => d.bois && H(d.x - q.x, d.y - q.y) < SEMIS.ecart)) p = q; } if (p) decor.push({ img: im, x: p.x, y: p.y, choc: 0, ph: al(0, 9), ...cassable(im) }); };
+  for (let i = 0; i < SEMIS.coffres; i++) pose('o_coffre'); while (Math.random() < SEMIS.coffre) pose('o_coffre');
+  for (let i = 0; i < SEMIS.nombre; i++) pose(Math.random() < SEMIS.caisse ? 'o_caisses' : 'o_pot');
 }
 // Sur une carte pleine, la caméra s'arrête au bord de l'image
 function cadrer() { if (!SALLES[donjon.id].cadre) return; const l = Math.min(vueL / 2 + 24, CARTE.l / 2), h = Math.min(vueH / 2 + 24, CARTE.h / 2); cam.x = borne(cam.x, l, CARTE.l - l); cam.y = borne(cam.y, h, CARTE.h - h); }
@@ -61,7 +61,7 @@ function garder(o) {
 
 // ================= Dangers au sol =================
 function majDangers(dt) {
-  const h = heros; if (h.mort) return; majTrombe(dt);
+  const h = heros; if (h.mort) return; majTrombe(dt); majTentacules(dt);
   // Flaques toxiques et souffles de feu
   for (const f of flaques) { f.t += dt; if (Math.random() < 0.25) Fx.braises(f.x, f.y, f.r * 0.8, 1, '210,130,255'); if (dist(h, f) < f.r && h.roule <= 0 && h.z < 20 && f.t < f.d - 0.3) toucherHeros(5, h.x, h.y, 0, f.qui); } flaques = flaques.filter(f => f.t < f.d);
   for (const s of souffles) { s.t += dt; const u = Math.min(1, s.t / 0.25), v = s.r * 1.75; for (let i = 0; i < 7; i++) { const a = s.angle + al(-0.5, 0.5) * s.ouv; Fx.flamme(s.mx + Math.cos(a) * al(0, 90), s.my + Math.sin(a) * al(0, 60), 8, 1, 50, Math.cos(a) * v, Math.sin(a) * v / PERSPECTIVE); } if (dansZone({ k: 'cone', x: s.x, y: s.y, angle: s.angle, ouv: s.ouv, r: s.r * u })) toucherHeros(s.degats, s.x, s.y, 300, 'dragon:souffle'); } souffles = souffles.filter(s => s.t < s.d); for (const r of rayons) { r.t += dt; const a = al(0, 1) * r.long; Fx.etincelles(r.x + Math.cos(r.angle) * a, r.y + Math.sin(r.angle) / PERSPECTIVE * a, 40, 2, '255,170,90', 420); } rayons = rayons.filter(r => r.t < r.d);
@@ -156,7 +156,8 @@ function attaquerDragon(m) {
 function dessinerZones() {
   for (const f of flaques) { const a = Math.min(1, (f.d - f.t) * 2, f.t * 6); g.globalAlpha = 0.55 * a; g.fillStyle = '#7a2bb8'; g.beginPath(); g.ellipse(f.x, f.y, f.r, f.r / PERSPECTIVE, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'lighter'; Fx.lueur(g, f.x, f.y, f.r * 1.2, '200,110,255', 0.4 * a); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   for (const z of zones) {
-    if (z.k === 'anneau') { g.globalCompositeOperation = 'lighter'; for (const [l, a] of [[54, 0.2], [24, 0.55], [7, 1]]) { g.globalAlpha = a * borne((z.max - z.r) / 200, 0, 1); g.strokeStyle = z.feu ? '#ff7a1a' : '#ff4a2d'; g.lineWidth = l; g.beginPath(); g.ellipse(z.x, z.y, z.r, z.r / PERSPECTIVE, 0, 0, TAU); g.stroke(); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; continue; }
+    if (z.attend > 0) continue; if (ZONES[z.k]) { ZONES[z.k].dessin(z); continue; }
+    if (z.k === 'anneau') { g.globalCompositeOperation = 'lighter'; for (const [l, a] of [[54, 0.2], [24, 0.55], [7, 1]]) { g.globalAlpha = a * borne((z.max - z.r) / 200, 0, 1); g.strokeStyle = z.c ? `rgb(${z.c})` : z.feu ? '#ff7a1a' : '#ff4a2d'; g.lineWidth = l; g.beginPath(); g.ellipse(z.x, z.y, z.r, z.r / PERSPECTIVE, 0, 0, TAU); g.stroke(); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; continue; }
     const k = borne(z.t / z.d, 0, 1), forme = u => { g.beginPath(); if (z.k === 'rect') g.rect(0, -z.large / 2, z.long * u, z.large); else if (z.k === 'cone') { g.moveTo(0, 0); g.arc(0, 0, z.r * u, -z.ouv / 2, z.ouv / 2); g.closePath(); } else g.arc(0, 0, z.r * u, 0, TAU); };
     g.save(); g.translate(z.x, z.y); g.scale(1, 1 / PERSPECTIVE); g.rotate(z.angle || 0); const c = z.toxique ? '#b04dff' : '#ff2222';
     g.globalAlpha = 0.27; g.fillStyle = c; forme(1); g.fill(); g.globalAlpha = 0.5; forme(k); g.fill(); g.globalAlpha = 0.95; g.strokeStyle = k > 0.8 ? '#fff' : z.toxique ? '#ecc8ff' : '#ff5a4a'; g.lineWidth = 4; forme(1); g.stroke(); g.restore(); g.globalAlpha = 1;
@@ -174,11 +175,11 @@ function dessiner() {
   for (let i = 0; i < 6; i++) { const X = ((i * 0.37 + temps * 0.012 * (1 + i % 3) - cx * 0.00022) % 1.4 + 1.4) % 1.4 - 0.2, Y = ((i * 0.29 - cy * 0.0003) % 1.3 + 1.3) % 1.3 - 0.15; Fx.lueur(g, X * L, Y * B, B * 0.5, D.brume, 0.2); } g.globalAlpha = 1;
   g.setTransform(Z, 0, 0, Z, L / 2 - cx * Z, B / 2 - cy * Z);
   for (const p of plan) { if (visible(p.x, p.y, CARTE.l, CARTE.h, v)) g.drawImage(img[p.d.id], p.x, p.y, CARTE.l, CARTE.h); }
-  Fx.sol(g); dessinerRoles(); dessinerPieges(); dessinerFloraisons(); dessinerZones();
+  Fx.sol(g); dessinerRoles(); dessinerPieges(); dessinerFloraisons(); Speciale.sol(); dessinerZones();
   for (const c of chenes) { const k = Math.min(1, c.t / 0.62); ombre(c.x, c.y, 60 + 330 * k * (c.t > 2 ? Math.max(0, 1 - (c.t - 2) / 0.3) : 1), 0.4); if (!c.tombe) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.beginPath(); g.ellipse(c.x, c.y, SORTS.chene.rayon * (1.15 - 0.15 * k), SORTS.chene.rayon * (1.15 - 0.15 * k) / PERSPECTIVE, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } }
   const vu = (o, m = 300) => o.x > v.x - m && o.x < v.x + v.l + m && o.y > v.y - 100 && o.y < v.y + v.h + 500, file = [...decor.filter(o => vu(o)).map(o => [o.y, dessinerDecor, o]), ...monstres.filter(o => vu(o, 500)).map(o => [o.y, dessinerMonstre, o])];
   for (const q of totems) file.push([q.y, dessinerTotem, q]);
-  if (trombe) file.push([trombe.y, dessinerTrombe, trombe]);
+  if (trombe) file.push([trombe.y, dessinerTrombe, trombe]); for (const t of tentacules) file.push([t.y, dessinerTentacule, t]);
   if (etat !== 'titre') { file.push([heros.y, dessinerHeros]); for (const p of positionsArmes()) file.push([p.y, dessinerArme, p]); }
   for (const b of butins) file.push([b.y, () => {
     if (b.k === 'soin') { // fruit de vie : cercle qui bat au sol, halo rose et fruit qui flotte
@@ -197,10 +198,10 @@ function dessiner() {
     else { ombre(t.x, t.y, 16); g.globalCompositeOperation = 'lighter'; Fx.lueur(g, t.x, t.y - t.z, 58, t.feu ? '255,120,30' : '255,50,80', 0.95); Fx.lueur(g, t.x, t.y - t.z, 24, '255,235,200', 1); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
-  dessinerPluies(); dessinerRayonsSoin(); if (etat !== 'titre') { trainesArmes(); dessinerHache(); dessinerBouclier(); }
+  dessinerPluies(); Speciale.dessus(); dessinerRayonsSoin(); if (etat !== 'titre') { trainesArmes(); dessinerHache(); dessinerBouclier(); }
   lumiere(v, Z, L, B);
   for (const r of rayons) { const k = Math.sin(Math.min(1, r.t / r.d) * Math.PI) ** 0.5, X = r.x + Math.cos(r.angle) * r.long, Y = r.y - r.h * 0.4 + Math.sin(r.angle) / PERSPECTIVE * r.long; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; for (const [l, a, c] of [[120, 0.3, '255,40,30'], [64, 0.7, '255,110,40'], [24, 1, '255,245,220']]) { g.globalAlpha = a * k; g.strokeStyle = `rgb(${c})`; g.lineWidth = l * k; g.beginPath(); g.moveTo(r.x, r.y - r.h); g.lineTo(X, Y); g.stroke(); } Fx.lueur(g, r.x, r.y - r.h, 170, '255,120,40', k); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  for (const z of zones) if (z.tombe) { const k = z.t / z.d; if (k > 0.45) { const y = z.y - (1 - ((k - 0.45) / 0.55) ** 2) * 900 - 26; if (z.tombe === 'sac') { Fx.sac(g, z.x, y, 40, z.teinte, temps * 3 + z.teinte); continue; } if (z.tombe === 'feu') { Fx.flamme(z.x, y + 20, 14, 2, 30); g.fillStyle = '#4a1c10'; } else g.fillStyle = z.tombe; g.strokeStyle = 'rgba(40,20,10,.8)'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + temps * 5, r = 34 + (i * 7) % 12; g.lineTo(z.x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.stroke(); g.fill(); g.fillStyle = z.tombe === 'feu' ? 'rgba(255,190,60,.9)' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(z.x - 9, y - 10, 11, 0, TAU); g.fill(); } }
+  for (const z of zones) if (z.tombe && !(z.attend > 0)) { const k = z.t / z.d; if (k > 0.45) { const y = z.y - (1 - ((k - 0.45) / 0.55) ** 2) * 900 - 26; if (z.tombe === 'sac') { Fx.sac(g, z.x, y, 40, z.teinte, temps * 3 + z.teinte); continue; } if (z.tombe === 'feu') { Fx.flamme(z.x, y + 20, 14, 2, 30); g.fillStyle = '#4a1c10'; } else g.fillStyle = z.tombe; g.strokeStyle = 'rgba(40,20,10,.8)'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + temps * 5, r = 34 + (i * 7) % 12; g.lineTo(z.x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.stroke(); g.fill(); g.fillStyle = z.tombe === 'feu' ? 'rgba(255,190,60,.9)' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(z.x - 9, y - 10, 11, 0, TAU); g.fill(); } }
   // Torches et eaux : la lueur vive par-dessus la pénombre
   g.globalCompositeOperation = 'lighter';
   for (const p of plan) { if (!visible(p.x, p.y, CARTE.l, CARTE.h, v)) continue; p.m.feux.forEach((f, i) => { const k = 0.8 + 0.2 * Math.sin(temps * 11 + i * 2.3) * Math.sin(temps * 7.3 + i); Fx.lueur(g, p.x + f[0], p.y + f[1], (f[2] ? 210 : 105) * k, '255,150,50', 0.62); if (Math.random() < 0.05) Fx.braises(p.x + f[0], p.y + f[1], 8, 1, '255,170,70'); }); p.m.eaux.forEach((f, i) => Fx.lueur(g, p.x + f[0], p.y + f[1], f[2] * (0.95 + 0.08 * Math.sin(temps * 2 + i)), '40,215,215', 0.26 + 0.1 * Math.sin(temps * 1.7 + i * 2))); }

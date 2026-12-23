@@ -21,8 +21,8 @@ const LISTE = {
     ['aimant', 'Queue d\'écureuil', 'i_amulette0', 1, -0.5, 2, 'aimant', 1.5, 'Les Glands viennent de 50 % plus loin.'],
     ['savoir', 'Glands dorés', 'i_amulette1', 1, 0.5, 5, 'xp', 1.05, 'Expérience gagnée +5 %.'],
     ['arme', 'Arme d\'avance', 'w_souche', 2, 0, 1, 'depart', 1, 'Une arme de plus à choisir dès le début de la partie.', 5],
-    ['seve', 'Sève vive', 'p_lotus', 3, -0.5, 3, 'seveVite', 1.1, 'L\'ultime se charge 10 % plus vite.'],
-    ['frappe', 'Grande frappe', 'i_maillet3', 3, 0.5, 5, 'ultime', 1.15, 'Dégâts de l\'ultime +15 %.'],
+    ['seve', 'Sève vive', 'p_lotus', 3, -0.5, 3, 'seveVite', 1.1, 'L\'attaque spéciale se charge 10 % plus vite.'],
+    ['frappe', 'Grande frappe', 'i_maillet3', 3, 0.5, 5, 'ultime', 1.15, 'Dégâts des attaques spéciales +15 %.'],
     ['carte', 'Cinquième carte', 'w_feuilles', 4, 0, 1, 'carte', 1, 'Cinq cartes au lieu de quatre à chaque niveau.', 20, true],
     ['vent', 'Vent vif', 'i_casque1', 5, -0.5, 3, 'cadence', 1.05, 'Toutes tes armes partent 5 % plus souvent.'],
     ['ramures', 'Grandes ramures', 'i_maillet2', 5, 0.5, 3, 'zone', 1.05, 'Zones et rondes 5 % plus larges.'],
@@ -58,7 +58,7 @@ const LISTE = {
     ['incantation', 'Incantation', 'i_baton', 3, -1, 3, 'vif_magie', 1.08, 'La baguette, la foudre et le givre partent 8 % plus souvent.'],
     ['ciel', 'Ciel en colère', 'w_foudre', 3, 0, 2, 'eclair', 1, 'Un éclair de plus à chaque foudre.', 6],
     ['gel', 'Gel profond', 'w_glace', 3, 1, 3, 'gel', 0.1, 'Les monstres gelés subissent 10 % de dégâts en plus.'],
-    ['lotus', 'Sève bleue', 'p_lotus', 4, -1, 3, 'seveVite', 1.1, 'L\'ultime se charge 10 % plus vite.'],
+    ['lotus', 'Sève bleue', 'p_lotus', 4, -1, 3, 'seveVite', 1.1, 'L\'attaque spéciale se charge 10 % plus vite.'],
     ['totem', 'Totem fleuri', 'p_totem', 4, 0, 1, 'totem', 1, 'Nouveau pouvoir : un totem se plante tout seul, tire des orbes et te soigne dans son cercle.', 20, true],
     ['braise', 'Braise de plus', 'w_feu', 4, 1, 2, 'braise', 1, 'Boules de feu : une boule de feu de plus.'],
     ['grimoire', 'Vieux savoir', 'f_vise', 5, -0.5, 5, 'magie', 1.12, 'Dégâts de magie +12 %.'],
@@ -114,7 +114,7 @@ COMPETENCES.cime = { nom: 'La Cime', img: 'w_soleil', texte: 'Tous les dégâts 
 // Elle reste d'une visite à l'autre : dans le navigateur, et dans la page elle-même quand elle le permet.
 // ERE : l'augmenter remet tout le monde à zéro, car une progression d'une ère précédente est ignorée (remise à zéro demandée le 23/12/2026)
 const ERE = 1;
-let memoire = { ere: ERE, v: VERSION_ARBRE, total: 0, vague: 0, parties: 0, maj: 0, arbre: {} }, stockage = null;
+let memoire = { ere: ERE, v: VERSION_ARBRE, longueur: FAILLE.manches, total: 0, vague: 0, parties: 0, maj: 0, arbre: {} }, stockage = null;
 const rang = k => memoire.arbre[k] || 0;
 // Effet total : ces effets-là se multiplient d'un rang à l'autre, les autres s'additionnent
 const MULTIPLIE = new Set(['degats', 'vie', 'xp', 'aimant', 'allure', 'armure', 'contact', 'distance', 'magie', 'orbite', 'vif_contact', 'vif_distance', 'vif_magie', 'zoneMagie', 'brulure', 'fruits', 'verger', 'seveVite', 'ultime', 'cadence', 'zone', 'seismeVite', 'bouclierVite', 'frappe', 'roulade']);
@@ -129,7 +129,8 @@ const ouverte = k => !COMPETENCES[k].de.length || COMPETENCES[k].de.some(rang);
 const complete = k => rang(k) >= COMPETENCES[k].rangs;
 const achetable = k => !complete(k) && ouverte(k) && points() >= COMPETENCES[k].prix;
 function fusionner(m) {
-  if (!m || m.ere !== ERE) return; for (const k of ['total', 'vague', 'parties']) memoire[k] = Math.max(memoire[k], +m[k] || 0);
+  if (!m || m.ere !== ERE) return; if (!m.longueur && m.vague > 0) m = { ...m, vague: Math.floor((m.vague - 1) / 25) * FAILLE.manches + (m.vague - 1) % 25 + 1 }; // avant le 23/12/2026 au soir, une partie comptait 25 manches : les Failles ouvertes le restent
+  for (const k of ['total', 'vague', 'parties']) memoire[k] = Math.max(memoire[k], +m[k] || 0);
   if (m.arbre && m.v === VERSION_ARBRE && (+m.maj || 0) > memoire.maj) { memoire.maj = +m.maj; memoire.arbre = {}; for (const k in COMPETENCES) if (+m.arbre[k] > 0) memoire.arbre[k] = Math.min(+m.arbre[k], COMPETENCES[k].rangs); }
   if (points() < 0) memoire.arbre = {}; talents = {};
 }
