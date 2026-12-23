@@ -25,3 +25,15 @@ button {
   font-family: inherit;
   cursor: pointer;
 }
+
+/* Page d'accueil : L'Atelier de Maxime */
+.atelier { min-height: 100vh; padding: 84px 20px 56px; display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.atelier h1 { font-family: 'Dancing Script', cursive; font-size: clamp(42px, 8vw, 72px); line-height: 1.1; text-align: center; }
+.atelier nav { width: 100%; max-width: 860px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.atelier a { display: flex; align-items: center; gap: 18px; padding: 20px; border-radius: 20px; background: var(--surface); box-shadow: 0 2px 24px rgba(0, 0, 0, 0.07); color: inherit; text-decoration: none; transition: transform 0.15s ease; }
+.atelier a:hover { transform: translateY(-2px); }
+.atelier a:focus-visible { outline: 3px solid #7B61FF; outline-offset: 3px; }
+.atelier span { flex: none; width: 76px; height: 76px; border-radius: 18px; display: grid; place-items: center; overflow: hidden; color: #fff; font-size: 30px; font-weight: 700; }
+.atelier span img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.atelier h2 { font-size: 20px; line-height: 1.25; }
+.atelier p { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--text2); }

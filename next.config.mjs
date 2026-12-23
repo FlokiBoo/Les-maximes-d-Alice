@@ -3,7 +3,10 @@ const nextConfig = {
   /* config options here */
   reactStrictMode: true,
   async redirects() {
-    return ['jeu', 'anglais'].map((n) => ({ source: `/${n}`, destination: `/${n}/index.html`, permanent: false }))
+    return [
+      ...['jeu', 'pattes-et-legendes'].map((n) => ({ source: `/${n}`, destination: `/${n}/index.html`, permanent: false })),
+      { source: '/anglais/:suite*', destination: '/', permanent: false }, // partie retirée : les anciens liens mènent à l'accueil
+    ]
   },
 };
 

@@ -1,0 +1,547 @@
+// Les salves : vagues sans fin, Glands d'expérience, choix entre 3 cartes, armes automatiques et arbre de compétences.
+
+// ================= Nombres =================
+function nombre(v) {
+  v = Math.round(v); if (v < 10000) return v.toLocaleString('fr-FR');
+  const u = [' k', ' M', ' Md', ' B', ' T']; let i = -1; while (v >= 1000 && i < u.length - 1) { v /= 1000; i++; }
+  return v.toLocaleString('fr-FR', { maximumFractionDigits: v < 100 ? 1 : 0 }) + u[i];
+}
+
+// ================= Partie en cours =================
+let faille = 0; // 0 = le jeu normal, 1 = Faille niveau 1…
+let vague = 1, attente = 0, totalVague = 0, resteVague = 0, tSurgit = 0, tRappel = 0, tues = 0, finArene = 0, gardien = false;
+let vus = new Set(), trombe = null; // rôles déjà présentés au joueur ; petite tornade du Sylphe
+let niveauChat = 1, xp = 0, armes = {}, acquis = {}, minuteurs = {}, aChoisir = 0, choix = null, vies = 0, angleArmes = 0, puissanceVue = 0, eclats = {};
+const bonus = k => BONUS[k].v ? BONUS[k].v ** (acquis[k] || 0) : 1;
+const ampleur = () => bonus('zone') * talent('zone'), cadence = () => bonus('cadence') * talent('cadence'), niveauFusion = () => FUSION.niveau - talent('fusion');
+const cadenceChene = l => Math.max(2.2, ARMES.chene.delai - 0.65 * l);
+// Une fusion garde les niveaux qu'avaient ses deux armes ; chaque niveau gagné ensuite fait monter les deux.
+let fusions = {}; // fusion → [niveau de la 1re arme, niveau de la 2e, niveau de la fusion à sa création]
+const affine = k => ARMES[k].famille === DEPARTS[monArme].famille, affinite = k => (affine(k) ? BONUS_FAMILLE : 1) * talent(ARMES[k].famille); // bonus de la classe sur sa famille d'armes
+const partFusion = (k, i) => affinite(ARMES[k].de[i]) * ARMES[ARMES[k].de[i]].p * ARME_NIVEAU ** (fusions[k][i] + armes[k] - fusions[k][2] - 1) * FUSION.bonus;
+const forceArme = k => (ARMES[k].de ? partFusion(k, 0) + partFusion(k, 1) : affinite(k) * ARMES[k].p * ARME_NIVEAU ** ((armes[k] || 1) - 1));
+
+function partie() {
+  oublierFusions(); niveauChat = 1; xp = 0; armes = { [DEPARTS[monArme].arme]: 1 }; pieges = []; pluies = []; totems = []; floraisons = []; fusions = {}; vus = new Set(); trombe = null; acquis = {}; minuteurs = {}; eclats = {}; aChoisir = talent('depart'); attentes = {}; reparation = []; choix = null; vies = talent('vies'); vague = 1; faille = departChoisi(); tues = record = chrono = compteur = finArene = puissanceVue = attente = 0; eclatements = []; mesures = { degats: [], soins: [], t: 0, d: 0, s: 0 }; releve = nouveauReleve(); tSoin = SOINS.delai * 0.6; ralenti = arret = 0;
+  for (const k in voulu) voulu[k] = 0; for (const k in touches) touches[k] = false;
+  heros = nouveauHeros(); calculer(); heros.vie = heros.vieVue = heros.vieMax; reprendre(); batir(0); passage = { t: 0.45, n: 0, fait: true };
+}
+function calculer() {
+  const h = heros, n = niveauChat - 1, v = h.vieMax; h.attaque = HEROS.attaque * NIVEAUX.attaque ** n * bonus('force') * talent('degats'); h.vieMax = Math.round(HEROS.vie * NIVEAUX.vie ** n * bonus('vie') * talent('vie') * DEPARTS[monArme].vie * COMPETENCES.cime.vie ** rang('cime'));
+  h.critique = Math.min(0.75, HEROS.critique + talent('critique') + (acquis.critique || 0) * BONUS.critique.plus); h.allure = DEPARTS[monArme].allure * bonus('vitesse') * talent('allure'); h.vie = Math.min(h.vieMax, h.vie + Math.max(0, h.vieMax - v));
+}
+const puissance = () => { let p = 0.8 * maitrise('ultime'); for (const k in armes) p += forceArme(k) * 1.2; return heros.attaque * p * (1 + heros.critique) + heros.vieMax * 0.3; };
+
+// Mesures affichées en jeu : dégâts et soins réellement faits, en moyenne sur les 3 dernières secondes de combat
+const PAS_MESURE = 0.25, FENETRE = 12;
+let mesures = { degats: [], soins: [], t: 0, d: 0, s: 0 };
+const moyenne = L => L.reduce((a, b) => a + b, 0) / (FENETRE * PAS_MESURE);
+function mesurer(dt) {
+  const M = mesures; M.t += dt; if (M.t < PAS_MESURE) return; M.t %= PAS_MESURE;
+  M.degats.push(M.d); M.soins.push(M.s); M.d = M.s = 0; if (M.degats.length > FENETRE) { M.degats.shift(); M.soins.shift(); }
+  if (M.degats.length === FENETRE) releve.pic = Math.max(releve.pic, moyenne(M.degats));
+}
+function soigner(v, d = 'autres') { const h = heros, n = Math.max(0, Math.min(h.vieMax - h.vie, v)); h.vie += n; mesures.s += n; plus(releve.soins, d, n); return n; }
+
+// ================= Relevé de la partie =================
+// Tout ce qui sert au bilan de fin et aux réglages : dégâts par arme (sans compter l'excédent sur un monstre déjà vaincu), coups reçus par ennemi, soins, et une ligne par manche
+let source = 'hache'; // l'attaque en train de blesser
+const FAMILLE_POUVOIR = { seisme: 'contact', belier: 'contact', explosion: 'contact', volee: 'distance', ronces: 'distance', pluie: 'distance', totem: 'magie', orbes: 'magie', epines: null };
+const familleDe = s => (s === 'ultime' ? DEPARTS[monArme].famille : ARMES[s] ? ARMES[ARMES[s].de ? ARMES[s].de[0] : s].famille : FAMILLE_POUVOIR[s]);
+const maitrise = s => (s === 'ultime' || s in FAMILLE_POUVOIR ? NIVEAUX.maitrise ** (niveauChat - 1) * (familleDe(s) ? talent(familleDe(s)) : 1) * (s === 'ultime' ? talent('ultime') : 1) : 1);
+const nouveauReleve = () => ({ date: Date.now(), degats: {}, recus: {}, coups: {}, soins: {}, pic: 0, dernier: null, manches: [], m: null });
+let releve = nouveauReleve();
+const plus = (o, k, v) => { o[k] = (o[k] || 0) + v; }, somme = o => Object.values(o).reduce((a, b) => a + b, 0), entiers = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v)]));
+function compterDegats(m, v) { const n = Math.max(0, Math.min(v, m.vie)); plus(releve.degats, source, n); if (releve.m) releve.m.infliges += n; }
+function compterCoup(qui, v) { const n = Math.min(v, heros.vie); plus(releve.recus, qui, n); plus(releve.coups, qui, 1); releve.dernier = qui; if (releve.m) { releve.m.recus += n / heros.vieMax; releve.m.bas = Math.min(releve.m.bas, Math.max(0, heros.vie - v) / heros.vieMax); } }
+function ouvrirManche() { fermerManche(); releve.m = { manche: vague, debut: chrono, infliges: 0, recus: 0, bas: heros.vie / heros.vieMax }; if (vague > 1) garderPartie('en cours'); }
+// recus = part de la vie totale perdue dans la manche, bas = le plus bas où la vie est descendue, en %
+function fermerManche() { const m = releve.m; if (!m) return; const s = chrono - m.debut; releve.manches.push({ manche: m.manche, s: Math.round(s), niveau: niveauChat, dps: Math.round(m.infliges / Math.max(1, s)), recus: Math.round(m.recus * 100), bas: Math.round(m.bas * 100) }); releve.m = null; }
+const resume = fin => ({ date: releve.date, version: VERSION, fin, faille, manche: Math.min(vague, FAILLE.manches), niveau: niveauChat, duree: Math.round(chrono), vaincus: tues, serie: record, pic: Math.round(releve.pic), vieMax: heros.vieMax, degats: entiers(releve.degats), recus: entiers(releve.recus), coups: { ...releve.coups }, soins: entiers(releve.soins), tuePar: fin === 'mort' ? releve.dernier : null, depart: monArme, armes: { ...armes }, bonus: { ...acquis }, arbre: { ...memoire.arbre }, manches: [...releve.manches], appareil: tactile ? 'tactile' : manette ? 'manette' : 'clavier' });
+// Chaque partie a sa fiche, mise à jour à chaque manche (une partie quittée en route compte aussi). Sans réseau, elle attend dans le navigateur.
+let enAttente = {}, classeur = null; try { enAttente = JSON.parse(localStorage.getItem('pattes-parties')) || {}; } catch (e) { /* rien en attente */ }
+function garderEnAttente() { const L = Object.keys(enAttente).sort(); while (L.length > 20) delete enAttente[L.shift()]; try { localStorage.setItem('pattes-parties', JSON.stringify(enAttente)); } catch (e) { /* stockage refusé */ } }
+function garderPartie(fin) { const p = resume(fin); enAttente['partie_' + p.date] = p; garderEnAttente(); envoyerParties(); }
+function envoyerParties() { if (!classeur) return; for (const [id, p] of Object.entries(enAttente)) classeur(id).set(p).then(() => { if (enAttente[id] === p) { delete enAttente[id]; garderEnAttente(); } }).catch(() => { /* on réessaiera à la prochaine manche */ }); }
+
+
+// ================= Vagues =================
+// Entre deux manches : les Glands reviennent au chat, le bandeau annonce la suite, puis la horde surgit
+function preparerVague() {
+  combat = false; gardien = vague % VAGUES.gardien === 0; attente = VAGUES.pause; totalVague = nombreVague(); Son.jouer('manche');
+  banniere = { s: faille && vague === 1 ? nomFaille(faille) : `Manche ${vague}`, sous: gardien ? `Le gardien arrive : ${MONSTRES[donjon.boss].nom}` : `${totalVague} ennemis approchent`, t: 0, d: VAGUES.pause + 0.3, ruban: true };
+}
+const nombreVague = () => Math.round((VAGUES.quantite + VAGUES.plus * vague + VAGUES.plusVite * vague ** 2) * (gardien ? 0.7 : 1));
+function lancerVague() {
+  ouvrirManche();   resteVague = totalVague; tSurgit = 0.1; combat = true; Fx.onde(heros.x, heros.y, 620, donjon.porte, 0.7, 44); Fx.secouer(10); Son.jouer('vague');
+  if (gardien) { Son.danger(true); surgir(donjon.boss); annoncer(MONSTRES[donjon.boss].nom, 2.4, 'Esquive les zones rouges'); }
+  else { if (vague >= VAGUES.elite && vague % 5 === 3) surgir('ferraille'); }
+}
+// Un groupe serré qui surgit à distance du chat
+function meute(type, n) {
+  const c = pres(660);
+  for (let i = 0; i < n; i++) surgir(type, 0, { x: c.x + al(-150, 150), y: c.y + al(-95, 95) });
+  Fx.fumee(c.x, c.y, 8, '120,110,140', 60, 300); Fx.colonne(c.x, c.y, 130, 420, donjon.porte, 0.6); return c;
+}
+function majVagues(dt) {
+  if (heros.mort) return; tSurgit -= dt;
+  if (finArene > 0) { finArene -= dt; if (finArene <= 0) { if (vague > FAILLE.manches) terminerJeu(); else partir(niveau + 1); } return; }
+  if (attente > 0) { attente -= dt; if (attente <= 0) lancerVague(); return; }
+  // Sur une grande carte, les ennemis semés trop loin reviennent près du chat
+  tRappel -= dt; if (tRappel <= 0) { tRappel = 0.5; const p = pres(760); for (const m of monstres) if (!m.c.boss && dist(m, heros) > 1350) { m.x = p.x + al(-130, 130); m.y = p.y + al(-80, 80); m.apparition = Math.max(m.apparition, 0.3); garder(m); Fx.fumee(m.x, m.y, 1, '120,110,140', m.r); } }
+  const vivants = monstres.length, cible = Math.min(VAGUES.maxVivants, VAGUES.vivants + vague * VAGUES.vivantsPlus);
+  if (resteVague > 0 && tSurgit <= 0 && vivants < cible) {
+    const q = Math.min(resteVague, 7 + Math.floor(Math.random() * 6)), A = donjon.petits, t = A[Math.floor(Math.random() * Math.min(A.length, 2 + Math.floor(((vague - 1) % 5) / 1.5)))];
+    soutien(meute(t, q)); resteVague -= q; tSurgit = Math.max(0.3, 1.25 - 0.1 * vague); if ((vague - 1) % 5 > 0 && Math.random() < 0.5) surgir(donjon.grands[Math.floor(Math.random() * donjon.grands.length)]);
+  }
+  if (!gardien && resteVague <= 0 && vivants < 7) { fermerManche(); vague++; preparerVague(); }
+}
+// Un monstre à rôle se glisse parmi la meute (le faux coffre, lui, attend un peu à l'écart)
+function soutien(c) {
+  if (gardien || vague < SOUTIENS.manche || Math.random() > SOUTIENS.chance) return; const L = SOUTIENS.roles.filter(r => !monstres.some(m => m.type === r)); if (!L.length) return;
+  const r = L.find(q => !vus.has(q)) || L[Math.floor(Math.random() * L.length)], C = MONSTRES[r], m = surgir(r, 0, C.piege ? pres(560) : { x: c.x + al(-60, 60), y: c.y + al(-40, 40) }); if (C.piege) { m.dort = true; m.image = 'o_coffre'; } else presenter(m);
+}
+function presenter(m) { if (vus.has(m.type)) return; vus.add(m.type); annoncer(m.c.nom, 2.6, m.c.conseil); }
+function gardienVaincu(m) {
+  trombe = null; Son.danger(false); Son.jouer('victoire'); heros.cri = 2; combat = false; resteVague = 0; souffles = []; flaques = []; finArene = 3.6; fermerManche(); vague++;
+  lacher(m.x, m.y, 60); lacher(m.x, m.y, 2, 'soin'); banniere = { s: 'Victoire', sous: vague > FAILLE.manches ? `${nomFaille(faille + 1)} ouverte` : `${m.c.nom} vaincu`, t: 0, d: 3.2, ruban: true };
+  for (const a of [-1.3, -0.4, 0.35, 1.2]) Fx.entaille(m.x, m.y, 120, 1000, a, '255,205,50', 0.45); Fx.boule(m.x, m.y, 130, 620, '255,190,40', 0.6);
+}
+
+// ================= Expérience et niveaux =================
+function gagnerXp(n) { xp += n * talent('xp') * (1 + 0.1 * (vague - 1)); }
+function majProgression(dt) {
+  for (const k in eclats) eclats[k] = Math.max(0, eclats[k] - dt * 1.8); puissanceVue += (puissance() - puissanceVue) * Math.min(1, dt * 5);
+  if (heros.mort) return;
+  if (xp >= NIVEAUX.besoin(niveauChat)) {
+    xp -= NIVEAUX.besoin(niveauChat); niveauChat++; aChoisir++; calculer(); const h = heros; soigner(h.vieMax * 0.12);
+    Fx.boule(h.x, h.y, 60, 300, '255,205,60', 0.5); Fx.colonne(h.x, h.y, 100, 800, '255,214,90', 0.9); Fx.onde(h.x, h.y, 380, '255,214,90', 0.6, 40); Son.jouer('potion'); source = 'niveau'; frapper(h.x, h.y, 300, 0, 360, 1.5, { recul: 700 });
+  }
+  if (aChoisir > 0 && !passage && !choix) proposer();
+}
+
+// ================= Choix entre 3 cartes =================
+function tirage() {
+  const A = Object.keys(ARMES).filter(k => { const a = ARMES[k]; return armes[k] ? armes[k] < ARME_MAX : !a.de && (!a.classe || a.classe === monArme) && !porteuse(k); }), B = Object.keys(BONUS).filter(k => (acquis[k] || 0) < (BONUS[k].max || 99)), n = 3 + talent('carte'), L = [];
+  // Tirage au poids : l'arme de départ, la famille de la classe et les objets faits pour elle sortent plus souvent ; les armes déjà prises aussi, pour arriver aux fusions
+  const poids = c => { if (c.t === 'bonus') { const q = BONUS[c.k].pour; return (q ? (q.includes(monArme) ? CHANCES.pour : CHANCES.contre) : CHANCES.tous); }
+    const a = ARMES[c.k], l = armes[c.k] || 0; return (a.classe ? CHANCES.depart : a.de || affine(c.k) ? CHANCES.famille : CHANCES.autre) * (l ? CHANCES.suite : 1) * (l > 1 && l < niveauFusion() ? CHANCES.paire : 1); };
+  for (const [a, b] of pairesPretes().slice(0, 2)) L.push({ t: 'fusion', k: fusionDe2(a, b) });
+  const T = [...A.map(k => ({ t: 'arme', k })), ...B.map(k => ({ t: 'bonus', k }))].map(c => ({ c, p: poids(c) }));
+  while (L.length < n && T.length) { let r = Math.random() * T.reduce((s, q) => s + q.p, 0), i = 0; while (i < T.length - 1 && (r -= T[i].p) > 0) i++; L.push(T.splice(i, 1)[0].c); }
+  return L.sort(() => Math.random() - 0.5);
+}
+function proposer() {
+  choix = { t: 0, L: tirage() }; etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
+  choix.L.forEach((c, i) => {
+    const D = c.t === 'bonus' ? BONUS[c.k] : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, duo = c.t === 'arme' && !D.de && l + 1 >= niveauFusion() - 1 && l < niveauFusion(), b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
+    const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
+    e('span', 'etat', c.t === 'bonus' ? 'Bonus' : c.t === 'fusion' ? 'Fusion' : l ? `Niveau ${l + 1}` : 'Nouvelle arme'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
+    if (c.t === 'bonus' && D.pour) { const z = e('span', 'familles'), x = document.createElement('span'), oui = D.pour.includes(monArme); x.className = `famille ${DEPARTS[D.pour[0]].famille}${oui ? ' oui' : ''}`; x.textContent = oui ? 'Pour ta classe' : `Plutôt ${DEPARTS[D.pour[0]].style.toLowerCase()}`; z.append(x); }
+    if (c.t !== 'bonus') { const z = e('span', 'familles'); for (const f of new Set((D.de || [c.k]).map(k => ARMES[k].famille))) badge(z, f); } e('span', 'texte', c.t === 'arme' && l ? D.plus : D.texte);
+    if (c.t === 'fusion') e('span', 'duo', `Réunit ${ARMES[D.de[0]].nom} et ${ARMES[D.de[1]].nom}. Dégâts +50 %.`); else if (duo) e('span', 'duo', `Au niveau ${niveauFusion()}, fusionne avec n'importe quelle autre arme de niveau ${niveauFusion()}.`); e('kbd', 'touche', String(i + 1));
+    b.onclick = () => prendre(i); Z.append(b);
+  });
+  $('choix').hidden = false; Z.children[1].focus();
+}
+// Famille de l'arme, en couleur ; le bonus de la classe s'affiche avec
+function badge(b, f) { const x = document.createElement('span'), oui = f === DEPARTS[monArme].famille; x.className = `famille ${f}${oui ? ' oui' : ''}`; x.textContent = FAMILLES[f] + (oui ? ` +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%` : ''); b.append(x); }
+function prendre(i) {
+  if (!choix || choix.t < 0.35 || !choix.L[i]) return; const c = choix.L[i]; if (c.t === 'fusion') fusionnerArmes(c.k); else if (c.t === 'arme') { armes[c.k] = (armes[c.k] || 0) + 1; minuteurs[c.k] = 0.25; } else acquis[c.k] = (acquis[c.k] || 0) + 1;
+  eclats[c.k] = 1; calculer(); if (c.k === 'vie') heros.vie = heros.vieMax; choix = null; aChoisir--; $('choix').hidden = true; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); Son.jouer('pret');
+  if (aChoisir > 0) proposer();
+}
+
+function fusionnerArmes(f) {
+  const [a, b] = ARMES[f].de, l = Math.round((armes[a] + armes[b]) / 2), h = heros; fusions[f] = [armes[a], armes[b], l]; delete armes[a]; delete armes[b]; armes[f] = l; minuteurs[f] = 0.4;
+  Fx.flash(0.6, '255,244,190'); Fx.boule(h.x, h.y, 60, 620, '255,205,60', 0.6); for (const r of [520, 340, 190]) Fx.onde(h.x, h.y, r, '255,214,90', 0.7, 40); Fx.colonne(h.x, h.y, 150, 1000, '255,240,150', 1.1); Fx.secouer(18); Fx.coupDeZoom(0.1); Son.jouer('victoire'); annoncer(ARMES[f].nom, 2.2, 'Fusion');
+}
+
+// ================= Armes automatiques =================
+const rythme = k => talent('vif_' + ARMES[ARMES[k].de ? ARMES[k].de[0] : k].famille); // compétences qui font partir une famille plus souvent
+const proche = r => monstres.filter(m => !m.mort && m.apparition <= 0 && dist(m, heros) < r);
+function majArmes(dt) {
+  const h = heros; mesurer(dt); if (h.mort) return; majDepart(dt); majPouvoirs(dt); majArc(dt); majFleurs(dt); angleArmes += dt * cadence(); if (h.vie > 0) soigner(h.vieMax * (talent('regen') + (acquis.seve || 0) * BONUS.seve.plus) * dt, 'arbre');
+  for (const e of eclatements) { e.t -= dt; if (e.t <= 0) { enExplosion = true; source = 'explosion'; Fx.boule(e.x, e.y, 40, 210, '255,140,40', 0.35); Fx.flamme(e.x, e.y, 80, 14, 40); Fx.onde(e.x, e.y, 230, '255,170,60'); frapper(e.x, e.y, 170, 0, 360, 1.6, { recul: 420, element: 'feu' }); Son.jouer('gros'); enExplosion = false; } } eclatements = eclatements.filter(e => e.t > 0);
+  for (const m of monstres) if (m.coups) for (const k in m.coups) m.coups[k] -= dt;
+  majOrbites();
+  for (const k in armes) for (const c of ARMES[k].auto ? ARMES[k].de : [k]) { // une fusion composée fait tirer chacune de ses deux moitiés
+    const A = ARMES[c], q = c === k ? k : k + c; if (!A.delai) continue; minuteurs[q] = (minuteurs[q] || 0) - dt * cadence() * rythme(c); if (minuteurs[q] > 0) continue; const l = armes[k], p = c === k ? forceArme(k) : forceDe(c); minuteurs[q] = c === 'chene' || c === 'automne' ? cadenceChene(l) : A.delai; source = k; const nt = tirs.length, nc = chenes.length;
+    TIRS[c](l, p); if (c !== k && minuteurs[c] > 0) { minuteurs[q] = minuteurs[c]; minuteurs[c] = 0; } if (familleDe(c) === 'magie' && c !== 'baguette' && Math.random() < talent('double_sort')) TIRS[c](l, p); for (const t of tirs.slice(nt)) t.src = k; for (const x of chenes.slice(nc)) x.src = k;
+  }
+}
+const TIRS = {
+  souche(l, p) { const L = proche(1000).sort((a, b) => dist(a, heros) - dist(b, heros)); if (!L.length) return; const n = ARMES.souche.n(l), a0 = Math.atan2(L[0].y - heros.y, L[0].x - heros.x); for (let i = 0; i < n; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.42; tirs.push({ k: 'souche', p, x: heros.x + Math.cos(a) * 40, y: heros.y + Math.sin(a) * 26, z: 40, vx: Math.cos(a) * 1150, vy: Math.sin(a) * 1150 / 1.2, reste: 0.95, r: 52 * ampleur(), t: 0, vus: new Set() }); } Son.jouer('lancer'); },
+  racines(l, p) { const r = ARMES.racines.rayon(l) * ampleur(), L = proche(r); Fx.onde(heros.x, heros.y, r, '140,240,70', 0.7, 34); Fx.onde(heros.x, heros.y, r * 0.6, '220,255,140', 0.5); L.forEach((m, i) => { m.pris = m.c.boss ? 0.6 : 1.6; if (i < 14) Fx.racine(m.x, m.y, m.r * 1.05, 0.9); blesser(m, p, heros.x, heros.y, {}); }); if (!L.length) for (let i = 0; i < 7; i++) Fx.racine(heros.x + Math.cos(i * 0.9) * r * 0.7, heros.y + Math.sin(i * 0.9) * r * 0.45, 34, 0.9); Son.jouer('racines'); Fx.secouer(5); },
+  foudre(l, p) { const L = proche(820); for (let i = 0; i < ARMES.foudre.n(l) && L.length; i++) { const m = L.splice(Math.floor(Math.random() * L.length), 1)[0]; Fx.foudre(m.x + al(-60, 60), m.y - 620, m.x, m.y - m.h * 0.4, '130,255,90', 0.24); Fx.boule(m.x, m.y, m.h * 0.4, 100, '130,255,90', 0.25); const r = 95 * ampleur() * talent('zoneMagie'); frapper(m.x, m.y, r, 0, 360, p, { recul: 160 }); } Son.jouer('eclair'); },
+  glace(l, p) { const r = ARMES.glace.rayon(l) * ampleur() * talent('zoneMagie'); Fx.glace(heros.x, heros.y, r * 0.9, 22, 0.8); Fx.glace(heros.x, heros.y, r * 0.55, 10, 0.7); Fx.onde(heros.x, heros.y, r * 1.1, '140,225,255', 0.55, 34); frapper(heros.x, heros.y, r, 0, 360, p, { recul: 260, element: 'givre' }); Son.jouer('cristal'); Fx.secouer(5); },
+  feuilles(l, p) { const n = ARMES.feuilles.n(l), a0 = angleArmes * 2.1; for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n; tirs.push({ k: 'feuille', p, x: heros.x, y: heros.y, z: 55, vx: Math.cos(a) * 780, vy: Math.sin(a) * 780 / PERSPECTIVE, reste: 0.95, r: 30 * ampleur(), t: 0, vus: new Set() }); } Son.jouer('coup'); },
+  // Les fusions gardent en moyenne les dégâts par seconde de leurs deux armes, plus FUSION.bonus : la 2e arme est ramenée au rythme de la 1re
+  foret(l) { const n = tirs.length; TIRS.souche(l, partFusion('foret', 0)); const p = partFusion('foret', 1) * ARMES.foret.delai / ARMES.racines.delai, V = new Set(); for (const t of tirs.slice(n)) t.racines = { p, vus: V, reste: 0 }; },
+  orage(l) {
+    const L = proche(820), p = partFusion('orage', 0), q = partFusion('orage', 1) * ARMES.orage.delai / ARMES.glace.delai * 0.7, c = '150,235,255';
+    for (let i = 0; i < ARMES.foudre.n(l) && L.length; i++) {
+      const m = L.splice(Math.floor(Math.random() * L.length), 1)[0]; Fx.foudre(m.x + al(-60, 60), m.y - 640, m.x, m.y - m.h * 0.4, c, 0.28); Fx.boule(m.x, m.y, m.h * 0.4, 130, c, 0.28); Fx.glace(m.x, m.y, m.r * 1.5, 6, 0.9); frapper(m.x, m.y, 95 * ampleur() * talent('zoneMagie'), 0, 360, p, { recul: 100, element: 'fige' });
+      let a = m; const V = new Set([m]); for (let j = 0; j < 3; j++) { let b = null, d = 330; for (const o of monstres) if (!o.mort && o.apparition <= 0 && !V.has(o) && dist(o, a) < d) { d = dist(o, a); b = o; } if (!b) break; V.add(b); Fx.foudre(a.x, a.y - a.h * 0.45, b.x, b.y - b.h * 0.45, c, 0.3); a = b; blesser(b, q, b.x, b.y, { element: 'givre' }); }
+    }
+    Son.jouer('eclair'); Son.jouer('cristal');
+  },
+  automne(l) { const n = chenes.length; TIRS.chene(l, partFusion('automne', 1)); const k = cadenceChene(l) / ARMES.feuilles.delai * ARMES.feuilles.n(l) / 12; for (const c of chenes.slice(n)) c.lames = partFusion('automne', 0) * k; },
+  hache: balayer, arc: tirerArc, baguette: lancerOrbe,
+  chene(l, p, encore = talent('chenes')) { const L = proche(900); if (!L.length) return; if (encore > 0) TIRS.chene(l, p, encore - 1); let c = L[0], n = -1; for (let i = 0; i < 14; i++) { const m = L[Math.floor(Math.random() * L.length)], q = L.filter(a => dist(a, m) < 260).length; if (q > n) { n = q; c = m; } } chenes.push({ x: c.x, y: c.y, t: 0, tombe: false, petit: true, p }); },
+};
+
+let eclatements = [], enExplosion = false;
+// ================= Failles =================
+// Failles : le record compte toutes les manches à la suite, donc 26 = première manche de la Faille niveau 1
+const nomFaille = f => (f ? `Faille niveau ${f}` : 'Normal'), failleOuverte = () => Math.max(0, Math.floor((memoire.vague - 1) / FAILLE.manches)), enPoints = n => Math.round(n * (1 + FAILLE.points * faille));
+let depart = null; try { const v = localStorage.getItem('pattes-depart'); if (v !== null) depart = +v || 0; } catch (e) { /* on propose la plus haute Faille ouverte */ }
+const departChoisi = () => (depart === null ? failleOuverte() : Math.min(depart, failleOuverte()));
+function garderDepart(v) { depart = v; try { if (v === null) localStorage.removeItem('pattes-depart'); else localStorage.setItem('pattes-depart', v); } catch (e) { /* choix oublié au rechargement */ } nommerDepart(); }
+function nommerDepart() { for (const i of ['depart', 'depart2']) { $(i).hidden = !failleOuverte() || etat === 'pause'; $(i).textContent = `Difficulté : ${nomFaille(departChoisi())}`; } }
+const pluriel = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
+function remplirSouvenirs() {
+  nommerDepart(); $('souvenirs').hidden = etat === 'pause' || !memoire.total; const p = points();
+  $('memoire').textContent = `Record : ${failleOuverte() ? nomFaille(failleOuverte()) + ', ' : ''}manche ${Math.max(0, memoire.vague - failleOuverte() * FAILLE.manches)}. ${p ? `Il te reste ${pluriel(p, 'point')} à dépenser.` : 'Tous tes points sont dépensés.'}`;
+}
+
+// ================= Écran de l'arbre (le reste est dans arbre.js) =================
+function fermerArbre() { $('arbre').hidden = true; if (etat === 'titre') { $('ecran').hidden = false; remplirSouvenirs(); $('voirArbre').focus(); } }
+// Déplacement dans l'arbre : le bouton le plus proche dans la direction demandée
+function viserBouton(dx, dy) {
+  const B = boutonsMenu(), a = document.activeElement; if (!B.includes(a)) { B[0].focus(); return; } const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; let m = 1e9, c = null;
+  for (const b of B) { if (b === a) continue; const q = b.getBoundingClientRect(), X = q.left + q.width / 2 - x, Y = q.top + q.height / 2 - y, av = X * dx + Y * dy, co = Math.abs(X * dy) + Math.abs(Y * dx); if (av < 8 || co > av * 2.6) continue; const s = av + co * 1.7; if (s < m) { m = s; c = b; } }
+  if (!c) return; c.focus({ preventScroll: !!c.dataset.k }); if (c.dataset.k) centrer(c.dataset.k);
+}
+
+// ================= Bilan de fin de partie =================
+const SOURCES = { niveau: ['Montées de niveau', 'i_amulette1'], explosion: ['Déchets instables', 't_can1'], epines: ['Peau de ronces', 'p_ronces'], seconde: ['Seconde vie', 'n_renard'], chute: ['Atterrissage', 'a_sol'], seisme: ['Séisme', 'i_maillet3'], belier: ['Roulade de bélier', 'h_roll'], volee: ['Volée du vent', 'i_fleche_or'], ronces: ['Traînée de ronces', 'p_ronces'], pluie: ['Pluie sans fin', 'p_pluie'], totem: ['Totem fleuri', 'p_totem'], orbes: ['Orbes de rosée', 'p_rosee'] };
+const nomSource = k => (k === 'ultime' ? [DEPARTS[monArme].ultime, DEPARTS[monArme].dessins.chene[0]] : ARMES[k] ? [ARMES[k].nom, ARMES[k].img] : SOURCES[k] || [k, 'i_gants']);
+const minutes = s => `${Math.floor(s / 60)} min ${String(Math.round(s) % 60).padStart(2, '0')}`;
+const nomEnnemi = k => { const [t] = k.split(':'); return NOMS[t] || (MONSTRES[t] && MONSTRES[t].nom) || 'Un monstre'; };
+function parNom(o) { const L = {}; for (const k in o) plus(L, nomEnnemi(k), o[k]); return Object.entries(L).sort((a, b) => b[1] - a[1]); }
+function ouvrirBilan(titre, texte, n, fin) {
+  const R = releve, total = somme(R.degats), subis = somme(R.recus), D = Object.entries(R.degats).sort((a, b) => b[1] - a[1]).filter(d => d[1] / total >= 0.005).slice(0, 7), Z = $('bdegats'), Y = $('bchiffres'), X = $('brecus');
+  const e = (p, t, k, s) => { const x = document.createElement(t); if (k) x.className = k; if (s !== undefined) x.textContent = s; p.append(x); return x; }; for (const q of [X, Y, Z]) q.textContent = '';
+  $('btitre').textContent = titre; $('btexte').textContent = texte; $('bpoints').textContent = `+ ${pluriel(n, 'point')}`;
+  for (const [nom, v] of [['Durée', minutes(chrono)], ['Monstres balayés', nombre(tues)], ['Meilleur DPS', nombre(R.pic)], ['Dégâts infligés', nombre(total)], ['Dégâts reçus', nombre(subis)], ['Soins reçus', nombre(somme(R.soins))]]) { const c = e(Y, 'div'); e(c, 'b', '', v); e(c, 'span', '', nom); }
+  for (const [k, v] of D) { const [nom, im] = nomSource(k), l = e(Z, 'li'), i = e(l, 'img'); i.src = `img/${im}.webp`; i.alt = ''; e(l, 'span', 'n', armes[k] ? `${nom} (niv. ${armes[k]})` : nom); e(l, 'b', '', `${Math.round(v / total * 100)} %`); e(e(l, 'i', 'jauge'), 'i').style.width = v / D[0][1] * 100 + '%'; }
+  if (fin === 'mort' && R.dernier) e(X, 'p', 'fatal', `Coup fatal : ${nomEnnemi(R.dernier)}`); const L = parNom(R.recus).slice(0, 3);
+  e(X, 'p', '', L.length ? `Ce qui t'a fait le plus mal : ${L.map(([k, v]) => `${k} (${Math.round(v / subis * 100)}\u00a0%)`).join(', ')}.` : 'Aucun coup reçu.');
+  $('ecran').hidden = $('choix').hidden = $('arbre').hidden = true; $('bilan').hidden = false; $('bilan').scrollTop = 0; verrouArbre = performance.now() + 600; $('versArbre').focus({ preventScroll: true });
+}
+$('versArbre').addEventListener('click', () => { if (performance.now() < verrouArbre) return; $('bilan').hidden = true; ouvrirArbre($('btitre').textContent, bilan()); });
+$('rejouer2').addEventListener('click', () => { if (performance.now() < verrouArbre) return; Son.demarrer(); choisirArme(); });
+
+// ================= Arme de départ =================
+let monArme = 'maillet', pieges = [], pluies = [], avantArmurerie = null; try { const v = localStorage.getItem('pattes-arme'); if (DEPARTS[v]) monArme = v; } catch (e) { /* maillet par défaut */ }
+function creerArmurerie() {
+  for (const k in DEPARTS) {
+    const D = DEPARTS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'carte'; b.id = 'arme_' + k; b.style.setProperty('--i', Object.keys(DEPARTS).indexOf(k));
+    const e = (t, c, s) => { const x = document.createElement(t); x.className = c; if (s) x.textContent = s; b.append(x); return x; }; e('span', 'etat', D.style); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; e('strong', 'nom', D.nom); e('span', 'famille oui ' + D.famille, `Armes ${{ contact: 'de contact', distance: 'à distance', magie: 'de magie' }[D.famille]} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`); e('span', 'texte', D.texte); e('span', 'duo', `${ARMES[D.arme].nom} : une attaque toutes les ${String(ARMES[D.arme].delai).replace('.', ',')} s. Ultime : ${D.ultime}.`);
+    b.onclick = () => { if (performance.now() < verrouArbre) return; monArme = k; try { localStorage.setItem('pattes-arme', k); } catch (x) { /* choix oublié au rechargement */ } $('armurerie').hidden = true; partie(); }; $('rayonArmes').append(b);
+  }
+}
+function choisirArme() { avantArmurerie = ['ecran', 'arbre', 'bilan'].find(i => !$(i).hidden); if (avantArmurerie) $(avantArmurerie).hidden = true; $('armurerie').hidden = false; verrouArbre = performance.now() + 250; $('arme_' + monArme).focus(); }
+function quitterArmurerie() { $('armurerie').hidden = true; $(avantArmurerie || 'ecran').hidden = false; const b = boutonsMenu()[0]; if (b) b.focus(); }
+
+// ================= Arc de ronces =================
+function tirerFleche(a, p, o = {}) { const h = heros; tirs.push(Object.assign({ k: 'fleche', src: 'base', p, x: h.x + Math.cos(a) * 60, y: h.y + Math.sin(a) * 40, z: 62, a, vx: Math.cos(a) * 1650, vy: Math.sin(a) * 1650, reste: 0.62, r: 30, t: 0, perce: 3, recul: 160, vus: new Set() }, o)); }
+function volerFleche(t) {
+  if (Math.random() < (t.grosse ? 0.9 : 0.35)) Fx.braises(t.x, t.y - t.z, 8, 1, t.grosse ? '255,220,90' : '190,255,110');
+  for (const m of [...monstres]) if (t.reste > 0 && !m.mort && m.apparition <= 0 && !t.vus.has(m) && dist(t, m) < t.r + m.r) {
+    if (!t.vus.size) { Son.jouer('touche'); if (t.grosse) { arret = 0.04; Fx.secouer(10); } }
+    t.vus.add(m); blesser(m, t.p, t.x - t.vx * 0.05, t.y - t.vy * 0.05, { recul: t.recul, etourdit: t.etourdit, effets: t.effets }); if (t.grosse) Fx.entaille(m.x, m.y, 60, 300, t.a, '255,225,110', 0.2); if (t.vus.size >= t.perce) t.reste = 0;
+  }
+  for (const d of decor) if (d.vie > 0 && dist(t, d) < t.r + (d.r || 14)) { casser(d); if (!d.herbe && !t.grosse) t.reste = 0; }
+  if (!dedans(t.x, t.y, true)) t.reste = Math.min(t.reste, 0.06);
+}
+function pluieFleches(c) {
+  const h = heros, p = { x: c ? c.x : h.x + Math.cos(h.angle) * 380, y: c ? c.y : h.y + Math.sin(h.angle) * 270, r: 20 }; garder(p); h.sort = 'chene'; h.tSort = 0; h.invul = 0.9;
+  pluies.push({ src: 'ultime', p: PLUIE.puissance, x: p.x, y: p.y, r: PLUIE.rayon * ampleur(), t: 0, tic: 0.45, L: Array.from({ length: 46 }, () => ({ a: al(0, TAU), q: Math.sqrt(Math.random()), t: al(0, 1) })) });
+  Son.jouer('vague'); Fx.colonne(h.x, h.y, 90, 900, '200,255,110', 0.8); Fx.braises(h.x, h.y, 80, 30, '200,255,110'); Fx.flash(0.35, '230,255,170'); ralenti = 0.3;
+}
+function majArc(dt) {
+  for (const q of pieges) { q.t += dt; q.tic -= dt; if (q.tic > 0) continue; q.tic = 0.5; source = 'ronces'; for (const m of [...monstres]) if (!m.mort && m.apparition <= 0 && H(m.x - q.x, (m.y - q.y) * PERSPECTIVE) < q.r + m.r * 0.5) { if (!m.c.boss) m.pris = Math.max(m.pris, 0.6); blesser(m, POUVOIRS.ronces.puissance, m.x, m.y, {}); } }
+  pieges = pieges.filter(q => q.t < POUVOIRS.ronces.duree);
+  for (const q of pluies) {
+    q.t += dt; let c = null, d = 900; for (const m of monstres) if (!m.mort && m.apparition <= 0 && dist(m, q) < d) { d = dist(m, q); c = m; } if (c && d > 30) { q.x += (c.x - q.x) / d * PLUIE.suivi * dt; q.y += (c.y - q.y) / d * PLUIE.suivi * dt; }
+    q.tic -= dt; if (q.tic > 0) continue; q.tic += PLUIE.pas; source = q.src; frapper(q.x, q.y, q.r, 0, 360, q.p, { recul: 40 }); Fx.secouer(6); Son.jouer('coup');
+    for (let i = 0; i < 4; i++) { const a = al(0, TAU), k = Math.sqrt(Math.random()) * q.r, X = q.x + Math.cos(a) * k, Y = q.y + Math.sin(a) * k / PERSPECTIVE; Fx.onde(X, Y, 80, '255,220,90', 0.3, 12); Fx.cailloux(X, Y, 2, 260); Fx.etincelles(X, Y, 10, 4, '255,230,120', 380); }
+  }
+  pluies = pluies.filter(q => q.t < PLUIE.duree);
+}
+function dessinerPieges() { // au sol, sous les personnages
+  const im = img.p_ronces; for (const q of pieges) {
+    const k = Math.min(1, q.t / 0.16), a = Math.min(1, (POUVOIRS.ronces.duree - q.t) / 0.4), R = q.r * (1.25 - 0.25 * k); g.globalAlpha = 0.28 * a; g.fillStyle = '#3f7a10'; g.beginPath(); g.ellipse(q.x, q.y, R, R / PERSPECTIVE, 0, 0, TAU); g.fill(); g.globalAlpha = 0.9 * a; g.strokeStyle = '#c9ff5a'; g.lineWidth = 5; g.stroke();
+    g.globalAlpha = a; for (let i = 0; i < 7; i++) { const u = i / 7 * TAU + 0.4, d = i ? 0.66 * R : 0, X = q.x + Math.cos(u) * d, Y = q.y + Math.sin(u) * d / PERSPECTIVE, w = R * (i ? 0.62 : 0.85) * k, h = w * im.height / im.width; g.drawImage(im, X - w / 2, Y - h * 0.6, w, h); }
+    g.globalAlpha = 1;
+  }
+  for (const q of pluies) { const p = 0.5 + 0.5 * Math.sin(temps * 14); g.globalAlpha = 0.2; g.fillStyle = '#ffe27a'; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r / PERSPECTIVE, 0, 0, TAU); g.fill(); g.globalAlpha = 0.6 + 0.3 * p; g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.stroke(); g.globalAlpha = 1; }
+}
+function dessinerPluies() {
+  const im = img.p_fleche; for (const q of pluies) for (const f of q.L) {
+    const u = (f.t + q.t * 2.6) % 1, n = Math.floor(f.t + q.t * 2.6), a = f.a + n * 2.4, X = q.x + Math.cos(a) * f.q * q.r, Y = q.y + Math.sin(a) * f.q * q.r / PERSPECTIVE, z = (1 - Math.min(1, u / 0.6)) * 900; if (q.t < 0.2 && u > 0.6) continue;
+    g.save(); g.translate(X + z * 0.22, Y - z); g.rotate(Math.PI / 2 + 0.22); g.globalAlpha = u > 0.6 ? (1 - u) / 0.4 : 1; if (u < 0.6) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,220,90,.35)'; g.fillRect(-230, -5, 200, 10); g.globalCompositeOperation = 'source-over'; } g.drawImage(im, -112, -22, 120, 120 * im.height / im.width); g.restore();
+  }
+}
+function dessinerFleche(t) {
+  const feu = t.effets && acquis.brulant, im = img[feu ? 'i_fleche_feu' : t.effets && acquis.gros > 1 ? 'i_fleche_or' : 'p_fleche'], w = (t.grosse ? 205 : 118) * (t.taille || 1), h = w * im.height / im.width, c = feu ? '255,150,50' : t.effets && acquis.sang ? '255,110,110' : t.grosse ? '255,215,80' : '190,255,100', L = Math.min(1, t.t / 0.1) * (t.grosse ? 360 : 190); if (!t.grosse) ombre(t.x, t.y, 18, 0.25);
+  g.save(); g.translate(t.x, t.y - t.z); g.rotate(t.a); g.globalCompositeOperation = 'lighter'; const d = g.createLinearGradient(-L, 0, 0, 0); d.addColorStop(0, `rgba(${c},0)`); d.addColorStop(1, `rgba(${c},.85)`); g.fillStyle = d; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -h * 0.42); g.lineTo(0, h * 0.42); g.fill(); g.globalCompositeOperation = 'source-over'; g.drawImage(im, -w * 0.7, -h / 2, w, h); g.restore();
+  g.globalCompositeOperation = 'lighter'; Fx.lueur(g, t.x + Math.cos(t.a) * w * 0.25, t.y - t.z + Math.sin(t.a) * w * 0.25, t.grosse ? 95 : 48, c, 0.7);
+}
+function dessinerLame(t) { // lame de feuille : verte, en rotation
+  if (t.dessin) { const f = img[t.dessin], h = 92, w = h * f.width / f.height; ombre(t.x, t.y, 14, 0.25); g.save(); g.translate(t.x, t.y - t.z); g.rotate(Math.atan2(t.vy, t.vx) + Math.PI / 2); g.drawImage(f, -w / 2, -h / 2, w, h); g.restore(); return; }
+  const r = t.r * 1.15; ombre(t.x, t.y, 14, 0.25); g.save(); g.translate(t.x, t.y - t.z); g.rotate(t.t * 16 + t.vx * 0.01); g.fillStyle = t.src === 'automne' ? '#ff8a1f' : '#8fe03a'; g.strokeStyle = t.src === 'automne' ? '#7a2c08' : '#2f6a12'; g.lineWidth = 4; g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.75, r, 0); g.quadraticCurveTo(0, r * 0.75, -r, 0); g.stroke(); g.fill(); g.strokeStyle = 'rgba(255,255,220,.85)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-r * 0.8, 0); g.lineTo(r * 0.8, 0); g.stroke(); g.restore();
+  g.globalCompositeOperation = 'lighter'; Fx.lueur(g, t.x, t.y - t.z, 62, t.src === 'automne' ? '255,150,40' : '150,255,70', 0.6);
+}
+
+// ================= Bâton fleuri =================
+let totems = [], floraisons = []; const PETALES = ['#4aa3ff', '#2a62e8', '#bfe4ff', '#ffd23f'], BLEU = '110,190,255';
+function lancerRosee(x, y, a, p, eclat, o = {}) { tirs.push(Object.assign({ k: 'rosee', src: 'base', p, eclat, x, y, z: 70, a, v: 880, vx: Math.cos(a) * 880, vy: Math.sin(a) * 880 / PERSPECTIVE, reste: 1.15, r: 26, t: 0, recul: 140 }, o)); }
+function volerRosee(t) {
+  if (Math.random() < (t.grosse ? 0.9 : 0.5)) Fx.braises(t.x, t.y - t.z, 10, 1, BLEU);
+  let c = null, d = 620; for (const m of monstres) if (!m.mort && m.apparition <= 0) { const q = dist(t, m); if (q < t.r + m.r) { eclaterRosee(t); return; } const b = Math.atan2((m.y - t.y) * PERSPECTIVE, m.x - t.x), e = Math.abs(Math.atan2(Math.sin(b - t.a), Math.cos(b - t.a))); if (q < d && e < 1.5) { d = q; c = b; } }
+  if (c !== null) { const e = Math.atan2(Math.sin(c - t.a), Math.cos(c - t.a)); t.a += borne(e, -0.13, 0.13); t.vx = Math.cos(t.a) * t.v; t.vy = Math.sin(t.a) * t.v / PERSPECTIVE; }
+  if (t.reste <= 0 || !dedans(t.x, t.y)) eclaterRosee(t);
+}
+function eclaterRosee(t) {
+  const r = t.eclat * ampleur() * talent('zoneMagie'); t.reste = 0; source = t.src; frapper(t.x, t.y, r, 0, 360, t.p, { recul: t.recul, effets: t.effets }); if (t.effets && acquis.orbefoudre) { const c = monstres.filter(m => !m.mort && m.apparition <= 0 && dist(m, t) < r + m.r).sort((a, b) => dist(a, t) - dist(b, t))[0]; ricocher(c || { x: t.x, y: t.y, h: 60 }, t.p * EFFETS.foudre); }
+  Fx.boule(t.x, t.y, t.z * 0.6, r * 0.8, BLEU, 0.24); Fx.onde(t.x, t.y, r, '150,215,255', 0.35, t.grosse ? 26 : 14); Fx.feuilles(t.x, t.y, 40, t.grosse ? 18 : 5, t.grosse ? 420 : 260, PETALES); Son.jouer(t.grosse ? 'cristal' : 'touche');
+  if (t.grosse) { Fx.secouer(11); arret = 0.04; Fx.onde(t.x, t.y, r * 0.6, '255,235,150', 0.4, 16); }
+}
+function planterTotem() {
+  const h = heros, r = TOTEM.rayon * ampleur(); if (totems.length >= 1 + talent('totemPlus')) totems.shift(); totems.push({ x: h.x + h.dir * 62, y: h.y + 4, r, t: 0, tic: 0.35 });
+  source = 'totem'; frapper(h.x, h.y, r, 0, 360, TOTEM.choc, { recul: 380, etourdit: TOTEM.etourdit });
+  Son.jouer('racines'); Son.jouer('cristal'); Fx.onde(h.x, h.y, r * 1.1, BLEU, 0.55, 40); Fx.onde(h.x, h.y, r * 0.6, '255,235,150', 0.4, 20); Fx.colonne(h.x + h.dir * 62, h.y, 80, 620, BLEU, 0.7); Fx.feuilles(h.x, h.y, 20, 30, 520, PETALES); Fx.cailloux(h.x, h.y, 10, 380); Fx.secouer(15); arret = 0.05;
+}
+function grandeFloraison() {
+  const h = heros; h.sort = 'chene'; h.tSort = 0; h.invul = 1.2; floraisons.push({ x: h.x, y: h.y, t: 0, n: 0 });
+  Son.jouer('vague'); Fx.colonne(h.x, h.y, 100, 900, BLEU, 0.9); Fx.braises(h.x, h.y, 80, 30, BLEU); Fx.flash(0.3, '190,225,255'); ralenti = 0.3;
+}
+function majFleurs(dt) {
+  for (const q of totems) {
+    q.t += dt; q.tic -= dt * cadence(); if (q.tic > 0) continue; q.tic = TOTEM.pas; q.bat = 0.25;
+    const L = monstres.filter(m => !m.mort && m.apparition <= 0 && dist(m, q) < TOTEM.portee).sort((a, b) => dist(a, q) - dist(b, q));
+    for (const m of L.slice(0, TOTEM.tirs)) lancerRosee(q.x, q.y, Math.atan2((m.y - q.y) * PERSPECTIVE, m.x - q.x), TOTEM.puissance, TOTEM.eclat, { src: 'totem', z: 118 });
+    if (dist(heros, q) < q.r && heros.vie > 0 && heros.vie < heros.vieMax) { soigner(heros.vieMax * TOTEM.soin, 'fleurs'); Fx.braises(heros.x, heros.y - 30, 40, 5, '140,255,160'); }
+  }
+  for (const q of totems) q.bat = Math.max(0, (q.bat || 0) - dt); totems = totems.filter(q => q.t < TOTEM.duree);
+  for (const q of floraisons) {
+    q.t += dt; q.x = heros.x; q.y = heros.y; const V = FLORAISON.vagues[q.n]; if (!V || q.t < V[0]) continue; q.n++; const r = V[1] * ampleur(); source = 'ultime';
+    frapper(q.x, q.y, r, 0, 360, FLORAISON.puissance, { recul: 460, etourdit: FLORAISON.etourdit }); soigner(heros.vieMax * FLORAISON.soin, 'fleurs');
+    Son.jouer('gros'); Son.jouer('cristal'); Fx.secouer(20); Fx.coupDeZoom(0.05); arret = 0.05; Fx.boule(q.x, q.y, 40, r * 0.55, BLEU, 0.35); Fx.onde(q.x, q.y, r, BLEU, 0.55, 46); Fx.onde(q.x, q.y, r * 0.7, '255,235,150', 0.45, 22); Fx.feuilles(q.x, q.y, 40, 40, 900, PETALES); Fx.etincelles(q.x, q.y, 60, 20, '190,225,255', 700);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + q.n; Fx.colonne(q.x + Math.cos(a) * r * 0.75, q.y + Math.sin(a) * r * 0.75 / PERSPECTIVE, 34, 360, i % 2 ? BLEU : '255,225,130', 0.55); }
+  }
+  floraisons = floraisons.filter(q => q.t < FLORAISON.duree);
+}
+function dessinerFloraisons() { // au sol : cercles de soin des totems et lotus géant
+  for (const q of totems) { const a = Math.min(1, q.t / 0.2, (TOTEM.duree - q.t) / 0.4); g.globalAlpha = 0.16 * a; g.fillStyle = '#5fb4ff'; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r / PERSPECTIVE, 0, 0, TAU); g.fill(); g.globalAlpha = 0.8 * a; g.strokeStyle = '#d8f0ff'; g.lineWidth = 5; g.setLineDash([34, 20]); g.lineDashOffset = -temps * 60; g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+  for (const q of floraisons) {
+    const im = img.p_lotus, V = FLORAISON.vagues, u = Math.min(1, q.t / V[0][0]), k = (0.35 + 0.65 * u) * (1 + 0.2 * q.n) * (1 + 0.05 * Math.sin(q.t * 18)), a = Math.min(1, q.t / 0.12, (FLORAISON.duree - q.t) / 0.35), w = 640 * k * ampleur(), h = w * im.height / im.width;
+    g.globalCompositeOperation = 'lighter'; Fx.lueur(g, q.x, q.y, w * 0.75, BLEU, 0.6 * a); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a; g.drawImage(im, q.x - w / 2, q.y - h * 0.56, w, h); g.globalAlpha = 1;
+  }
+}
+function dessinerTotem(q) {
+  const im = img.p_totem, k = Math.min(1, q.t / 0.18), f = Math.min(1, (TOTEM.duree - q.t) / 0.3), h = 185 * (1 + 0.5 * (q.bat || 0)), w = 185 * im.width / im.height; ombre(q.x, q.y, 48, 0.4); sprite(im, q.x, q.y + 10, w, h * k * f, 0.5, false);
+  g.globalCompositeOperation = 'lighter'; Fx.lueur(g, q.x, q.y - h * 0.78 * k * f, 90 + 180 * (q.bat || 0), BLEU, 0.55 * f); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+function dessinerRosee(t) {
+  const im = img.p_rosee, w = (t.grosse ? 104 : 56) * (t.taille || 1) * Math.min(1, 0.5 + t.t * 6), Y = t.y - t.z; ombre(t.x, t.y, w * 0.3, 0.25); const L = t.grosse ? 230 : 130, a = Math.atan2(t.vy, t.vx);
+  g.save(); g.translate(t.x, Y); g.rotate(a); g.globalCompositeOperation = 'lighter'; const d = g.createLinearGradient(-L, 0, 0, 0); d.addColorStop(0, `rgba(${BLEU},0)`); d.addColorStop(1, `rgba(${BLEU},.8)`); g.fillStyle = d; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -w * 0.42); g.lineTo(0, w * 0.42); g.fill(); g.globalCompositeOperation = 'source-over'; g.rotate(t.t * 8); g.drawImage(im, -w / 2, -w / 2, w, w * im.height / im.width); g.restore();
+  g.globalCompositeOperation = 'lighter'; Fx.lueur(g, t.x, Y, w * 0.95, t.effets && acquis.orbefeu ? '255,130,40' : t.effets && acquis.orbefoudre ? '200,190,255' : BLEU, 0.6);
+}
+const ULTIMES = { arc: pluieFleches, baton: grandeFloraison }; // celui de Tête de Bûche est dans jeu.js
+
+// ================= Armes de départ =================
+// Elles attaquent toutes seules, au rythme de leur délai. « Coup de géant » les grossit, et les effets de classe s'y ajoutent.
+let reparation = []; // secondes avant qu'un bouclier tournant resserve
+const grossir = () => bonus('gros'), forceGros = () => 1 + 0.15 * (acquis.gros || 0), resistance = () => talent('armure') * DEPARTS[monArme].resiste * bonus('cuir');
+function gesticuler(a, pose, d) { const h = heros; if (h.sort || h.roule > 0) return; h.geste = pose; h.tGeste = d; h.angle = a; if (Math.abs(Math.cos(a)) > 0.12) h.dir = Math.cos(a) < 0 ? -1 : 1; }
+const plusProche = r => proche(r).sort((a, b) => dist(a, heros) - dist(b, heros))[0];
+function balayer(l, p) {
+  const h = heros, A = ARMES.hache, r = A.rayon(l) * ampleur() * grossir() * talent('orbite'), c = plusProche(r + 60); if (!c) { minuteurs.hache = 0.1; return; }
+  const a = Math.atan2(c.y - h.y, c.x - h.x), s = (A.sens = -(A.sens || 1)), o = A.angle * Math.PI / 180; gesticuler(a, s > 0 ? 'a_fin' : 'h_hit', 0.22);
+  const n = frapper(h.x, h.y, r, a, A.angle, p * forceGros(), { recul: 330, effets: true }); coupsHache.push({ a0: a - o / 2 * s, a1: a + o / 2 * s, r, t: 0 });
+  Fx.arc({ suit: h, haut: 58, r: r * 0.95, plat: 0.66, a0: a - o / 2 * s, a1: a + o / 2 * s, trace: 0.13, d: 0.32, c: '255,196,50' }); Son.jouer('coup'); if (n) { Son.jouer('touche'); Fx.secouer(Math.min(9, 3 + n)); arret = Math.max(arret, 0.018); }
+}
+function tirerArc(l, p) {
+  const h = heros, A = ARMES.arc, c = plusProche(900); if (!c) { minuteurs.arc = 0.1; return; }
+  const a = Math.atan2(c.y - h.y, c.x - h.x), n = A.n(l), k = grossir(); gesticuler(a, 'c_tir', 0.16);
+  for (let i = 0; i < n; i++) tirerFleche(a + (i - (n - 1) / 2) * A.ouv, p * forceGros(), { src: 'arc', perce: A.perce + Math.floor(l / 3), r: 30 * k, taille: k, effets: true }); Son.jouer('coup'); Fx.boule(h.x + Math.cos(a) * 70, h.y + Math.sin(a) * 46, 62, 60, '255,225,110', 0.14);
+}
+function lancerOrbe(l, p) {
+  const h = heros, A = ARMES.baguette, L = proche(850).sort((a, b) => dist(a, h) - dist(b, h)); if (!L.length) { minuteurs.baguette = 0.1; return; } const n = A.n(l), k = grossir(), a0 = Math.atan2(L[0].y - h.y, L[0].x - h.x); gesticuler(a0, 'c_tir', 0.18);
+  for (let i = 0; i < n; i++) { const c = L[i % L.length], a = Math.atan2((c.y - h.y) * PERSPECTIVE, c.x - h.x) + (i - (n - 1) / 2) * 0.22; lancerRosee(h.x + Math.cos(a) * 80, h.y + Math.sin(a) * 50, a, p * forceGros(), A.eclat * k, { src: 'baguette', r: 26 * k, taille: k, effets: true }); } Son.jouer('coup');
+}
+// Effets de classe posés par l'arme de départ. v = dégâts du coup
+function poserEffets(m, v) {
+  const q = k => acquis[k] || 0, plaies = 1 + talent('plaies');
+  if (q('sang')) { m.sang = { t: 4, v: Math.min((m.sang ? m.sang.v : 0) + v * EFFETS.sang * q('sang') * plaies, v * EFFETS.sang * q('sang') * plaies * 4), s: source }; Fx.etincelles(m.x, m.y, m.h * 0.5, 4, '255,60,70', 260); }
+  if (q('poison')) m.poison = { t: 5, v: v * EFFETS.poison * q('poison') * plaies, s: source };
+  const f = q('brulant') + q('orbefeu'); if (f) { enflammer(m, v * EFFETS.feu * f * talent('brulure')); if (q('brulant')) { const o = monstres.find(o => o !== m && !o.mort && o.apparition <= 0 && !o.flamme && dist(o, m) < 170); if (o) enflammer(o, v * EFFETS.feu * f * talent('brulure') * 0.6); } }
+  if (q('orbeglace')) { m.gel = Math.max(m.gel || 0, m.c.boss ? 0.8 : 1.6); Fx.glace(m.x, m.y, m.r * 1.1, 3, 0.5); }
+}
+function enflammer(m, v) { m.flamme = { t: 3, v, s: source }; Fx.flamme(m.x, m.y - m.z - m.h * 0.3, m.r * 0.5, 2, 26); }
+function ricocher(m, v) { // orbe électrique : l'éclair saute de voisin en voisin
+  const n = acquis.orbefoudre || 0; if (!n) return; const s = source; let a = m; const V = new Set([m]);
+  for (let i = 0; i < 1 + n; i++) { let b = null, d = 340; for (const o of monstres) if (!o.mort && o.apparition <= 0 && !V.has(o) && dist(o, a) < d) { d = dist(o, a); b = o; } if (!b) break; V.add(b); Fx.foudre(a.x, a.y - a.h * 0.45, b.x, b.y - b.h * 0.45, '190,220,255', 0.26); a = b; source = s; blesser(b, v, b.x, b.y, {}); }
+  Son.jouer('eclair');
+}
+const COULEURS_EFFETS = { sang: ['#ff5a68', '255,60,70'], poison: ['#a6ff3d', '150,255,60'], flamme: ['#ffa04a', '255,140,40'] };
+function majEffets(m, dt) { // faux si le monstre vient de mourir de ses blessures
+  for (const k in COULEURS_EFFETS) {
+    const q = m[k]; if (!q) continue; q.t -= dt; q.tic = (q.tic ?? 0.5) - dt; if (Math.random() < 0.12) { if (k === 'flamme') Fx.flamme(m.x, m.y - m.z - m.h * 0.35, m.r * 0.6, 1, 24); else Fx.braises(m.x, m.y - m.h * 0.4, m.r * 0.6, 1, COULEURS_EFFETS[k][1]); }
+    if (q.tic <= 0) { q.tic += 0.5; const v = Math.round(q.v * (m.garde ? MONSTRES.cartox.garde.reduit : 1)); source = q.s; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; if (Math.random() < 0.5) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: COULEURS_EFFETS[k][0], d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } }
+    if (q.t <= 0) m[k] = null;
+  }
+  return true;
+}
+const affaibli = qui => { const t = qui.split(':')[0]; let d = 1e9, c = null; for (const m of monstres) if (m.type === t && dist(m, heros) < d) { d = dist(m, heros); c = m; } return !!(c && c.poison); };
+// Un bouclier tournant arrête le coup, puis se répare
+function pareBouclier() {
+  const l = niveauArme('boucliers'); if (!l) return false; const n = ARMES.boucliers.n(l), i = Array.from({ length: n }, (_, j) => j).find(j => !(reparation[j] > 0)); if (i === undefined) return false;
+  reparation[i] = ARMES.boucliers.repare(l) / talent('bouclierVite'); const h = heros, p = positionsArmes().find(q => q.k === 'boucliers' && q.i === i) || h; h.invul = 0.45; Son.jouer('cristal'); Fx.onde(p.x, p.y, 130, '150,255,160', 0.4, 26); Fx.etincelles(p.x, p.y, 56, 18, '200,255,190', 480); Fx.texte('Bloqué !', h.x, h.y - 160, { r: 34, c: '#a8ffc4', d: 0.8 }); return true;
+}
+let coupsHache = [];
+function dessinerHache() { // la hache suit son balayage
+  for (const c of coupsHache) { const u = Math.min(1, c.t / 0.17), a = c.a0 + (c.a1 - c.a0) * u, f = img.i_hache, h = heros, w = c.r * 0.62, q = c.r * 0.62; g.save(); g.globalAlpha = c.t > 0.17 ? Math.max(0, 1 - (c.t - 0.17) / 0.08) : 1; g.translate(h.x + Math.cos(a) * q, h.y - 58 + Math.sin(a) * q * 0.66); g.rotate(Math.atan2(Math.sin(a) * 0.66, Math.cos(a)) + Math.PI / 4); g.drawImage(f, -w / 2, -w * f.height / f.width / 2, w, w * f.height / f.width); g.restore(); }
+}
+function majDepart(dt) { for (const c of coupsHache) c.t += dt; coupsHache = coupsHache.filter(c => c.t < 0.25); for (let i = 0; i < reparation.length; i++) if (reparation[i] > 0 && (reparation[i] -= dt) <= 0) { Son.jouer('gland'); } }
+
+// ================= Pouvoirs de l'arbre =================
+// Ils se lancent tout seuls, dès que la compétence est prise et qu'un monstre est à portée
+let attentes = {};
+function chargerSeve(n) { if (combat && !heros.mort) heros.seve = Math.min(100, heros.seve + n * talent('seveVite')); }
+// Bonus de l'arbre qui dépendent de la cible ou de la vie du chat
+function coupTalent(m) {
+  let k = 1; if (m.vie < m.vieMax * 0.3) k += talent('achever'); if (heros.vie > heros.vieMax * 0.7) k += talent('serein');
+  if (familleDe(source) === 'distance' && dist(m, heros) > LOIN) k += talent('loin');
+  if (ARMES[source] && (ARMES[source].tours || ARMES[source].auto) && Math.random() < talent('etourdir')) m.etourdi = Math.max(m.etourdi, m.c.boss ? 0.2 : 0.9);
+  return k;
+}
+function poserRonces(x, y) { pieges.push({ x, y, r: POUVOIRS.ronces.rayon * ampleur(), t: 0, tic: 0.1 }); Son.jouer('racines'); Fx.onde(x, y, 180, '170,240,80', 0.4, 20); }
+// Pendant la roulade : Cartox perd sa protection, et avec la compétence le chat renverse tout
+function percuter() {
+  const h = heros, b = talent('belier');
+  for (const m of [...monstres]) if (!m.mort && m.apparition <= 0 && !h.percutes.has(m) && dist(m, h) < m.r + 62) {
+    h.percutes.add(m);
+    if (m.type === 'cartox') { m.etourdi = 3; m.arme = 0; if (m.zone) m.zone.fini = true; Fx.texte('Protection cassée !', m.x, m.y - m.h, { r: 38, c: '#9dff5a', d: 1.2, vx: 0 }); Fx.onde(m.x, m.y, 240, '90,190,255', 0.5, 34); Son.jouer('gros'); Fx.secouer(10); }
+    if (b) { source = 'belier'; blesser(m, POUVOIRS.belier.puissance * b, h.x, h.y, { recul: 620 }); Son.jouer('touche'); }
+  }
+}
+function briserBouclier() { const h = heros; h.bouclier = false; attentes.bouclier = POUVOIRS.bouclier.delai / talent('bouclierVite'); h.invul = 0.7; Son.jouer('cristal'); Fx.onde(h.x, h.y, 220, '150,255,190', 0.45, 34); Fx.etincelles(h.x, h.y, 60, 24, '190,255,210', 560); Fx.texte('Bloqué !', h.x, h.y - 160, { r: 38, c: '#a8ffc4', d: 0.9 }); }
+const LANCERS = {
+  seisme() {
+    const S = POUVOIRS.seisme, h = heros, r = S.rayon * ampleur(); if (!proche(r).length) return 0; source = 'seisme'; frapper(h.x, h.y, r, 0, 360, S.puissance, { recul: 480, etourdit: S.etourdit });
+    Son.jouer('enorme'); Fx.boule(h.x, h.y, 30, r * 0.8, '255,190,40', 0.4); Fx.fissure(h.x, h.y, r * 0.9); Fx.onde(h.x, h.y, r * 1.1, '255,170,40', 0.6, 46); Fx.cailloux(h.x, h.y, 26, 620); Fx.fumee(h.x, h.y, 16, '205,184,130', 60, 560); Fx.secouer(17); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; Fx.colonne(h.x + Math.cos(a) * r * 0.6, h.y + Math.sin(a) * r * 0.4, 32, 320, '255,186,60', 0.55); }
+    return S.delai / talent('seismeVite');
+  },
+  volee() {
+    const V = POUVOIRS.volee, h = heros, c = proche(900).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (!c) return 0; const a = Math.atan2(c.y - h.y, c.x - h.x), n = V.n + talent('voleePlus') + talent('projectile');
+    for (let i = 0; i < n; i++) tirerFleche(a + (i - (n - 1) / 2) * V.ouv, V.puissance, { src: 'volee', perce: V.perce }); Son.jouer('lancer'); Fx.boule(h.x + Math.cos(a) * 70, h.y + Math.sin(a) * 46, 62, 110, '255,225,110', 0.16); return V.delai / talent('vif_distance');
+  },
+  pluie() {
+    const P = POUVOIRS.pluie, L = proche(900); if (!L.length) return 0; const c = L[Math.floor(Math.random() * L.length)];
+    pluies.push({ src: 'pluie', p: P.puissance, x: c.x, y: c.y, r: P.rayon * ampleur(), t: 0, tic: 0.45, L: Array.from({ length: 30 }, () => ({ a: al(0, TAU), q: Math.sqrt(Math.random()), t: al(0, 1) })) }); Son.jouer('vague'); return P.delai / talent('vif_distance');
+  },
+  totem() { if (!proche(700).length) return 0; planterTotem(); return POUVOIRS.totem.delai / talent('vif_magie'); },
+  orbes() {
+    const O = POUVOIRS.orbes, h = heros, L = proche(800).sort((a, b) => dist(a, h) - dist(b, h)); if (!L.length) return 0; const n = O.n + talent('orbesPlus');
+    for (let i = 0; i < n; i++) { const c = L[i % L.length], a = Math.atan2((c.y - h.y) * PERSPECTIVE, c.x - h.x) + (i - (n - 1) / 2) * 0.3; lancerRosee(h.x + Math.cos(a) * 60, h.y + Math.sin(a) * 40, a, O.puissance, O.eclat, { src: 'orbes' }); } Son.jouer('coup'); return O.delai / talent('vif_magie');
+  },
+};
+function majPouvoirs(dt) {
+  if (!combat) return; const h = heros; chargerSeve(HEROS.seve.temps * dt);
+  for (const k in LANCERS) if (talent(k)) { attentes[k] = (attentes[k] ?? 1) - dt * cadence(); if (attentes[k] <= 0) attentes[k] = LANCERS[k]() || 0.3; }
+  if (talent('bouclier') && !h.bouclier) { attentes.bouclier = (attentes.bouclier ?? 0) - dt; if (attentes.bouclier <= 0) { h.bouclier = true; Son.jouer('gland'); Fx.onde(h.x, h.y, 150, '150,255,190', 0.4, 18); } }
+}
+function dessinerBouclier() { // bulle verte autour du chat
+  const h = heros; if (!h.bouclier || h.mort) return; const y = h.y - 62 - h.z, r = 92 + 3 * Math.sin(temps * 5), d = g.createRadialGradient(h.x, y, r * 0.55, h.x, y, r); d.addColorStop(0, 'rgba(150,255,190,0)'); d.addColorStop(1, 'rgba(150,255,190,.5)');
+  g.fillStyle = d; g.beginPath(); g.arc(h.x, y, r, 0, TAU); g.fill(); g.strokeStyle = 'rgba(225,255,235,.95)'; g.lineWidth = 4; g.stroke(); g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(h.x, y, r * 0.84, -2.5, -1.8); g.stroke();
+}
+
+// ================= Fin de partie =================
+const gagnes = () => enPoints(niveauChat - 1); // tous les niveaux gagnés, même quand le chat tombe
+function terminer(garde, titre, texte, fin) { fermerManche(); garderPartie(fin); memoire.total += garde; memoire.vague = Math.max(memoire.vague, faille * FAILLE.manches + vague); memoire.parties++; garderMemoire(); etat = 'perdu'; Son.pause(false); Son.fond('titre'); Son.danger(false); ouvrirBilan(titre, texte, garde, fin); }
+const bilan = () => `${faille ? nomFaille(faille) + ', manche' : 'Manche'} ${Math.min(vague, FAILLE.manches)}, niveau ${niveauChat}, ${nombre(tues)} monstres balayés.`;
+function finir() { terminer(gagnes(), 'Le chat fait la sieste', bilan(), 'mort'); }
+// Les 25 manches sont passées : tous les points, une prime, et la Faille suivante s'ouvre
+function terminerJeu() {
+  const n = enPoints(niveauChat - 1 + FAILLE.prime), f = faille + 1, nouvelle = f > failleOuverte();
+  terminer(n, faille ? `${nomFaille(faille)} terminée` : 'Jeu terminé', `${nouvelle ? `La ${nomFaille(f)} est ouverte : tu repars de la manche 1 avec ton arbre, face à des ennemis plus forts, et chaque niveau rapporte ${f + 1} points.` : bilan()}`, 'victoire');
+  if (nouvelle) garderDepart(null); Son.jouer('victoire');
+}
+// Peau de ronces : frappe autour du chat quand il est blessé
+function riposter() { const h = heros, p = talent('epines') + (acquis.epines || 0) * BONUS.epines.plus, r = 260 * ampleur(); if (!p) return; const s = source; source = 'epines'; Fx.onde(h.x, h.y, r, '170,240,80', 0.4, 26); for (let i = 0; i < 6; i++) Fx.racine(h.x + Math.cos(i * 1.05) * r * 0.6, h.y + Math.sin(i * 1.05) * r * 0.4, 32, 0.6); frapper(h.x, h.y, r, 0, 360, p, { recul: 420 }); source = s; }
+function secondeVie() { if (vies < 1) return false; vies--; const h = heros; soigner(h.vieMax); h.invul = 2.5; Fx.boule(h.x, h.y, 60, 560, '140,255,120', 0.6); Fx.colonne(h.x, h.y, 140, 900, '140,255,120', 1.2); source = 'seconde'; frapper(h.x, h.y, 600, 0, 360, 6, { recul: 1200 }); annoncer('Seconde vie', 2); Son.jouer('victoire'); return true; }
+
+// ================= Écrans et menus =================
+function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
+function pause() { if (etat !== 'jeu') return; etat = 'pause'; Son.pause(true); panneau('Pause', 'La horde attend.', 'Reprendre', true); }
+function reprendre() { etat = 'jeu'; $('ecran').hidden = $('choix').hidden = $('arbre').hidden = $('bilan').hidden = $('armurerie').hidden = true; if (document.activeElement) document.activeElement.blur(); Son.pause(false); }
+$('jouer').addEventListener('click', () => { Son.demarrer(); if (etat === 'pause') reprendre(); else if (etat === 'perdu' || etat === 'titre') choisirArme(); });
+// Même navigation partout, au clavier comme à la manette : flèches ou croix, Entrée ou ✕
+$('rejouer').addEventListener('click', () => { if (performance.now() < verrouArbre) return; Son.demarrer(); choisirArme(); });
+for (const i of ['depart', 'depart2']) $(i).addEventListener('click', () => { garderDepart((departChoisi() + 1) % (failleOuverte() + 1)); Son.jouer('gland'); });
+const nommerMusique = () => { $('musique').textContent = `Musique : ${Son.musiqueActive() ? 'oui' : 'non'}`; };
+function basculerMusique() { const v = Son.basculerMusique(); nommerMusique(); if (etat === 'jeu') annoncer(v ? 'Musique activée' : 'Musique coupée', 1); }
+$('musique').addEventListener('click', () => { Son.demarrer(); basculerMusique(); }); nommerMusique();
+$('retour').addEventListener('click', fermerArbre); $('voirArbre').addEventListener('click', () => { Son.demarrer(); ouvrirArbre('Arbre de compétences', 'Tes compétences restent actives à chaque partie.'); });
+const boutonsMenu = () => [...document.querySelectorAll('section:not([hidden]) button')].filter(b => !b.disabled && b.offsetParent);
+const FLECHES = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+function deplacer(d) { const B = boutonsMenu(), i = B.indexOf(document.activeElement); if (B.length) B[(i + d + B.length) % B.length].focus(); }
+function toucheMenu(c) {
+  if (!$('armurerie').hidden && c === 'Escape') { quitterArmurerie(); return true; }
+  if (!$('arbre').hidden) { if (c === 'Tab') { changerChemin(touches.ShiftLeft ? -1 : 1); return true; } if (FLECHES[c]) { viserBouton(...FLECHES[c]); return true; } if (c === 'Escape' && etat === 'titre') { fermerArbre(); return true; } }
+  if (c === 'Escape' && etat === 'pause') reprendre(); else if (etat === 'choix' && /^(Digit|Numpad)[1-4]$/.test(c)) prendre(+c.slice(-1) - 1);
+  else if (['ArrowLeft', 'ArrowUp', 'KeyA', 'KeyW'].includes(c)) deplacer(-1); else if (['ArrowRight', 'ArrowDown', 'KeyD', 'KeyS'].includes(c)) deplacer(1); else if (c === 'KeyP' || c === 'Enter' || c === 'Space') { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } else return false;
+  return true;
+}
+let stickMenu = 0;
+function manetteMenu(neuf, s) {
+  if (!$('armurerie').hidden) { if (neuf(1)) { quitterArmurerie(); return; } if (neuf(9)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); return; } }
+  if (!$('arbre').hidden) {
+    for (const [i, d] of [[14, [-1, 0]], [15, [1, 0]], [12, [0, -1]], [13, [0, 1]]]) if (neuf(i)) viserBouton(...d);
+    if (H(s[0], s[1]) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); if (Math.abs(s[0]) > Math.abs(s[1])) viserBouton(Math.sign(s[0]), 0); else viserBouton(0, Math.sign(s[1])); } } else stickMenu = 0;
+    if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else viserBouton(0, 1); } if (neuf(1) && etat === 'titre') fermerArbre(); if (neuf(4)) changerChemin(-1); if (neuf(5)) changerChemin(1); if (neuf(9)) $('rejouer').click(); return;
+  }
+  if (neuf(14) || neuf(12)) deplacer(-1); if (neuf(15) || neuf(13)) deplacer(1); const v = Math.abs(s[0]) > Math.abs(s[1]) ? s[0] : s[1]; if (Math.abs(v) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); deplacer(Math.sign(v)); } } else stickMenu = 0;
+  if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } if (neuf(9) && etat !== 'choix') { if (etat === 'pause') reprendre(); else if (!$('bilan').hidden) $('versArbre').click(); else $('jouer').click(); }
+}
+
+// ================= Interface de jeu =================
+function dessinerArmes(L, B, u) { // niveau, puissance, expérience, puis la grille des armes qui se remplit
+  const x = 20 * u, w = 214 * u, k = borne(xp / NIVEAUX.besoin(niveauChat), 0, 1);
+  ecrire(`Niv. ${niveauChat}`, x, 34 * u, 38 * u, '#ffe14d', 'left');
+  if (tactile) { const h = heros, q = borne(h.vieVue / h.vieMax, 0, 1); g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 59 * u, w + 6 * u, 31 * u, 12 * u); if (q > 0.05) { g.fillStyle = q < 0.3 ? '#ff4a35' : '#e2513f'; bande(x, 62 * u, w * q, 25 * u, 10 * u); } ecrire(`${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, x + w / 2, 75 * u, 19 * u); }
+  else { ecrire(nombre(puissanceVue), x, 74 * u, 29 * u, '#9dff5a', 'left'); g.font = `${29 * u}px "Lilita One", sans-serif`; const l = g.measureText(nombre(puissanceVue)).width; ecrire('puissance', x + l + 9 * u, 77 * u, 16 * u, '#d9ffa8', 'left'); }
+  g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 96 * u, w + 6 * u, 17 * u, 8 * u); if (k > 0.02) { g.fillStyle = '#ffd23f'; bande(x, 99 * u, w * k, 11 * u, 5 * u); }
+  const t = 48 * u, col = tactile && L > B ? 7 : 4, L2 = [...Object.keys(armes).map(a => [ARMES[a].img, armes[a], ARMES[a].nom, a, '#c98a1c', '#7a4208']), ...Object.keys(acquis).map(a => [BONUS[a].img, acquis[a], BONUS[a].nom, a, '#9a5bd0', '#4d2378'])];
+  L2.forEach(([im, n, , cle, c1, c2], i) => { const e = eclats[cle] || 0, X = x + t / 2 + (i % col) * (t + 7 * u), Y = 146 * u + Math.floor(i / col) * (t + 7 * u), z = t * (1 + e * 0.4); g.fillStyle = '#2b1a0c'; bande(X - z / 2 - 3 * u, Y - z / 2 - 3 * u, z + 6 * u, z + 6 * u, 10 * u); const d = g.createLinearGradient(0, Y - z / 2, 0, Y + z / 2); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; bande(X - z / 2, Y - z / 2, z, z, 8 * u); const I = img[im], q = z * 0.86 / Math.max(I.width, I.height); g.drawImage(I, X - I.width * q / 2, Y - I.height * q / 2, I.width * q, I.height * q); if (ARMES[cle] && ARMES[cle].img2) { const J = img[ARMES[cle].img2], r = z * 0.5 / Math.max(J.width, J.height); g.drawImage(J, X - z * 0.46, Y - z * 0.46, J.width * r, J.height * r); } ecrire(String(n), X + z * 0.34, Y + z * 0.32, 18 * u, '#fff'); if (e) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, X, Y, z * 1.4, '255,220,110', e); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
+}
+function dessinerMesures(L, B, u) { // les chiffres du chat : à droite de l'orbe de vie ; sur téléphone, sous le compteur de manche (la vie y a sa propre barre)
+  const h = heros, T = [['DPS', nombre(moyenne(mesures.degats)), '#ffd23f'], ['Soins / s', nombre(moyenne(mesures.soins)), '#9dff5a'], ['Résistance', `${Math.round((1 - resistance()) * 100)} %`, '#8fd8ff']];
+  if (tactile) { T.forEach(([nom, v, c], i) => { const X = L - 20 * u - 50, y = (122 + i * 25) * u; ecrire(v, X, y, 22 * u, c, 'right'); const l = g.measureText(v).width; ecrire(nom, X - l - 8 * u, y, 16 * u, '#ffe9a6', 'right'); }); return; }
+  T.push(['Vie', `${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, '#ff9c8a']); const e = L < 620, x = e ? 20 * u : 148 * u, y = B - (e ? 232 : 110) * u;
+  T.forEach(([nom, v, c], i) => { ecrire(nom, x, y + i * 27 * u, 17 * u, '#ffe9a6', 'left'); ecrire(v, x + 96 * u, y + i * 27 * u, 23 * u, c, 'left'); });
+}
+// Où en est la partie : « Carte 2/5 », ou « Faille niveau 1, carte 2/5 »
+const nomCarte = () => `${faille ? `${nomFaille(faille)}, carte` : 'Carte'} ${niveau % ARENES.length + 1}/${ARENES.length}`;
+function dessinerVague(L, B, u) {
+  const x = L - 20 * u - (tactile ? 50 : 0), b = monstres.some(m => m.c.boss || m.c.elite); g.font = `${24 * u}px "Lilita One", sans-serif`; const total = `/${FAILLE.manches}`, lt = g.measureText(total).width; ecrire(total, x, 38 * u, 24 * u, '#ffe9a6', 'right'); ecrire(`Manche ${Math.min(vague, FAILLE.manches)}`, x - lt - 3 * u, 34 * u, 38 * u, '#fff', 'right');
+  const reste = attente > 0 || finArene > 0 ? 0 : resteVague + monstres.length, W = 190 * u; ecrire(attente > 0 ? 'La horde arrive' : reste ? `Encore ${nombre(reste)}` : 'Terminée', x, 70 * u, 20 * u, '#ffe9a6', 'right'); g.fillStyle = '#2b1a0c'; bande(x - W - 3 * u, 84 * u, W + 6 * u, 13 * u, 6 * u); const q = borne(reste / Math.max(1, totalVague), 0, 1); if (q > 0.03) { g.fillStyle = '#ff7a3a'; bande(x - W * q, 87 * u, W * q, 7 * u, 3 * u); } if (!b && L > 620) ecrire(`${nomCarte()} : ${donjon.nom}`, L / 2, 28 * u, 20 * u, '#ffe9a6');
+}
+function ruban(L, B, u) { // bandeau de victoire
+  const b = banniere, k = borne(b.t / 0.22, 0, 1), a = borne((b.d - b.t) / 0.35, 0, 1), x = L / 2, y = B * 0.27, w = 330 * u * (0.4 + 0.6 * k), h = 48 * u; g.save(); g.globalAlpha = a; g.translate(x, y); g.lineJoin = 'round';
+  for (const s of [-1, 1]) { g.fillStyle = '#9c2a12'; g.beginPath(); g.moveTo(s * (w - 46 * u), h * 0.1); g.lineTo(s * (w + 70 * u), h * 0.1); g.lineTo(s * (w + 40 * u), h * 0.75); g.lineTo(s * (w + 70 * u), h * 1.4); g.lineTo(s * (w - 46 * u), h * 1.4); g.fill(); }
+  const d = g.createLinearGradient(0, -h, 0, h); d.addColorStop(0, '#ff8b3a'); d.addColorStop(1, '#d5421a'); g.fillStyle = d; g.strokeStyle = '#ffd66b'; g.lineWidth = 4 * u; g.beginPath(); g.moveTo(-w, -h * 0.8); g.quadraticCurveTo(0, -h * 1.15, w, -h * 0.8); g.lineTo(w, h); g.quadraticCurveTo(0, h * 0.65, -w, h); g.closePath(); g.fill(); g.stroke(); g.restore();
+  g.globalAlpha = a; ecrire(b.s, x, y - 14 * u, 54 * u * (1.5 - 0.5 * k), '#ffe88a'); ecrire(b.sous, x, y + 24 * u, 21 * u, '#fff'); g.globalAlpha = 1;
+}
+
+creerArbre(); brancherArbre(); creerArmurerie(); lireMemoire(); new Image().src = 'img/arbre_flou.webp';
+$('aide').hidden = memoire.parties > 0;
+charger().catch(e => { console.error(e); $('jouer').textContent = 'Images introuvables'; $('texte').textContent = 'Le chargement a échoué. Recharge la page pour réessayer.'; });
+
+// Accès pour les tests automatiques
+window.essai = { pas(dt, n = 1) { manuel = true; for (let i = 0; i < n; i++) avancer(dt); }, voir() { dessiner(); }, demander, touches, prendre, acheter, achetable, get etat() { return { etat, faille, vague, attente, finArene, passage, niveauChat, tues, choix, memoire, armes, acquis, puissance: puissance(), heros, monstres, chrono }; } };
