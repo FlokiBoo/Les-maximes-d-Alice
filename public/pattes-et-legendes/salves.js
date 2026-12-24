@@ -204,8 +204,8 @@ function montrerFusion() {
   if (!A) { e(R, 'p', '', choisies.length ? `Choisis l'arme à réunir avec ${ARMES[choisies[0]].nom}.` : 'Le résultat s\'affichera ici.'); return; }
   e(R, 'strong', '', A.nom); e(R, 'p', '', `${ARMES[a].nom} + ${ARMES[b].nom}, niv. ${Math.round((armes[a] + armes[b]) / 2)}`); e(R, 'p', '', `${A.texte} Dégâts +50\u00a0%.`); e(R, 'p', 'speciale', `Attaque spéciale : ${Speciale.modele(fusionDe2(...choisies)).nom}`);
 }
-function fermerForge(fusion) {
-  const depuis = forgeDepuis; $('forge').hidden = true; choix = null; etat = 'jeu'; if (fusion || !depuis) heros.invul = Math.max(heros.invul, 0.8); // ouvrir puis refuser ne protège pas if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
+function fermerForge(fusion) { // ouvrir soi-même puis refuser ne rend pas intouchable
+  const depuis = forgeDepuis; $('forge').hidden = true; choix = null; etat = 'jeu'; if (fusion || !depuis) heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
   forgeDepuis = null; if (depuis === 'pause' && !fusion) { pause(); return; }
   cartesGardees = null; if (aChoisir > 0) proposer(fusion || !L ? null : L.L, !!L && L.change);
 }
