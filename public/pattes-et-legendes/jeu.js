@@ -439,6 +439,9 @@ function affiche() {
 let cases = [];
 // Une case est ronde (x, y, r) ; avec w, c'est une barre arrondie qui s'étend de w de chaque côté
 const caseSous = (x, y) => { const d = q => H(Math.max(0, Math.abs(q.x - x) - (q.w || 0)), q.y - y) - q.r, c = (tactile ? [...cases].sort((a, b) => d(a) - d(b)) : cases).find(q => d(q) < (tactile ? 14 : 5)); return c && c.a; };
+function lignesDe(s, t, l) { // coupe un texte pour qu'il tienne dans la largeur l
+  g.font = `${t}px "Lilita One", sans-serif`; const R = ['']; for (const m of s.split(' ')) { const e = R[R.length - 1], q = e ? e + ' ' + m : m; if (e && g.measureText(q).width > l) R.push(m); else R[R.length - 1] = q; } return R;
+}
 function ecrire(s, x, y, t, c = '#fff', al2 = 'center', bord = 0.22) { g.font = `${t}px "Lilita One", sans-serif`; g.textAlign = al2; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = t * bord; g.strokeStyle = 'rgba(43,26,12,.92)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
 function orbe(x, y, r, k, c1, c2, texte, vif) {
   g.save(); g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, r + 9, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#e0a93f'; g.beginPath(); g.arc(x, y, r + 7, 0, TAU); g.stroke();
@@ -491,7 +494,7 @@ function interfaceJeu() {
   dessinerFusionner(L, B, u, ph);
   dessinerMesures(L, B, u);
   rappelEnigme(L, B, u);
-  if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) ecrire(b.sous, L / 2, B * 0.27 + 52 * u, 25 * u, '#ffc9bd'); g.globalAlpha = 1; }
+  if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) lignesDe(b.sous, 25 * u, L * 0.9).forEach((s, i) => ecrire(s, L / 2, B * 0.27 + (52 + 31 * i) * u, 25 * u, '#ffc9bd')); g.globalAlpha = 1; }
 }
 
 // ================= Boucle =================

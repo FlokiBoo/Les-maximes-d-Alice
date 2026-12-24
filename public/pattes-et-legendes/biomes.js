@@ -5,6 +5,21 @@
 // arene = place dans ARENES ; carte = grand dessin, chargé seulement une carte à l'avance ; sol = couleur montrée si le dessin tarde
 // decor = objets plantés : v = se balance au vent
 const BIOMES = {
+  clairiere: {
+    arene: 0, carte: 'b1', sol: '#8fc83a', particularite: 'champignons',
+    salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1200], feux: [], eaux: [], murs: [], sol: [[1384,405],[3016,405],[3655,653],[3903,994],[3868,1505],[3406,1859],[2839,2008],[1632,2008],[1065,1902],[554,1561],[497,1065],[795,639]] },
+    fiche: { nom: 'La Grande Clairière', fond: 'fond1', ambiance: [255, 255, 246], halo: '255,246,205', brume: '120,200,120', porte: '90,240,225', poussiere: ['255,240,160', '255,255,255'], sombre: '#1d5a1a',
+      petits: ['papier', 'gobelet', 'canette', 'capsule'], grands: ['pile', 'panier', 'fantome'],
+      decor: [['p_marguerite', 1000, 900], ['p_marguerite', 3400, 1500]] },
+    objets: [['p_champignon', 1400, 1000], ['p_champignon', 3000, 1000], ['p_champignon', 1450, 1560], ['p_champignon', 2950, 1560], ['p_champignon', 2200, 640]],
+  },
+  forge: {
+    arene: 1, carte: 'b2', sol: '#d98a55', particularite: 'laves',
+    salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1250], feux: [], eaux: [], murs: [], sol: [[994,483],[3406,483],[3783,830],[4017,1774],[3747,2044],[653,2044],[383,1774],[617,830]] },
+    fiche: { nom: 'La Forge de la casse', fond: 'fond2', ambiance: [255, 250, 242], halo: '255,232,200', brume: '255,150,70', porte: '70,225,215', poussiere: ['255,190,90', '255,235,170'], sombre: '#6a2410',
+      petits: ['boulon', 'allumette', 'ampoule', 'pneu'], grands: ['megot', 'fut', 'serpent'],
+      decor: [['p_fourneau', 1200, 950], ['p_fourneau', 3200, 950], ['p_casse', 1150, 1600], ['p_casse', 3250, 1600]] },
+  },
   ciel: {
     arene: 2, carte: 'b3', sol: '#ddd8cc', particularite: 'rafales',
     salle: { taille: { l: 5000, h: 2812 }, cadre: true, centre: [2535, 1300], sol: ovale(2535, 1305, 1585, 955), feux: [], eaux: [[545, 2060, 150], [1550, 2330, 150], [3440, 2380, 150], [4540, 1780, 150]], murs: [] },
@@ -22,14 +37,22 @@ const BIOMES = {
   },
 };
 // h = hauteur, r = rayon de l'obstacle, v = force du balancement
-const DECORS_BIOMES = { p_moulin: { h: 270, r: 20, moulin: true }, p_arbre_ciel: { h: 330, r: 34, v: 0.05 }, p_cristal_ciel: { h: 190, r: 52, flotte: true }, p_palmier: { h: 370, r: 30, v: 0.06 }, p_obelisque: { h: 330, r: 48 }, p_chat_sable: { h: 230, r: 52 } };
+const DECORS_BIOMES = { p_champignon: { h: 150, r: 0, tremplin: true }, p_marguerite: { h: 300, r: 26, v: 0.07 }, p_fourneau: { h: 260, r: 62 }, p_casse: { h: 270, r: 66 }, p_moulin: { h: 270, r: 20, moulin: true }, p_arbre_ciel: { h: 330, r: 34, v: 0.05 }, p_cristal_ciel: { h: 190, r: 52, flotte: true }, p_palmier: { h: 370, r: 30, v: 0.06 }, p_obelisque: { h: 330, r: 48 }, p_chat_sable: { h: 230, r: 52 } };
 // Rafales : le vent prévient, puis pousse tout le monde. pousse = pixels par seconde ; le chat garde l'avantage en courant dans le bon sens. Jamais pendant un gardien.
 const RAFALES = { premiere: 6, pause: [9, 13], annonce: 1.6, duree: 3.6, heros: 165, petit: 190, grand: 60, butin: 130 };
 // Sables mouvants : ils se déplacent ; heros, petit, grand = part de la vitesse gardée dedans (la roulade et ce qui vole passent sans ralentir). Jamais pendant un gardien.
 const SABLES = { nombre: 5, r: [150, 195], vie: [13, 19], annonce: 1.3, heros: 0.55, petit: 0.3, grand: 0.45, aspire: 45 };
 
+// Champignons-tremplins : le chat bondit dans le sens où il court, sans pouvoir être touché, et repousse la foule en retombant
+const CHAMPIGNONS = { r: 78, elan: 1050, vitesse: 760, recharge: 2.5, onde: 230, force: 1.4 };
+// Coulées de lave : une fissure prévient, puis la lave passe. degats = chat ; petit, grand = part de vie perdue par seconde ; rien contre les élites
+const LAVES = { pause: [6, 9], annonce: 1.5, duree: 3.4, long: 1250, large: 130, degats: 6, petit: 0.45, grand: 0.1 };
+
 // Mêmes forces que les monstres qu'ils remplacent. bande = lanière qui ralentit au lieu de foudroyer.
 Object.assign(MONSTRES, {
+  panier: { img: ['m_panier'], h: 160, r: 48, vie: 90, vitesse: 160, degats: 10, zone: 145, portee: 280, arme: 0.7, repos: 1.4, poids: 0.7, or: 3, animal: true, saute: true },
+  boulon: { img: ['t_boulon'], h: 92, r: 30, vie: 21, vitesse: 185, degats: 7, portee: 300, arme: 0.6, repos: 1.4, poids: 1, or: 2, petit: true, fonce: 330 },
+  allumette: { img: ['t_allumette'], h: 118, r: 25, vie: 11, vitesse: 245, degats: 5, zone: 88, portee: 92, arme: 0.55, repos: 1.1, poids: 1.7, or: 1, petit: true, eclatement: 6 },
   cerfvolant: { img: ['t_cerfvolant'], h: 118, r: 28, vie: 12, vitesse: 225, degats: 5, portee: 300, arme: 0.55, repos: 1.2, vole: 58, poids: 1.8, or: 1, petit: true, fonce: 340 },
   sachet: { img: ['t_sachet'], h: 100, r: 28, vie: 9, vitesse: 280, degats: 5, zone: 82, portee: 95, arme: 0.45, repos: 0.9, vole: 40, poids: 2, or: 1, petit: true },
   parapluie: { img: ['t_parapluie'], h: 116, r: 29, vie: 16, vitesse: 190, degats: 6, zone: 118, portee: 260, arme: 0.6, repos: 1.4, poids: 1.4, or: 1, petit: true, saute: true },
@@ -43,7 +66,7 @@ Object.assign(MONSTRES, {
   momie: { img: ['m_momie'], h: 196, r: 52, vie: 150, vitesse: 150, degats: 11, portee: 480, arme: 0.8, repos: 1.6, poids: 0.5, or: 4, animal: true, bande: 620, ralentit: 1.2 },
   tourbillon: { img: ['m_tourbillon'], h: 190, r: 52, vie: 125, vitesse: 200, degats: 12, portee: 460, arme: 0.8, repos: 1.5, vole: 6, poids: 0.6, or: 4, animal: true, fonce: 560, large: 120 },
 });
-Object.assign(NOMS, { cerfvolant: 'Cerf-volant', sachet: 'Sachet volant', parapluie: 'Parapluie', drone: 'Drone', ventilo: 'Ventilateur', grappe: 'Grappe de ballons', canopot: 'Canopot', tong: 'Tongalong', gourde: 'Gourde', cactus: 'Cactus à fourchettes', momie: 'Momiplast', tourbillon: 'Tourbilloplast' });
+Object.assign(NOMS, { panier: 'Panier glouton', boulon: 'Boulon', allumette: 'Allumette', lave: 'Coulée de lave', cerfvolant: 'Cerf-volant', sachet: 'Sachet volant', parapluie: 'Parapluie', drone: 'Drone', ventilo: 'Ventilateur', grappe: 'Grappe de ballons', canopot: 'Canopot', tong: 'Tongalong', gourde: 'Gourde', cactus: 'Cactus à fourchettes', momie: 'Momiplast', tourbillon: 'Tourbilloplast' });
 
 // ================= Mise en place =================
 for (const [nom, B] of Object.entries(BIOMES)) {
@@ -70,7 +93,8 @@ const Biomes = (() => {
   let vent = null, sables = [], dits = new Set(), force = 0, tVent = 0; // force : 0 à 1, sert aussi aux pétales et aux moulins
   const calme = () => !combat || gardien || monstres.some(m => m.c.boss), ici = () => BIOMES[donjon.biome];
   const dire = (k, ...a) => { if (!dits.has(k)) { dits.add(k); annoncer(...a); } };
-  function vider() { vent = null; sables = []; force = 0; tVent = RAFALES.premiere; }
+  let coulees = [], tLave = 0;
+  function vider() { coulees = []; tLave = 5; vent = null; sables = []; force = 0; tVent = RAFALES.premiere; }
 
   function majRafales(dt) {
     if (vent) {
@@ -99,14 +123,56 @@ const Biomes = (() => {
   // Le sable retient une part du pas qui vient d'être fait
   function freiner(o, x, y, part) { const s = dansSable(o); if (!s) return null; o.x = x + (o.x - x) * part; o.y = y + (o.y - y) * part; return s; }
 
+  // Champignons : ce sont des objets du décor, ils servent aussi pendant un gardien
+  let vol = null;
+  function majChampignons(dt) {
+    const h = heros; for (const d of decor) if (d.img === 'p_champignon') {
+      d.pret = Math.max(0, (d.pret || 0) - dt); d.ecrase = Math.max(0, (d.ecrase || 0) - dt * 2.2);
+      if (vol || d.pret || h.mort || h.sort || h.roule > 0 || h.z > 0 || passage || dist(h, d) > CHAMPIGNONS.r) continue;
+      const [dx, dy] = direction(), n = H(dx, dy); if (!n) continue; d.pret = CHAMPIGNONS.recharge; d.ecrase = 1; vol = { ux: dx / n, uy: dy / n * 0.8 }; h.z = 1; h.vz = CHAMPIGNONS.elan; Son.jouer('roulade'); Fx.onde(d.x, d.y, 110, '255,210,220', 0.4, 16); Fx.fumee(d.x, d.y, 8, '255,240,220', 50, 200); dire('champignons', 'Boing !', 2, 'Les champignons te font passer par-dessus la foule');
+    }
+    if (!vol) return; if (h.mort || h.sort || passage) { vol = null; return; }
+    if (h.z > 0) { h.invul = Math.max(h.invul, 0.15); h.x += vol.ux * CHAMPIGNONS.vitesse * dt; h.y += vol.uy * CHAMPIGNONS.vitesse * dt; h.pose = 'a_saut'; garder(h); return; }
+    vol = null; h.invul = Math.max(h.invul, 0.25); source = 'chute'; frapper(h.x, h.y, CHAMPIGNONS.onde, 0, 360, CHAMPIGNONS.force, { recul: 800 }); Fx.onde(h.x, h.y, CHAMPIGNONS.onde, '255,240,190', 0.4, 26); Fx.fumee(h.x, h.y, 10, '220,210,170', 60, 260); Fx.secouer(9); Son.jouer('gros');
+  }
+
+  // Lave : une fissure traverse le sol près du chat, puis se remplit
+  const dansBande = (o, c, marge = 0) => { const dx = o.x - c.x, dy = (o.y - c.y) * PERSPECTIVE, l = dx * c.ux + dy * c.uy, w = -dx * c.uy + dy * c.ux; return Math.abs(l) < c.long / 2 && Math.abs(w) < c.large / 2 + marge; };
+  function majLaves(dt) {
+    if (calme()) { coulees = coulees.filter(c => c.t > LAVES.annonce); tLave = Math.max(tLave, 3); } else if ((tLave -= dt) <= 0) {
+      tLave = al(...LAVES.pause); const a = al(-0.5, 0.5) + (Math.random() < 0.5 ? 0 : Math.PI / 2), n = vague % 5 > 2 || vague % 5 === 0 ? 2 : 1;
+      for (let i = 0; i < n; i++) { const b = a + i * Math.PI / 2, e = i ? al(-260, 260) : al(-120, 120); coulees.push({ x: heros.x - Math.sin(b) * e, y: heros.y + Math.cos(b) * e / PERSPECTIVE, ux: Math.cos(b), uy: Math.sin(b), a: b, long: LAVES.long, large: LAVES.large, t: 0, g: al(0, 99) }); }
+      Son.jouer('vague'); dire('laves', 'La lave monte !', 2.4, 'Sors de la fissure : elle brûle aussi les monstres');
+    }
+    for (const c of coulees) {
+      const avant = c.t; c.t += dt; if (c.t < LAVES.annonce || c.t > LAVES.annonce + LAVES.duree) continue; if (avant < LAVES.annonce) { Son.jouer('gros'); Fx.secouer(7); }
+      if (Math.random() < dt * 16) { const l = al(-0.5, 0.5) * c.long; Fx.flamme(c.x + c.ux * l, c.y + c.uy * l / PERSPECTIVE, 26, 1, 40); }
+      if (!heros.mort && heros.roule <= 0 && heros.z < 20 && dansBande(heros, c, 6)) toucherHeros(LAVES.degats, heros.x, heros.y, 0, 'lave');
+      for (const m of monstres) if (!m.mort && !m.c.vole && !m.c.boss && !m.c.elite && !(m.saut > 0) && m.apparition <= 0 && dansBande(m, c)) { m.vie -= m.vieMax * (m.c.petit ? LAVES.petit : LAVES.grand) * dt; m.vu = 1; if (Math.random() < dt * 5) Fx.flamme(m.x, m.y - 20, m.r * 0.6, 1, 26); if (m.vie <= 0) tuer(m, 0, 0); }
+    }
+    coulees = coulees.filter(c => c.t < LAVES.annonce + LAVES.duree + 0.5);
+  }
+  function dessinerLave(q, c) { // un lit brisé, toujours le même pour une coulée : bord sombre, lave orange, cœur jaune qui défile
+    if (!voit(c.x, c.y, c.long / 2 + 80, c.long / 2 + 80)) return; const chaud = c.t > LAVES.annonce, a = chaud ? borne((LAVES.annonce + LAVES.duree + 0.5 - c.t) * 2, 0, 1) : 1, k = Math.min(1, c.t / 0.5), L = c.long / 2 * k, W = c.large / 2;
+    const bord = (l, s, f) => s * (W * f * Math.sqrt(Math.max(0.02, 1 - (l / (c.long / 2)) ** 4)) + Math.sin(l * 0.021 + c.g + s) * 9 * f);
+    const lit = f => { const P = []; for (let s = -1; s <= 1; s += 2) for (let i = 0; i <= 12; i++) { const l = s * L * (i / 6 - 1) * (1 - (1 - f) * 0.08); P.push([l, bord(l, s, f)]); } q.beginPath(); for (let i = 0; i <= P.length; i++) { const a = P[i % P.length], b = P[(i + 1) % P.length], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; i ? q.quadraticCurveTo(a[0], a[1], x, y) : q.moveTo(x, y); } q.closePath(); }; // bords arrondis
+    q.save(); q.translate(c.x, c.y); q.scale(1, 1 / PERSPECTIVE); q.rotate(c.a); q.lineJoin = 'round'; q.globalAlpha = a;
+    if (!chaud) { lit(1); q.globalAlpha = 0.28 + 0.14 * Math.sin(temps * 14); q.fillStyle = '#ff4a1c'; q.fill(); q.globalAlpha = 0.95; q.strokeStyle = '#ff3b1c'; q.lineWidth = 6; q.setLineDash([26, 16]); q.stroke(); q.setLineDash([]); q.strokeStyle = '#4a1508'; q.lineWidth = 12; q.beginPath(); for (let i = 0; i <= 20; i++) { const l = -L + 2 * L * i / 20, w = Math.sin(i * 2.3 + c.g) * 20; i ? q.lineTo(l, w) : q.moveTo(l, w); } q.stroke(); q.strokeStyle = '#ffb02e'; q.lineWidth = 5; q.stroke(); }
+    else { lit(1.5); q.globalAlpha = a * (0.26 + 0.07 * Math.sin(temps * 5)); q.fillStyle = '#ffb02e'; q.fill(); q.globalAlpha = a; lit(1.12); q.fillStyle = '#5a1c0c'; q.fill(); lit(0.98); q.fillStyle = '#ff5a14'; q.fill(); lit(0.7); q.fillStyle = '#ff9420'; q.fill(); lit(0.4); q.fillStyle = '#ffb52e'; q.fill(); q.fillStyle = '#8a2a0e'; for (let i = 0; i < 6; i++) { const u = ((temps * 0.13 + i / 6 + 0.04) % 1 * 2 - 1) * L * 0.86, w = Math.sin(i * 1.9 + c.g) * W * 0.5; q.beginPath(); q.ellipse(u, w, 20 + 7 * Math.sin(i * 3), 11, i, 0, TAU); q.fill(); } q.strokeStyle = '#ffe36a'; q.lineCap = 'round'; for (let i = 0; i < 9; i++) { const u = ((temps * 0.22 + i / 9) % 1 * 2 - 1) * L * 0.88, w = Math.sin(i * 2.4 + c.g) * W * 0.42; q.lineWidth = 11 + 5 * Math.sin(i * 1.7); q.beginPath(); q.moveTo(u - 30, w); q.quadraticCurveTo(u, w - 10, u + 30, w); q.stroke(); } }
+    q.restore(); q.globalAlpha = 1;
+  }
+
   // ---- Dessins au sol
   const ombreNuage = document.createElement('canvas'); ombreNuage.width = 256; ombreNuage.height = 128;
   { const q = ombreNuage.getContext('2d'); for (const [x, y, r] of [[70, 74, 50], [118, 56, 54], [170, 66, 56], [206, 82, 38], [130, 86, 40]]) { const d = q.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, 'rgba(20,70,110,.55)'); d.addColorStop(1, 'rgba(20,70,110,0)'); q.fillStyle = d; q.fillRect(x - r, y - r, r * 2, r * 2); } }
   const voit = (x, y, l, h) => Math.abs(x - cam.x) < vueL / 2 + l && Math.abs(y - cam.y) < vueH / 2 + h;
+  function ombresNuages(q, force) { for (let i = 0; i < 4; i++) { const l = CARTE.l + 1600, X = (i * 1730 + temps * 46) % l - 800, Y = 420 + (i * 870) % (CARTE.h - 700); if (voit(X, Y, 760, 380)) { q.globalAlpha = force; q.drawImage(ombreNuage, X - 760, Y - 380, 1520, 760); } } q.globalAlpha = 1; }
   function sol(q) {
     const B = ici(); if (!B) return;
+    if (B.particularite === 'champignons') { ombresNuages(q, 0.3); return; }
+    if (B.particularite === 'laves') { for (const c of coulees) dessinerLave(q, c); return; }
     if (B.particularite === 'rafales') {
-      for (let i = 0; i < 4; i++) { const l = CARTE.l + 1600, X = (i * 1730 + temps * 46) % l - 800, Y = 420 + (i * 870) % (CARTE.h - 700); if (voit(X, Y, 760, 380)) { q.globalAlpha = 0.34; q.drawImage(ombreNuage, X - 760, Y - 380, 1520, 760); } } q.globalAlpha = 1;
+      ombresNuages(q, 0.34);
       if (vent) fleches(q);
     } else { reflets(q); for (const s of sables) dessinerSable(q, s); }
   }
@@ -126,13 +192,14 @@ const Biomes = (() => {
   }
 
   // ---- Dans l'air : pétales du ciel, grains de sable du désert
+  const AIRS = { rafales: { petale: true, c: ['#ffb3d4', '#ffd7e8', '#ff96c2'] }, sables: { c: ['#ffd987', '#fff0c2'] }, champignons: { petale: true, c: ['#ffffff', '#ffe27a', '#d8f59a'] }, laves: { monte: true, c: ['#ffb347', '#ffe27a'] } };
   const airs = Array.from({ length: 34 }, (_, i) => ({ x: Math.random(), y: Math.random(), v: al(0.5, 1.2), p: al(0, TAU), r: al(6, 11), i })); let glisse = 0, sens = 1;
   function avancerAir(dt) { if (vent) sens = vent.ux < 0 ? -1 : 1; glisse += dt * sens * (0.035 + force * 0.75); }
   function dessus(q) {
-    const B = ici(); if (!B || etat === 'titre') return; const ciel = B.particularite === 'rafales', gx = cam.x - vueL / 2, gy = cam.y - vueH / 2, n = vueL < 900 ? 18 : airs.length;
+    const B = ici(); if (!B || etat === 'titre') return; const air = AIRS[B.particularite], ciel = air.petale, gx = cam.x - vueL / 2, gy = cam.y - vueH / 2, n = vueL < 900 ? 18 : airs.length;
     for (let i = 0; i < n; i++) {
       const p = airs[i], X = gx + (((p.x + glisse * p.v - cam.x / 2600) % 1 + 1) % 1) * vueL, Y = gy + (((p.y + temps * 0.03 * p.v * (ciel ? 1 : 0.2) - cam.y / 1700) % 1 + 1) % 1) * vueH + Math.sin(temps * 1.6 + p.p) * 16; q.globalAlpha = ciel ? 0.9 : 0.6;
-      if (ciel) { const k = Math.cos(temps * 2.6 * p.v + p.p); q.fillStyle = ['#ffb3d4', '#ffd7e8', '#ff96c2'][i % 3]; q.beginPath(); q.ellipse(X, Y, p.r, Math.max(1.5, p.r * 0.6 * Math.abs(k)), temps * p.v + p.p, 0, TAU); q.fill(); } else { q.fillStyle = i % 2 ? '#fff0c2' : '#ffd987'; q.fillRect(X, Y, p.r * 1.6, 2.5); }
+      if (ciel) { const k = Math.cos(temps * 2.6 * p.v + p.p); q.fillStyle = air.c[i % 3]; q.beginPath(); q.ellipse(X, Y, p.r, Math.max(1.5, p.r * 0.6 * Math.abs(k)), temps * p.v + p.p, 0, TAU); q.fill(); } else { q.fillStyle = air.c[i % 2]; air.monte ? q.fillRect(X, gy + vueH - (Y - gy), p.r * 0.6, p.r * 0.6) : q.fillRect(X, Y, p.r * 1.6, 2.5); }
     } q.globalAlpha = 1;
   }
   // Petites tornades de sable, pales qui soufflent : ce que certains monstres laissent derrière eux
@@ -141,23 +208,32 @@ const Biomes = (() => {
   // ---- Objets du décor qui bougent
   const angleMoulin = () => temps * 1.4 + glisse * 26;
   function objet(d) { // vrai si l'objet est dessiné ici
-    const D = DECORS_BIOMES[d.img]; if (!D || !(D.moulin || D.v || D.flotte)) return false; const im = img[d.img], e = d.h / im.height, w = im.width * e, cache = heros.y < d.y && d.y - heros.y < d.h * 0.85 && Math.abs(heros.x - d.x) < w * 0.45;
+    const D = DECORS_BIOMES[d.img]; if (!D || !(D.moulin || D.v || D.flotte || D.tremplin)) return false; const im = img[d.img], e = d.h / im.height, w = im.width * e, cache = heros.y < d.y && d.y - heros.y < d.h * 0.85 && Math.abs(heros.x - d.x) < w * 0.45;
     ombre(d.x, d.y - 4, D.moulin ? 34 : w * 0.36, 0.3); g.globalAlpha = cache ? 0.5 : 1; g.save(); g.translate(d.x, d.y + 8);
     if (D.moulin) { const cx = MOULIN.x * e, cy = MOULIN.y * e, R = MOULIN.r * e, [px, pl] = MOULIN.mat; g.drawImage(im, px, 300, pl, 160, -pl * e / 2, -d.h + cy, pl * e, d.h - cy); g.translate(0, -d.h + cy); g.rotate(angleMoulin()); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip(); g.drawImage(im, 0, 0, im.width, MOULIN.bas, -cx, -cy, w, MOULIN.bas * e); }
+    else if (D.tremplin) { const k = Math.sin((d.ecrase || 0) * Math.PI * 3) * (d.ecrase || 0) * 0.35 + (d.pret ? 0 : Math.sin(temps * 3 + d.ph) * 0.035); g.scale(1 + k, 1 - k); g.drawImage(im, -w / 2, -d.h, w, d.h); }
     else if (D.flotte) g.drawImage(im, -w / 2, -d.h - 14 + Math.sin(temps * 1.6 + d.ph) * 9, w, d.h);
     else { g.transform(1, 0, Math.sin(temps * 1.5 + d.ph) * D.v * 0.6 - sens * force * D.v * 3, 1, 0, 0); g.drawImage(im, -w / 2, -d.h, w, d.h); }
     g.restore(); g.globalAlpha = 1; return true;
   }
   const MOULIN = { x: 129, y: 143, r: 134, bas: 262, mat: [97, 50] }; // relevés sur le dessin : moyeu, rayon des pales, mât
 
-  function maj(dt) { const B = ici(); if (!B) return; if (B.particularite === 'rafales') majRafales(dt); else majSables(dt); avancerAir(dt); trainees(dt); }
+  // Pour les essais : la particularité est-elle à l'écran ? fort = en pleine action
+  function enScene(fort) {
+    const pres = o => Math.abs(o.x - cam.x) < vueL * 0.42 && Math.abs(o.y - cam.y) < vueH * 0.4;
+    switch (ici() && ici().particularite) { case 'rafales': return !!vent && (fort ? vent.lance : vent.t > 0.8); case 'sables': return sables.some(s => actif(s) && pres(s)); case 'champignons': return fort ? !!vol && heros.z > 90 : decor.some(d => d.img === 'p_champignon' && pres(d)); case 'laves': return coulees.some(c => pres(c) && (fort ? c.t > LAVES.annonce + 0.5 && c.t < LAVES.annonce + 2.5 : c.t > 0.8 && c.t < LAVES.annonce)); }
+  }
+  const MAJ = { rafales: majRafales, sables: majSables, champignons: majChampignons, laves: majLaves };
+  function maj(dt) { const B = ici(); if (!B) return; MAJ[B.particularite](dt); avancerAir(dt); trainees(dt); }
   function recommencer() { dits = new Set(); }
-  return { preparerCartes, vider, maj, sol, dessus, objet, freiner, recommencer, carteLue: n => { const B = biomeDe(n); return !B || img[B.carte] instanceof Image; }, get vent() { return vent; }, set vent(v) { vent = v; }, get sables() { return sables; } };
+  return { enScene, preparerCartes, vider, maj, sol, dessus, objet, freiner, recommencer, carteLue: n => { const B = biomeDe(n); return !B || img[B.carte] instanceof Image; }, get vent() { return vent; }, set vent(v) { vent = v; }, get sables() { return sables; }, get coulees() { return coulees; }, get vol() { return vol; }, objets: () => (ici() && ici().objets) || [] };
 })();
+
+Biomes.preparerCartes(0); // la première carte doit être prête avant la première partie
 
 // ================= Branchements =================
 {
-  const batir0 = batir; batir = function (n) { if (n === 0) Biomes.recommencer(); Biomes.preparerCartes(n); Biomes.vider(); batir0(n); for (const d of decor) if (DECORS_BIOMES[d.img]) { d.h = DECORS_BIOMES[d.img].h; d.r = DECORS_BIOMES[d.img].r; } };
+  const batir0 = batir; batir = function (n) { if (n === 0) Biomes.recommencer(); Biomes.preparerCartes(n); Biomes.vider(); batir0(n); for (const [i, x, y] of Biomes.objets()) decor.push({ img: i, x, y, choc: 0, ph: al(0, 9) }); for (const d of decor) if (DECORS_BIOMES[d.img]) { d.h = DECORS_BIOMES[d.img].h; d.r = DECORS_BIOMES[d.img].r; } };
   const dangers0 = majDangers; majDangers = function (dt) { dangers0(dt); Biomes.maj(dt); };
   const heros0 = majHeros; majHeros = function (dt) { const x = heros.x, y = heros.y; heros0(dt); if (heros.roule <= 0 && heros.z < 20 && !heros.mort && Biomes.freiner(heros, x, y, SABLES.heros) && Math.random() < dt * 14 && (heros.x !== x || heros.y !== y)) Fx.fumee(heros.x, heros.y, 1, '225,170,85', 20, 60); };
   const monstres0 = majMonstres; majMonstres = function (dt) {
