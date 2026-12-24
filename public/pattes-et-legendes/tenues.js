@@ -6,8 +6,9 @@ const POSES_TENUES = { // poses de chaque personnage ; pour un nouveau personnag
   maillet: 'h_idle h_up h_hit h_roll r1 r2 r3 r4 r5 r6 a_arme a_cri a_fin a_saut a_sol a_tour d_idle d_up d_hit d1 d2 d3'.split(' '),
   arc: 'c_idle c1 c2 c3 c4 c5 c6 c_vise c_tir c_saut c_cri c_roll e_idle e1 e2 e3 e_vise e_tir'.split(' '),
   baton: 'f_idle f1 f2 f3 f4 f5 f6 f_vise f_tir f_saut f_cri f_roll q_idle q1 q2 q3 q_vise q_tir'.split(' '),
+  hibou: 'hb_idle hb1 hb2 hb3 hb4 hb5 hb6 hb_vise hb_tir hb_vol1 hb_vol2 hb_cri hb_sol hd_idle hd1 hd2 hd3 hd_tir'.split(' '),
 };
-const COSTUMES = { fumee: ['maillet', 'arc', 'baton'], ocean: ['maillet', 'arc', 'baton'], jungle: ['maillet', 'arc', 'baton'], neons: ['maillet', 'arc', 'baton'], plage: ['maillet', 'arc', 'baton'], clairiere: ['maillet', 'arc', 'baton'], forge: ['maillet', 'arc', 'baton'], ciel: ['maillet', 'arc', 'baton'], neige: ['maillet', 'arc', 'baton'], desert: ['maillet', 'arc', 'baton'] }; // biome -> personnages qui y ont une tenue
+const COSTUMES = { fumee: ['maillet', 'arc', 'baton', 'hibou'], ocean: ['maillet', 'arc', 'baton', 'hibou'], jungle: ['maillet', 'arc', 'baton', 'hibou'], neons: ['maillet', 'arc', 'baton', 'hibou'], plage: ['maillet', 'arc', 'baton', 'hibou'], clairiere: ['maillet', 'arc', 'baton', 'hibou'], forge: ['maillet', 'arc', 'baton', 'hibou'], ciel: ['maillet', 'arc', 'baton', 'hibou'], neige: ['maillet', 'arc', 'baton', 'hibou'], desert: ['maillet', 'arc', 'baton', 'hibou'] }; // biome -> personnages qui y ont une tenue
 
 const Tenues = (() => {
   const pretes = {}, enRoute = {}, paquets = {}; let voulu = '', mises = {}; // pretes : tenue -> pose -> [dessin, version blanche] ; mises : pose -> [avant, pendant]
