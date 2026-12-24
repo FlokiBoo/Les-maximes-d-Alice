@@ -168,7 +168,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <li>Ninja d’ombre : rapide, il se dédouble en 2 clones. Démon cornu : costaud, il libère 2 ninjas. Portails (rangs E, C, B, A, S) : ils avancent en crachant des Yokai. Dès le rang B, ils lâchent aussi des échos de boss déjà vaincus : petits au rang B, moyens au rang A, puissants au rang S. Un boss toutes les 6 vagues : Gorgo (6, racines), Shiro et ses copies (12, seul le vrai prend des dégâts), Mère Kuro (18, zone maudite), Portail rang S puis Chevalier de glace (24, gel), Karotte (30, onde). Seul le boss final de chaque monde se recrute : une fois vaincu, achète-le 3 Orbes dans la Collection. Tu gagnes un héros à poser et son pouvoir (un seul pouvoir par partie).</li>
 <li>Inoshishi frappe tous les Yokai tout proches. As : ses boules de feu explosent en zone et brûlent les Yokai. Joro ralentit les Yokai avec sa toile.</li>
 <li>Amélioration : touche un gardien posé, puis « Améliorer » (payant), jusqu’au niveau 5.</li>
-<li>Glisse un gardien vers un endroit libre pour le déplacer. Touche-le pour voir ses stats, choisir sa cible ou le vendre.</li>
+<li>Un gardien posé ne se déplace pas : choisis bien sa place. Touche-le pour voir ses stats, choisir sa cible, l’améliorer ou le vendre.</li>
 <li>Montagne et Volcan : dès la vague 22, la fureur des Yokai monte quand tu les arrêtes loin du village (ils deviennent plus rapides et plus solides, et tu gagnes plus d’XP). Elle retombe dès qu’ils passent.</li>
 <li>Bestiaire : touche B. Collection : touche C. Clavier : 1 à 9 pour choisir, Maj+clic pour en poser plusieurs, Espace pour lancer, Échap pour annuler, M pour couper ou remettre le son.</li>
 </ul></details></div>
@@ -576,7 +576,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='24/12 n°1';
+const VER='24/12 n°2';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -734,13 +734,6 @@ function tryPlace(k,x,y){
  if(tg){if(!canMerge(tg,k,1))return 0;S.money-=b.cost;levelUp(tg,b.cost);return 2}
  if(!valid(x,y,undefined,k))return 0;
  S.money-=cst;if(!cst)S.gifts=S.gifts.filter(g=>g!==k);S.towers.push({id:S.id++,t:k,x,y,lv:1,cd:0,ang:0,spent:b.cost,pw:vagueJ()});SON.joue('pose');renderShop();return 1;
-}
-function dropTower(id,x,y){
- const src=S.towers.find(t=>t.id===id);if(!src)return 0;
- const tg=towerAt(x,y,id);
- if(tg){if(!canMerge(tg,src.t,src.lv))return 0;S.towers=S.towers.filter(t=>t!==src);tg.kills=(tg.kills||0)+(src.kills||0);tg.dg=(tg.dg||0)+(src.dg||0);levelUp(tg,src.spent);return tg.id}
- if(!valid(x,y,id,src.t))return 0;
- SON.joue('pose');src.x=x;src.y=y;if(src.mx!=null&&Math.hypot(src.mx-x,src.my-y)>stat(src).range){src.mx=null;monInit(src)}return src.id;
 }
 
 const SHARP=['gars','shiro'];
@@ -1481,7 +1474,7 @@ function draw(){
  }
  for(const t of [...S.towers].sort((a,b)=>a.y-b.y)){
   {const el=TEL[t.t],P={feu:['#ff7a3d','#c2410c'],eau:['#4aa8ff','#1d5fb8'],terre:['#c58a4a','#7a4f22'],air:['#e9f4ff','#8fb3cc']}[el]||['#d8d8d8','#8a8a8a'];ctx.fillStyle='#00000040';rrect(ctx,t.x-23,t.y+4,46,20,7);ctx.fill();ctx.fillStyle=P[1];ctx.strokeStyle='#1b1b1b';ctx.lineWidth=2.5;rrect(ctx,t.x-22,t.y+1,44,20,7);ctx.fill();ctx.stroke();ctx.fillStyle=P[0];rrect(ctx,t.x-20,t.y+1,40,12,6);ctx.fill();if(t.lv>1){ctx.font="800 11px 'Baloo 2',Nunito,sans-serif";ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#1b1b1b';ctx.strokeText('niv '+t.lv,t.x,t.y+30);ctx.fillStyle='#ffe066';ctx.fillText('niv '+t.lv,t.x,t.y+30)}}
-  if(ui.drag&&ui.drag.moved&&ui.drag.id===t.id)ctx.globalAlpha=.3;drawTower(ctx,t.t,t.x,t.y-4,21,t.ang||0,t.lv,t.elem,attT(t));
+  drawTower(ctx,t.t,t.x,t.y-4,21,t.ang||0,t.lv,t.elem,attT(t));
   ctx.globalAlpha=1;
  }
  for(const t of S.towers){if(!T[t.t].summon)continue;monInit(t);ctx.strokeStyle='#ffffff66';ctx.lineWidth=1.5;ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(t.x,t.y);ctx.lineTo(t.mx,t.my);ctx.stroke();ctx.setLineDash([]);const sl=ui.sel===t.id;if(sl){ctx.fillStyle='#ffffff18';ctx.strokeStyle='#ffcf3f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(t.mx,t.my,monR(t),0,7);ctx.fill();ctx.stroke()}ctx.fillStyle='#7b1fa233';ctx.strokeStyle='#ce93d8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(t.mx,t.my+12,18,7,0,0,7);ctx.fill();ctx.stroke();drawMon(ctx,t.mx,t.my,15*(t.anim?1.1:1),t.mon||'feu',t.lv)}
@@ -1518,10 +1511,6 @@ function draw(){
   if(f.boom){const k=f.t/.35,R=f.big*(.45+k*.6);ctx.globalAlpha=Math.max(0,1-k*k);const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,R);g.addColorStop(0,'#fff6c2');g.addColorStop(.35,'#ffc23a');g.addColorStop(.75,'#ff6a1acc');g.addColorStop(1,'#ff3d0000');ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,R,0,7);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#14141a';ctx.beginPath();for(let i=0;i<=20;i++){const a=i/20*6.283,q=R*(i%2?.82:1);ctx.lineTo(f.x+Math.cos(a)*q,f.y+Math.sin(a)*q)}ctx.closePath();ctx.stroke();ctx.globalAlpha=1;continue}
   const k=f.t/.35;ctx.strokeStyle=f.c;ctx.globalAlpha=1-k;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x,f.y,(f.big||16)*(.4+k*.8),0,7);ctx.stroke();ctx.globalAlpha=1}
  for(const f of FLT){const k=f.t/1.3;ctx.globalAlpha=1-k*k;ctx.font='900 '+(f.fs||17)+'px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=f.fs?f.fs/4:4;ctx.strokeStyle='#0b2a3a';const tx=f.plain?f.txt:f.txt+' chakra';ctx.strokeText(tx,f.x,f.y-k*30);ctx.fillStyle=f.no?'#ffb3a8':f.plain?'#eceff1':'#7fe3ff';ctx.fillText(tx,f.x,f.y-k*30);ctx.globalAlpha=1}
- if(ui.drag&&ui.drag.moved&&ui.hover){
-  const src=S.towers.find(t=>t.id===ui.drag.id);
-  if(src){const[x,y]=ui.hover,tg=towerAt(x,y,src.id),m=canMerge(tg,src.t,src.lv);ghost(src.t,x,y,m||(!tg&&valid(x,y,src.id,src.t)),m,src.lv,stat(src).range||24)}
- }
  if(ui.place&&ui.hover){
   const[x,y]=ui.hover,tg=towerAt(x,y),m=canMerge(tg,ui.place,1);
   ghost(ui.place,x,y,(m||(!tg&&valid(x,y,undefined,ui.place)))&&S.money>=costOf(ui.place),m,1,T[ui.place].range||24);
@@ -1617,14 +1606,12 @@ cv.addEventListener('pointerdown',e=>{
  const ks=S.towers.find(q=>q.id===ui.sel&&T[q.t].summon);
  if(ks&&!towerAt(x,y)&&Math.hypot(x-ks.x,y-ks.y)<=stat(ks).range&&!isWater(x,y)){ks.mx=x;ks.my=y;S.fx.push({x,y,c:'#ce93d8',t:0,big:24});return}
  const t=towerAt(x,y);
- if(t){ui.drag={id:t.id,sx:x,sy:y,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ if(t){ui.drag={id:t.id};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
  else{ui.sel=null;renderSel()}
 });
-cv.addEventListener('pointermove',e=>{if(ui.drag){const[x,y]=pt(e);if(Math.hypot(x-ui.drag.sx,y-ui.drag.sy)>10)ui.drag.moved=true}});
 cv.addEventListener('pointerup',e=>{
  const d=ui.drag;ui.drag=null;if(!d)return;
- if(!d.moved){ui.sel=d.id;renderSel();return}
- const[x,y]=pt(e),r=dropTower(d.id,x,y);ui.sel=r||d.id;renderSel();
+ ui.sel=d.id;renderSel();
 });
 cv.addEventListener('pointercancel',()=>{ui.drag=null});
 $('go').onclick=startWave;
@@ -1733,7 +1720,7 @@ const TUT=[
  {t:'1. Pose ton premier gardien',x:'Choisis Vechau dans la liste des gardiens, puis touche l’herbe à côté du chemin. Pas sur le chemin ni sur la mare, les arbres ou les rochers.',done:()=>S.towers.length>0,card:'gars'},
  {t:'2. Lance la vague',x:'Appuie sur le bouton jaune « Lancer la vague » (ou la barre Espace). Les Yokai sortent de la faille et veulent atteindre Hotaru-mura, le village.',done:()=>S.wave>=1},
  {t:'3. Améliore ton gardien',x:'Touche ton Vechau (le cercle jaune), puis appuie sur « Améliorer ». Il passe au niveau 2, bien plus fort.',show:()=>!S.running&&S.wave>=1,done:()=>S.towers.some(t=>t.lv>=2),card:'gars',ring:1},
- {t:'Bravo, niveau 2 !',x:'Chaque amélioration coûte un peu plus cher, jusqu’au niveau 5. Tu peux aussi glisser un gardien sur une case vide pour le déplacer. Bats le boss final du monde et tu pourras le recruter comme héros, pour 3 Orbes, dans la Collection.',ok:1,done:()=>S.towers.some(t=>t.lv>=3)},
+ {t:'Bravo, niveau 2 !',x:'Chaque amélioration coûte un peu plus cher, jusqu’au niveau 5. Un gardien posé ne se déplace pas, mais tu peux le vendre. Bats le boss final du monde et tu pourras le recruter comme héros, pour 3 Orbes, dans la Collection.',ok:1,done:()=>S.towers.some(t=>t.lv>=3)},
  {t:'Dernier conseil',x:'Touche un gardien posé pour voir combien de Yokai il a cassés et choisir sa cible : premier, dernier ou plus résistant. Bonne défense !',ok:1,done:()=>!!ui.sel}
 ];
 function tutStep(){
@@ -1814,7 +1801,7 @@ function start(d){
  try{if(localStorage.getItem('orbes2.bilcop'))bilanFerme()}catch(e){}bilanVerif();
  renderSel();th1();openMenu();try{if(localStorage.getItem('orbes2.go')==='1'){localStorage.removeItem('orbes2.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
-window.__orbes={statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,dropTower,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
+window.__orbes={statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
