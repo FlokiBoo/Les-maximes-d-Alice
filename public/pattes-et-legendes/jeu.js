@@ -306,7 +306,7 @@ function majZones(dt) {
 }
 function majTirs(dt) {
   for (const t of tirs) {
-    source = t.src; t.t += dt; t.reste -= dt; t.x += t.vx * dt; t.y += t.vy * dt;
+    source = t.src; enEffet = !!t.seul; t.t += dt; t.reste -= dt; t.x += t.vx * dt; t.y += t.vy * dt;
     if (t.k === 'fleche') volerFleche(t);
     else if (t.k === 'rosee') volerRosee(t);
     else if (t.k === 'feuille') {
@@ -332,7 +332,7 @@ function majTirs(dt) {
   for (const c of chenes) {
     c.t += dt;
     if (!c.tombe && c.t > 0.62) {
-      c.tombe = true; const S = SORTS.chene; source = c.src || 'ultime'; if (c.lames) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; tirs.push({ k: 'feuille', src: c.src, p: c.lames, x: c.x, y: c.y, z: 55, vx: Math.cos(a) * 780, vy: Math.sin(a) * 780 / PERSPECTIVE, reste: 0.95, r: 34 * ampleur(), t: 0, vus: new Set() }); } frapper(c.x, c.y, S.rayon * (c.petit ? 0.62 : 1) * ampleur(), 0, 360, c.p || S.puissance, { recul: 900, etourdit: S.etourdit }); Son.jouer('enorme'); if (!c.petit) arret = 0.11; Fx.secouer(c.petit ? 14 : 34); Fx.coupDeZoom(0.12); Fx.flash(c.petit ? 0.2 : 0.75, '255,244,190'); if (c.petit) { Fx.boule(c.x, c.y, 50, 330); Fx.onde(c.x, c.y, S.rayon * 0.7, '255,170,40', 0.6, 40); Fx.fissure(c.x, c.y, 260); Fx.feuilles(c.x, c.y, 200, 24, 520); Fx.fumee(c.x, c.y, 12, '205,184,130', 60, 560); continue; }
+      c.tombe = true; enEffet = !!c.petit; const S = SORTS.chene; source = c.src || 'ultime'; if (c.lames) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; tirs.push({ k: 'feuille', src: c.src, p: c.lames, x: c.x, y: c.y, z: 55, vx: Math.cos(a) * 780, vy: Math.sin(a) * 780 / PERSPECTIVE, reste: 0.95, r: 34 * ampleur(), t: 0, vus: new Set() }); } frapper(c.x, c.y, S.rayon * (c.petit ? 0.62 : 1) * ampleur(), 0, 360, c.p || S.puissance, { recul: 900, etourdit: S.etourdit }); Son.jouer('enorme'); if (!c.petit) arret = 0.11; Fx.secouer(c.petit ? 14 : 34); Fx.coupDeZoom(0.12); Fx.flash(c.petit ? 0.2 : 0.75, '255,244,190'); if (c.petit) { Fx.boule(c.x, c.y, 50, 330); Fx.onde(c.x, c.y, S.rayon * 0.7, '255,170,40', 0.6, 40); Fx.fissure(c.x, c.y, 260); Fx.feuilles(c.x, c.y, 200, 24, 520); Fx.fumee(c.x, c.y, 12, '205,184,130', 60, 560); continue; }
       Fx.boule(c.x, c.y, 60, 560, '255,190,40', 0.5); for (const a of [-1.3, -0.35, 0.3, 1.1]) Fx.entaille(c.x, c.y, 80, 900, a, '255,205,50', 0.36); Fx.fissure(c.x, c.y, 470); Fx.fissure(c.x, c.y, 300); for (const [r, k] of [[S.rayon * 1.3, 60], [S.rayon * 0.9, 34], [S.rayon * 0.5, 20]]) Fx.onde(c.x, c.y, r, '255,170,40', 0.75, k);
       Fx.cailloux(c.x, c.y, 46, 760); Fx.fumee(c.x, c.y, 34, '205,184,130', 80, 820); Fx.feuilles(c.x, c.y, 260, 80, 620); Fx.braises(c.x, c.y, S.rayon, 60);
       for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; Fx.colonne(c.x + Math.cos(a) * 320, c.y + Math.sin(a) * 210, 40, 480, '255,186,60', 0.8); }
@@ -508,7 +508,7 @@ function avancer(dtReel) {
   if (arret > 0) { arret -= dtReel; Fx.avancer(dtReel * 0.25); return; } // arrêt sur image très court quand un coup porte
   let dt = dtReel; if (ralenti > 0) { ralenti -= dtReel; dt *= 0.35; }
   if (!heros.mort) chrono += dt; majArmes(dt); majProgression(dt);
-  majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt);
+  majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); enEffet = false; majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt);
   suivre(dtReel); cadrer();
 }
 let dernier = 0, manuel = false, qualite = 1, lent = 0;

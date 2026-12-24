@@ -134,7 +134,7 @@ function fusionner(m) {
   if (m.arbre && m.v === VERSION_ARBRE && (+m.maj || 0) > memoire.maj) { memoire.maj = +m.maj; memoire.arbre = {}; for (const k in COMPETENCES) if (+m.arbre[k] > 0) memoire.arbre[k] = Math.min(+m.arbre[k], COMPETENCES[k].rangs); }
   if (points() < 0) memoire.arbre = {}; talents = {};
 }
-function garderMemoire() { try { localStorage.setItem('pattes-salves', JSON.stringify(memoire)); } catch (e) { /* stockage refusé */ } if (stockage) stockage.set({ ...memoire, arbre: { ...memoire.arbre } }).catch(() => { /* hors ligne : la copie du navigateur suffit */ }); }
+function garderMemoire() { try { localStorage.setItem('pattes-salves', JSON.stringify(memoire)); } catch (e) { /* stockage refusé */ } Recuperation.garder(); if (stockage) stockage.set({ ...memoire, arbre: { ...memoire.arbre } }).catch(() => { /* hors ligne : la copie du navigateur suffit */ }); }
 async function lireMemoire() {
   try { fusionner(JSON.parse(localStorage.getItem('pattes-salves'))); } catch (e) { /* rien d'enregistré */ }
   if (location.hash.startsWith('#reprise=')) history.replaceState(null, '', location.pathname); // ancien lien qui rendait des points : sans effet

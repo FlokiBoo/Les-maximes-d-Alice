@@ -1,0 +1,18 @@
+/* Écran « Mon code ». Reprend .panneau, .second et les boutons de style.css. */
+#recuperation{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:16px;background:rgba(8,30,36,.7)}
+#recuperation[hidden]{display:none}
+#recuperation .panneau{width:min(520px,100%);text-align:center}
+#recuperation h2{font-size:34px}
+#recuperation p{max-width:none;font-size:16px}
+#recuperation button{font-size:19px;padding:13px 22px;max-width:100%}
+#rcCode{display:block;margin:4px 0 14px;padding:14px 8px;border:3px dashed var(--or);border-radius:14px;background:rgba(0,0,0,.28);color:#fff;font:400 clamp(17px,5vw,25px)/1.25 "Lilita One",Nunito,sans-serif;letter-spacing:.02em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#rcForme{display:grid;gap:10px;justify-items:center;margin:20px 0 6px;padding-top:16px;border-top:2px solid rgba(215,165,59,.4)}
+#rcForme label{font-weight:800}
+/* 16 px au moins : en dessous, l'iPhone zoome dans la page à la saisie */
+#rcSaisie{width:100%;padding:12px;border:3px solid #d7a53b;border-radius:12px;background:var(--creme);color:var(--encre);font:800 17px/1.2 Nunito,sans-serif;text-align:center;text-transform:uppercase}
+#rcSaisie::placeholder{color:#77654a;opacity:1}
+#rcSaisie:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#recuperation #rcMessage{min-height:1.45em;margin:12px 0;color:#c9f5a8}
+#recuperation #rcMessage.mal{color:#ffb3a0}
+/* Le bouton d'entrée, sous « Musique », à la même taille que lui */
+#voirCode{display:block;margin:14px 0 0;font-size:16px;padding:9px 18px}

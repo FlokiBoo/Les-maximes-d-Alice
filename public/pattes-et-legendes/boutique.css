@@ -1,0 +1,30 @@
+/* Boutique à Glands */
+#boutique,#bqChoix{position:fixed;inset:0;z-index:5;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:14px 12px 0;background:rgba(8,30,36,.94);text-align:center}
+#boutique[hidden],#bqChoix[hidden]{display:none}
+.bq-boite{width:min(720px,100%);flex:1}
+#boutique h2,#bqChoix h2{font-size:clamp(34px,6vw,56px);margin:0 0 6px;text-shadow:0 4px 0 #8a4b12}
+#boutique h3{font:400 24px/1.1 "Lilita One",Nunito,sans-serif;margin:14px 0 2px;color:#fff}
+#boutique p,#bqChoix p{margin:0 auto}
+.bq-solde{display:inline-block;padding:6px 18px;border-radius:999px;background:#4a2a12;border:3px solid #ffd23f;font-weight:900;color:#ffe45c}
+.bq-aide{font-size:14px;opacity:.85;margin-bottom:8px!important}
+.bq-rayon{display:grid;gap:10px}
+.bq-carte{display:grid;grid-template-columns:76px 1fr;grid-template-areas:"im tx" "bt bt";gap:6px 10px;align-items:center;padding:10px;border:3px solid #fff3c4;border-radius:18px;background:#4a2a12;text-align:left}
+.bq-carte img{grid-area:im;width:76px;height:76px;object-fit:contain}
+.bq-texte{grid-area:tx;display:flex;flex-direction:column;gap:2px}
+.bq-texte strong{font:400 21px/1.1 "Lilita One",Nunito,sans-serif;color:#ffe45c}
+.bq-texte span{font-size:13.5px;line-height:1.3}
+.bq-texte em{font-size:13px;color:#ffb59a;font-style:normal}
+.bq-bouton{grid-area:bt;font-size:18px;padding:11px 16px}
+.bq-bouton:disabled{opacity:.5;cursor:default}
+.bq-bouton.bq-confirme{background:#8fe03a;box-shadow:0 6px 0 #3f7a10}
+.bq-skins img{width:88px;height:96px}
+.bq-skins .bq-carte{grid-template-columns:88px 1fr}
+.bq-pied{position:sticky;bottom:0;width:100vw;padding:10px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#081e24 35%);flex:none}
+#boutique button:focus-visible,#bqChoix button:focus,#bqChoix button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.boite>.bq-ouvrir{display:block;margin:14px 0 0}
+.bq-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px!important;max-width:none!important;color:#ffe45c;font-weight:900}
+.bq-ligne .bq-ouvrir{margin:0;font-size:16px;padding:9px 14px}
+#bqChoix .bq-rayon{margin-top:12px}
+#bqChoix .bq-carte{grid-template-areas:"im tx";width:100%;font:700 16px/1.35 Nunito,system-ui,sans-serif;color:var(--creme);box-shadow:0 6px 0 #2a170a}
+@media(min-width:621px){.bq-skins{grid-template-columns:repeat(3,1fr)}.bq-skins .bq-carte{grid-template-columns:1fr;grid-template-areas:"im" "tx" "bt";text-align:center;justify-items:center;align-content:space-between}.bq-skins img{width:130px;height:140px}}
+@media(max-height:460px){#boutique h2,#bqChoix h2{font-size:26px}.bq-rayon{grid-template-columns:repeat(2,1fr)}.bq-skins{grid-template-columns:repeat(3,1fr)}.bq-skins .bq-carte{grid-template-columns:1fr;grid-template-areas:"im" "tx" "bt";justify-items:center;text-align:center}}
