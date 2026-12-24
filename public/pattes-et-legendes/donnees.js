@@ -133,7 +133,7 @@ const MONSTRES = {
   goutte: { img: ['m_goudron'], h: 82, r: 30, vie: 22, vitesse: 200, degats: 6, zone: 88, portee: 90, arme: 0.55, repos: 1.1, poids: 1, or: 1, petit: true },
   frigo: { img: ['m_frigo'], h: 200, r: 50, vie: 150, vitesse: 140, degats: 10, zone: 200, portee: 170, arme: 0.75, repos: 1.4, poids: 0.5, or: 4, animal: true, froid: 1.8 },
   cable: { img: ['m_cable'], h: 170, r: 44, vie: 100, vitesse: 165, degats: 11, portee: 560, arme: 0.75, repos: 1.7, poids: 0.9, or: 3, animal: true, ligne: 760 },
-  voiture: { img: ['m_voiture'], h: 172, r: 62, vie: 165, vitesse: 190, degats: 13, portee: 620, arme: 0.85, repos: 1.6, poids: 0.4, or: 4, animal: true, fonce: 720, large: 130 },
+  voiture: { img: ['m_voiture'], h: 172, r: 62, vie: 165, vitesse: 190, degats: 13, portee: 620, arme: 1.2, repos: 1.6, poids: 0.4, or: 4, animal: true, fonce: 720, large: 130 },
   goudron: { img: ['m_goudron'], h: 160, r: 54, vie: 130, vitesse: 130, degats: 10, zone: 160, portee: 150, arme: 0.8, repos: 1.6, poids: 0.5, or: 3, animal: true, toxique: true, division: 'goutte' },
   fauteuil: { img: ['m_fauteuil'], h: 176, r: 52, vie: 135, vitesse: 190, degats: 13, zone: 190, portee: 420, arme: 0.65, repos: 1.4, poids: 0.7, or: 3, animal: true, saute: true },
   vapeur: { img: ['m_vapeur'], h: 188, r: 46, vie: 110, vitesse: 155, degats: 10, portee: 300, arme: 0.75, repos: 1.5, poids: 0.8, or: 3, animal: true, jet: 420 },
@@ -267,7 +267,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 i'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 j'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 

@@ -88,6 +88,7 @@ const Son = (() => {
     eclair: () => { souffle(5000, 1500, 0.18, 0.35, 0.7); ton(1400, 200, 0.12, 0.15, 'square'); },
     tir: () => ton(700, 180, 0.3, 0.2, 'triangle'),
     potion: () => [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.3, 0.14, 'sine', i * 0.07)),
+    alerte: () => { ton(988, 988, 0.1, 0.17, 'square'); ton(988, 988, 0.16, 0.17, 'square', 0.13); },
     pret: () => { ton(784, 784, 0.3, 0.13, 'triangle'); ton(1175, 1175, 0.5, 0.13, 'triangle', 0.1); },
     manche: () => [196, 196, 294, 392].forEach((f, i) => { ton(f, f, i === 3 ? 0.9 : 0.16, 0.22, 'sawtooth', i * 0.17, 0.02); ton(f / 2, f / 2, 0.3, 0.18, 'triangle', i * 0.17, 0.02); }),
     vague: () => [392, 523, 659].forEach((f, i) => ton(f, f, 0.6, 0.2, 'triangle', i * 0.12, 0.02)),

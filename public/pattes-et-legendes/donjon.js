@@ -207,7 +207,7 @@ function dessiner() {
   for (const p of plan) { if (!visible(p.x, p.y, CARTE.l, CARTE.h, v)) continue; p.m.feux.forEach((f, i) => { const k = 0.8 + 0.2 * Math.sin(temps * 11 + i * 2.3) * Math.sin(temps * 7.3 + i); Fx.lueur(g, p.x + f[0], p.y + f[1], (f[2] ? 210 : 105) * k, '255,150,50', 0.62); if (Math.random() < 0.05) Fx.braises(p.x + f[0], p.y + f[1], 8, 1, '255,170,70'); }); p.m.eaux.forEach((f, i) => Fx.lueur(g, p.x + f[0], p.y + f[1], f[2] * (0.95 + 0.08 * Math.sin(temps * 2 + i)), '40,215,215', 0.26 + 0.1 * Math.sin(temps * 1.7 + i * 2))); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; Fx.dessus(g);
   g.globalCompositeOperation = 'lighter'; for (const p of grains) { const X = ((p.x + temps * p.v - cx * 0.0005) % 1 + 1) % 1, Y = ((p.y - temps * p.v * (niveau % 2 ? 3 : 0.8) - cy * 0.0009) % 1 + 1) % 1; Fx.lueur(g, v.x + X * v.l + Math.sin(temps + p.p) * 20, v.y + Y * v.h, p.r, D.poussiere[p.i % 2], 0.5 + 0.45 * Math.sin(temps * 1.8 + p.p)); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  Fx.chiffres(g); g.setTransform(1, 0, 0, 1, 0, 0); const f = Fx.eclat(); if (f.a) { g.fillStyle = `rgba(${f.c},${f.a * (doux ? 0.3 : 0.6)})`; g.fillRect(0, 0, L, B); }
+  Fx.chiffres(g); Danger.dessus(); g.setTransform(1, 0, 0, 1, 0, 0); const f = Fx.eclat(); if (f.a) { g.fillStyle = `rgba(${f.c},${f.a * (doux ? 0.3 : 0.6)})`; g.fillRect(0, 0, L, B); }
   if (etat === 'titre') affiche(); else { fleches(v, Z, L, B); interfaceJeu(); } if (passage) { g.setTransform(1, 0, 0, 1, 0, 0); dessinerPassage(L, B); }
 }
 // Quand le chat est blessé, une flèche au bord de l'écran montre le fruit de vie le plus proche

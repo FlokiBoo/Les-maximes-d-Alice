@@ -252,10 +252,11 @@ function majMonstres(dt) {
     if (c.boss) m.dir = h.x > m.x ? 1 : -1; else if (Math.abs(h.x - m.x) > 20) m.dir = h.x > m.x ? 1 : -1;
     m.repos -= dt; if (m.pris > 0) { m.pris -= dt; if (d > c.portee) continue; }
     if (h.mort) continue;
-    if (m.repos <= 0 && (!c.tireur || Math.abs(m.x - cam.x) < vueL / 2 - 20 && Math.abs(m.y - cam.y) < vueH / 2 - 20) && d < c.portee + (c.boss ? 900 : m.type === 'ferraille' ? 420 : 0) && dedansPoly(h.x, h.y, m.poly) && !(c.petit && assauts >= VAGUES.assauts + Math.floor(vague / 2))) { armer(m, d); if (c.petit) assauts++; continue; }
+    if (m.repos <= 0 && (!c.tireur || Math.abs(m.x - cam.x) < vueL / 2 - 20 && Math.abs(m.y - cam.y) < vueH / 2 - 20) && d < c.portee + (c.boss ? 900 : m.type === 'ferraille' ? 420 : 0) && dedansPoly(h.x, h.y, m.poly) && Danger.peut(m) && !(c.petit && assauts >= VAGUES.assauts + Math.floor(vague / 2))) { armer(m, d); Danger.annonce(m); if (c.petit) assauts++; continue; }
     if (m.pris > 0) continue;
     let vx = ux, vy = uy;
     if (c.tireur && d < 360) { vx = -ux * 0.7 - uy * m.tour * 0.6; vy = -uy * 0.7 + ux * m.tour * 0.6; }
+    else if (Danger.cache(m)) { /* il s'approche jusqu'à être à l'écran, sans quoi il n'attaque pas */ }
     else if (d < c.portee * 0.8 || (c.type !== 'capsule' && m.repos > 0 && d < c.portee * 1.15)) { vx = -uy * m.tour * 0.45; vy = ux * m.tour * 0.45; }
     for (const a of monstres) if (a !== m) { const n = dist(a, m), e = (a.r + m.r) * 0.95; if (n < e && n > 0.1) { vx += (m.x - a.x) / n * (1 - n / e) * 2.4; vy += (m.y - a.y) / n * (1 - n / e) * 2.4; } }
     const v = (m.gel > 0 ? 0.4 : 1) * c.vitesse * (c.boss && m.vie < m.vieMax / 2 ? 1.5 : 1); m.x += vx * v * dt; m.y += vy * v * dt * 0.8; garder(m);
@@ -452,17 +453,18 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 // Clavier et manette : orbes de vie et de Sève, puis la roulade et l'ultime avec leur touche
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
-  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'Prête' : Math.ceil((100 - h.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01) + ' s', h.seve >= 100);
+  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); if (montre('ultime')) orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'Prête' : Math.ceil((100 - h.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01) + ' s', h.seve >= 100);
   const S = [...Speciale.liste().map((q, i) => ['fusion' + i, String(i + 1), TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
   let x = etroit ? L - 52 : L - 2 * r - 44 * u, y = etroit ? yb - r - 70 : 0;
   for (const [a, t, m, k] of [...S].reverse()) { // de droite à gauche : l'ultime près de l'orbe, la roulade, puis une attaque par fusion
     const c = (a[0] === 'f' ? 28 : 36) * u * (etroit ? 1.1 : 1); if (!etroit) y = B - 68 * u; else if (x - c < 180) { x = L - 52; y -= 90 * u; } x -= c;
-    boutonRond(a, null, x, y, c, k); ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u); x -= c + 11 * u;
+    boutonRond(a, null, x, y, c, k); if (cases.some(q => q.a === a)) ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u); x -= c + 11 * u;
   }
 }
 // Un bouton rond : fond, dessin, recharge qui se vide en tournant, puis les secondes qui restent
 const TEINTES = { chene: ['#fff3a8', '#5f9c22'], roulade: ['#dff4ff', '#4c8fb0'] };
 function boutonRond(a, lettre, x, y, c, k) {
+  if ((a === 'roulade' || a === 'chene') && !montre(a === 'chene' ? 'ultime' : a)) return; // un nouveau joueur les découvre un par un
   cases.push({ a, x, y, r: c }); const f = a[0] === 'f' ? Speciale.liste()[+a.slice(6)] : null, pret = k <= 0, tenu = Object.values(appuis).includes(a), I = f ? [ARMES[f.k].img, 1.5] : a === 'chene' ? Ultime.dessinBouton() : DEPARTS[monArme].dessins[a], im = I && img[I[0]], h = I ? c * I[1] : 0, w = I ? h * im.width / im.height : 0, T = f ? [`rgb(${f.clair})`, `rgb(${f.c})`] : TEINTES[a]; if (tenu) c *= 0.93;
   g.save(); g.globalAlpha = 0.92; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, c + 5, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = pret ? '#ffd23f' : '#8f6a35'; g.beginPath(); g.arc(x, y, c + 3.5, 0, TAU); g.stroke();
   g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const d = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); d.addColorStop(0, T[0]); d.addColorStop(1, T[1]); g.fillStyle = d; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = lettre ? 0.6 : 1; if (im) g.drawImage(im, x - w / 2, y - h / 2, w, h); const im2 = f && img[ARMES[f.k].img2]; if (im2) { const z = c * 0.95 / Math.max(im2.width, im2.height); g.drawImage(im2, x - c * 0.85, y - c * 0.85, im2.width * z, im2.height * z); } g.globalAlpha = 1;
@@ -493,7 +495,7 @@ function interfaceJeu() {
   dessinerArmes(L, B, u);
   dessinerFusionner(L, B, u, ph);
   dessinerMesures(L, B, u);
-  rappelEnigme(L, B, u);
+  rappelEnigme(L, B, u); Decouverte.dessiner(L, B, u);
   if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) lignesDe(b.sous, 25 * u, L * 0.9).forEach((s, i) => ecrire(s, L / 2, B * 0.27 + (52 + 31 * i) * u, 25 * u, '#ffc9bd')); g.globalAlpha = 1; }
 }
 
@@ -516,7 +518,7 @@ function avancer(dtReel) {
   if (arret > 0) { arret -= dtReel; Fx.avancer(dtReel * 0.25); return; } // arrêt sur image très court quand un coup porte
   let dt = dtReel; if (ralenti > 0) { ralenti -= dtReel; dt *= 0.35; }
   if (!heros.mort) chrono += dt; majArmes(dt); majProgression(dt);
-  majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); enEffet = false; majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt);
+  majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); enEffet = false; majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt); Decouverte.maj(dt);
   suivre(dtReel); cadrer();
 }
 let dernier = 0, manuel = false, qualite = 1, lent = 0;
@@ -533,5 +535,5 @@ async function charger() {
   // Version toute blanche de chaque personnage, montrée un instant quand il est touché
   for (const k of noms) if (!DECORS_PEINTS.includes(k)) { const c = document.createElement('canvas'); c.width = img[k].width; c.height = img[k].height; const q = c.getContext('2d'); q.drawImage(img[k], 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); blanc[k] = c; }
   try { await document.fonts.load('40px "Lilita One"'); } catch (e) { /* police de secours */ }
-  heros = nouveauHeros(); batir(0); tailler(); cam = { x: 1500, y: 700 }; $('jouer').disabled = false; $('jouer').textContent = 'Jouer'; remplirSouvenirs(); $('jouer').focus(); requestAnimationFrame(boucle);
+  heros = nouveauHeros(); batir(0); tailler(); cam = { x: 1500, y: 700 }; $('jouer').disabled = false; $('jouer').textContent = 'Jouer'; remplirSouvenirs(); Decouverte.titre(); $('jouer').focus(); requestAnimationFrame(boucle);
 }

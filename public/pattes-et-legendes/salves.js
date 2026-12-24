@@ -39,7 +39,7 @@ const forceArme = k => (ARMES[k].de ? partFusion(k, 0) + partFusion(k, 1) : affi
 function partie() {
   oublierFusions(); bourse = payes = 0; niveauChat = 1; xp = 0; armes = { [DEPARTS[monArme].arme]: 1 }; pieges = []; pluies = []; totems = []; fusions = {}; Speciale.vider(); Ultime.vider(); vus = new Set(); trombe = null; acquis = {}; minuteurs = {}; eclats = {}; aChoisir = talent('depart'); attentes = {}; reparation = []; choix = null; vies = talent('vies'); vague = 1; faille = departChoisi(); tues = record = chrono = compteur = finArene = puissanceVue = attente = 0; eclatements = []; mesures = { degats: [], soins: [], t: 0, d: 0, s: 0 }; releve = nouveauReleve(); tSoin = SOINS.delai * 0.6; ralenti = arret = 0;
   for (const k in voulu) voulu[k] = 0; for (const k in touches) touches[k] = false;
-  heros = nouveauHeros(); calculer(); heros.vie = heros.vieVue = heros.vieMax; reprendre(); batir(0); passage = { t: 0.45, n: 0, fait: true };
+  heros = nouveauHeros(); calculer(); heros.vie = heros.vieVue = heros.vieMax; reprendre(); batir(0); passage = { t: 0.45, n: 0, fait: true }; Decouverte.debut();
 }
 function calculer() {
   const h = heros, n = niveauChat - 1, v = h.vieMax; h.attaque = HEROS.attaque * NIVEAUX.attaque ** n * bonus('force') * talent('degats'); h.vieMax = Math.round(HEROS.vie * NIVEAUX.vie ** n * bonus('vie') * (aForte('defense') ? FORTES.vie : 1) * talent('vie') * DEPARTS[monArme].vie * COMPETENCES.cime.vie ** Object.values(CIMES).reduce((n, k) => n + rang(k), 0));
@@ -152,11 +152,11 @@ function tirage(sauf = []) {
   return L.sort(() => Math.random() - 0.5);
 }
 function proposer(cartes, change = false) { // cartes : celles déjà tirées, quand on revient de l'écran de fusion ; change = déjà changées à ce niveau
-  choix = { t: 0, L: cartes || tirage(), change }; montrerVoies(); montrerPrix(); etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
+  choix = { t: 0, L: cartes || tirage(), change }; Decouverte.choixOuvert(change || !!cartes); montrerVoies(); montrerPrix(); etat = 'choix'; for (const k in touches) touches[k] = false; souris = doigt = null; $('niveau').textContent = `Niveau ${niveauChat}`; const Z = $('cartes'); Z.textContent = '';
   choix.L.forEach((c, i) => {
     const D = c.t === 'bonus' ? BONUS[c.k] : ARMES[c.k], l = c.t === 'bonus' ? acquis[c.k] || 0 : armes[c.k] || 0, b = document.createElement('button'); b.type = 'button'; b.className = `carte ${c.t !== 'arme' ? c.t : l ? 'mieux' : 'neuve'}`; b.style.setProperty('--i', i);
     const e = (t, k, s) => { const x = document.createElement(t); x.className = k; if (s) x.textContent = s; b.append(x); return x; };
-    e('span', 'etat', D.fort ? 'Carte forte' : c.autre ? 'Autre voie' : c.t === 'bonus' ? (l ? `Bonus ${l} \u2192 ${l + 1}` : 'Bonus') : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
+    e('span', 'etat', D.fort ? 'Carte forte' : c.autre && montre('voies') ? 'Autre voie' : c.t === 'bonus' ? (l ? `Bonus ${l} \u2192 ${l + 1}` : 'Bonus') : l ? `Niv. ${l} \u2192 ${l + 1}` : 'Nouvelle'); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; if (D.img2) { im.classList.add('a-deux'); const i2 = e('img', 'dessin2'); i2.src = `img/${D.img2}.webp`; i2.alt = ''; } e('strong', 'nom', D.nom);
     const z = e('span', 'familles'); if (c.t === 'arme' && (D.de || [c.k]).some(affine)) puce(z, `${DEPARTS[monArme].nom} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`, 'classe'); for (const s of stylesCarte(c)) puce(z, STYLES[s], s);
     if (D.fort) b.classList.add('forte'); e('span', 'texte', c.t === 'arme' && l ? (l >= ARME_MAX ? `Dégâts +${Math.round((FUSION.apres - 1) * 100)}\u00a0%.` : D.plus) : D.texte);
     if (c.t === 'arme') e('span', 'duo', noteFusion(c.k, l + 1)); e('kbd', 'touche', String(i + 1));
@@ -292,7 +292,7 @@ function parNom(o) { const L = {}; for (const k in o) plus(L, nomEnnemi(k), o[k]
 function ouvrirBilan(titre, texte, n, fin) {
   const R = releve, total = somme(R.degats), subis = somme(R.recus), D = Object.entries(R.degats).sort((a, b) => b[1] - a[1]).filter(d => d[1] / total >= 0.005).slice(0, 7), Z = $('bdegats'), Y = $('bchiffres'), X = $('brecus');
   const e = (p, t, k, s) => { const x = document.createElement(t); if (k) x.className = k; if (s !== undefined) x.textContent = s; p.append(x); return x; }; for (const q of [X, Y, Z]) q.textContent = '';
-  $('btitre').textContent = titre; $('btexte').textContent = texte; $('bpoints').textContent = `+ ${pluriel(n, 'point')}`;
+  $('btitre').textContent = titre; $('btexte').textContent = Decouverte.fin() || texte; $('bpoints').textContent = `+ ${pluriel(n, 'point')}`;
   for (const [nom, v] of [['Durée', minutes(chrono)], ['Monstres balayés', nombre(tues)], ['Meilleur DPS', nombre(R.pic)], ['Dégâts infligés', nombre(total)], ['Dégâts reçus', nombre(subis)], ['Soins reçus', nombre(somme(R.soins))]]) { const c = e(Y, 'div'); e(c, 'b', '', v); e(c, 'span', '', nom); }
   for (const [k, v] of D) { const [nom, im] = nomSource(k), l = e(Z, 'li'), i = e(l, 'img'); i.src = `img/${im}.webp`; i.alt = ''; e(l, 'span', 'n', armes[k] ? `${nom} (niv. ${armes[k]})` : nom); e(l, 'b', '', `${Math.round(v / total * 100)} %`); e(e(l, 'i', 'jauge'), 'i').style.width = v / D[0][1] * 100 + '%'; }
   if (fin === 'mort' && R.dernier) e(X, 'p', 'fatal', `Coup fatal : ${nomEnnemi(R.dernier)}`); const L = parNom(R.recus).slice(0, 3);
@@ -573,11 +573,11 @@ function manetteMenu(neuf, s) {
 // ================= Interface de jeu =================
 function dessinerArmes(L, B, u) { // niveau, puissance, expérience, puis la grille des armes qui se remplit
   const x = 20 * u, w = 214 * u, k = borne(xp / NIVEAUX.besoin(niveauChat), 0, 1);
-  ecrire(`Niv. ${niveauChat}`, x, 34 * u, 38 * u, '#ffe14d', 'left'); const gx = tactile ? L - 20 * u - 50 : x + w, gy = tactile ? 116 * u : 36 * u; ecrire(nombre(bourse), gx, gy, 24 * u, '#ffe9a6', 'right'); gland(gx - g.measureText(nombre(bourse)).width - 14 * u, gy, 12 * u); // sur téléphone, les Glands passent sous le compteur de manche
+  ecrire(`Niv. ${niveauChat}`, x, 34 * u, 38 * u, '#ffe14d', 'left'); const gx = tactile ? L - 20 * u - 50 : x + w, gy = tactile ? 116 * u : 36 * u; if (montre('changer')) { ecrire(nombre(bourse), gx, gy, 24 * u, '#ffe9a6', 'right'); gland(gx - g.measureText(nombre(bourse)).width - 14 * u, gy, 12 * u); } // sur téléphone, les Glands passent sous le compteur de manche
   if (tactile) { const h = heros, q = borne(h.vieVue / h.vieMax, 0, 1); g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 59 * u, w + 6 * u, 31 * u, 12 * u); if (q > 0.05) { g.fillStyle = q < 0.3 ? '#ff4a35' : '#e2513f'; bande(x, 62 * u, w * q, 25 * u, 10 * u); } ecrire(`${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, x + w / 2, 75 * u, 19 * u); }
-  else { ecrire(nombre(puissanceVue), x, 74 * u, 29 * u, '#9dff5a', 'left'); g.font = `${29 * u}px "Lilita One", sans-serif`; const l = g.measureText(nombre(puissanceVue)).width; ecrire('puissance', x + l + 9 * u, 77 * u, 16 * u, '#d9ffa8', 'left'); }
+  else if (montre('chiffres')) { ecrire(nombre(puissanceVue), x, 74 * u, 29 * u, '#9dff5a', 'left'); g.font = `${29 * u}px "Lilita One", sans-serif`; const l = g.measureText(nombre(puissanceVue)).width; ecrire('puissance', x + l + 9 * u, 77 * u, 16 * u, '#d9ffa8', 'left'); }
   g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 96 * u, w + 6 * u, 17 * u, 8 * u); if (k > 0.02) { g.fillStyle = '#ffd23f'; bande(x, 99 * u, w * k, 11 * u, 5 * u); }
-  dessinerChaine(x, 129 * u, w, u);
+  if (montre('chaine')) dessinerChaine(x, 129 * u, w, u);
   const t = 48 * u, col = tactile && L > B ? 7 : 4, L2 = [...Object.keys(armes).map(a => [ARMES[a].img, armes[a], ARMES[a].nom, a, '#c98a1c', '#7a4208']), ...Object.keys(acquis).map(a => [BONUS[a].img, acquis[a], BONUS[a].nom, a, '#9a5bd0', '#4d2378'])];
   L2.forEach(([im, n, , cle, c1, c2], i) => { const e = eclats[cle] || 0, X = x + t / 2 + (i % col) * (t + 7 * u), Y = 171 * u + Math.floor(i / col) * (t + 7 * u), z = t * (1 + e * 0.4); g.fillStyle = '#2b1a0c'; bande(X - z / 2 - 3 * u, Y - z / 2 - 3 * u, z + 6 * u, z + 6 * u, 10 * u); const d = g.createLinearGradient(0, Y - z / 2, 0, Y + z / 2); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; bande(X - z / 2, Y - z / 2, z, z, 8 * u); const I = img[im], q = z * 0.86 / Math.max(I.width, I.height); g.drawImage(I, X - I.width * q / 2, Y - I.height * q / 2, I.width * q, I.height * q); if (ARMES[cle] && ARMES[cle].img2) { const J = img[ARMES[cle].img2], r = z * 0.5 / Math.max(J.width, J.height); g.drawImage(J, X - z * 0.46, Y - z * 0.46, J.width * r, J.height * r); } ecrire(String(n), X + z * 0.34, Y + z * 0.32, 18 * u, '#fff'); if (e) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, X, Y, z * 1.4, '255,220,110', e); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
 }
@@ -593,7 +593,7 @@ function dessinerFusionner(L, B, u, ph) {
 }
 const chiffres = () => [['DPS', nombre(moyenne(mesures.degats)), '#ffd23f'], ['Soins / s', nombre(moyenne(mesures.soins)), '#9dff5a'], ['Résistance', `${Math.round((1 - resistance()) * 100)} %`, '#8fd8ff'], ['Esquive', `${Math.round(esquive() * 100)} %`, '#bff4ff']];
 function dessinerMesures(L, B, u) { // les chiffres du chat, à droite de l'orbe de vie ; sur téléphone, ils sont dans la pause
-  if (tactile) return; const h = heros, T = chiffres();
+  if (tactile || !montre('chiffres')) return; const h = heros, T = chiffres();
   T.push(['Vie', `${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, '#ff9c8a']); const e = L < 620, x = e ? 20 * u : 148 * u, y = B - (e ? 259 : 137) * u;
   T.forEach(([nom, v, c], i) => { ecrire(nom, x, y + i * 27 * u, 17 * u, '#ffe9a6', 'left'); ecrire(v, x + 96 * u, y + i * 27 * u, 23 * u, c, 'left'); });
 }

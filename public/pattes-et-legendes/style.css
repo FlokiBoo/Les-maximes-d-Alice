@@ -277,3 +277,10 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #chiffres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#chiffres:empty{display:none}#chiffres div{background:rgba(43,26,12,.72);border-radius:12px;padding:7px 12px;min-width:84px}#chiffres b{display:block;font:400 22px/1.1 "Lilita One",Nunito,sans-serif}#chiffres span{font-size:13px;color:#ffe9a6}
 
 @media(max-width:620px),(max-height:460px){#forge .actions{background:linear-gradient(rgba(8,30,36,0),rgba(8,30,36,.92) 35%)}}
+/* Premières minutes : ce qu'un nouveau joueur n'a pas encore découvert reste caché (decouverte.js) */
+.nouveau .titre #aide,.nouveau #ecran.titre .bq-ouvrir{display:none}
+.nouveau #armurerie .duo{display:none}
+#choix.sans-voies #voies,#choix.sans-voies .familles,#choix.sans-fusion .duo,#choix.sans-changer #changer,#choix.sans-changer #poche{display:none}
+#conseil{font:800 19px/1.3 Nunito,sans-serif;color:#ffe45c;background:rgba(48,28,12,.92);border:3px solid #ffd23f;border-radius:16px;padding:8px 16px;margin:0 0 14px;max-width:640px}
+#conseil[hidden]{display:none}
+@media(max-width:700px){#conseil{font-size:15.5px;padding:6px 12px;margin:0 0 8px}}
