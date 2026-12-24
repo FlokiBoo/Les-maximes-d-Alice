@@ -205,12 +205,20 @@ function montrerFusion() {
   e(R, 'strong', '', A.nom); e(R, 'p', '', `${ARMES[a].nom} + ${ARMES[b].nom}, niv. ${Math.round((armes[a] + armes[b]) / 2)}`); e(R, 'p', '', `${A.texte} Dégâts +50\u00a0%.`); e(R, 'p', 'speciale', `Attaque spéciale : ${Speciale.modele(fusionDe2(...choisies)).nom}`);
 }
 function fermerForge(fusion) {
-  $('forge').hidden = true; choix = null; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
+  const depuis = forgeDepuis; $('forge').hidden = true; choix = null; etat = 'jeu'; if (fusion || !depuis) heros.invul = Math.max(heros.invul, 0.8); // ouvrir puis refuser ne protège pas if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
+  forgeDepuis = null; if (depuis === 'pause' && !fusion) { pause(); return; }
   cartesGardees = null; if (aChoisir > 0) proposer(fusion || !L ? null : L.L, !!L && L.change);
 }
 function validerFusion() { if (!choix || !choix.forge || choix.t < 0.35 || choisies.length < 2) return; const f = fusionDe2(...choisies); fusionnerArmes(f); eclats[f] = 1; calculer(); fermerForge(true); }
 $('fusionner').addEventListener('click', validerFusion); $('fnon').addEventListener('click', () => { if (choix && choix.t > 0.35) fermerForge(false); });
 $('changer').addEventListener('click', changerCartes);
+// La fusion à la demande : le bouton « Fusionner » du jeu et de la pause, F au clavier, Select à la manette. La refuser ne perd rien.
+let forgeDepuis = null; // 'jeu' ou 'pause' quand le joueur l'a ouverte lui-même
+function fusionLibre() {
+  if ((etat !== 'jeu' && etat !== 'pause') || heros.mort || pretes().length < 2) return; forgeDepuis = etat; cartesGardees = null;
+  if (etat === 'pause') { $('ecran').hidden = true; Son.pause(false); } Son.jouer('gland'); ouvrirForge();
+}
+$('pauseFusion').addEventListener('click', fusionLibre);
 $('versForge').addEventListener('click', () => { if (!choix || choix.t < 0.35) return; cartesGardees = choix; ouvrirForge(); });
 function fusionnerArmes(f) {
   const [a, b] = ARMES[f].de, l = Math.round((armes[a] + armes[b]) / 2), h = heros; fusions[f] = [armes[a], armes[b], l]; delete armes[a]; delete armes[b]; armes[f] = l; minuteurs[f] = 0.4;
@@ -520,8 +528,9 @@ function riposter() { const h = heros, p = talent('epines') + (acquis.epines || 
 function secondeVie() { if (vies < 1) return false; vies--; const h = heros; soigner(h.vieMax); h.invul = 2.5; Fx.boule(h.x, h.y, 60, 560, '140,255,120', 0.6); Fx.colonne(h.x, h.y, 140, 900, '140,255,120', 1.2); source = 'seconde'; frapper(h.x, h.y, 600, 0, 360, 6, { recul: 1200 }); annoncer('Seconde vie', 2); Son.jouer('victoire'); return true; }
 
 // ================= Écrans et menus =================
-function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; if ($('voirCode')) $('voirCode').hidden = etat === 'pause'; $('chiffres').textContent = ''; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
-function pause() { if (etat !== 'jeu' || heros.mort) return; etat = 'pause'; Son.pause(true); panneau('Pause', 'La horde attend.', 'Reprendre', true); for (const [nom, v, c] of [...chiffres(), ['Chaîne', `+${Math.round(bonusChaine() * 100)} %`, '#ff9f2e']]) { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; b.style.color = c; s.textContent = nom; d.append(b, s); $('chiffres').append(d); } }
+function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; if ($('voirCode')) $('voirCode').hidden = etat === 'pause'; $('chiffres').textContent = ''; $('pauseFusion').hidden = etat !== 'pause' || pretes().length < 2; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
+// cause : ce qui a mis en pause sans qu'on touche au menu, écrit à l'écran pour comprendre une pause surprise
+function pause(cause) { if (etat !== 'jeu' || heros.mort) return; etat = 'pause'; Son.pause(true); panneau('Pause', `La horde attend.${cause ? ` ${cause}` : ''}`, 'Reprendre', true); for (const [nom, v, c] of [...chiffres(), ['Chaîne', `+${Math.round(bonusChaine() * 100)} %`, '#ff9f2e']]) { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; b.style.color = c; s.textContent = nom; d.append(b, s); $('chiffres').append(d); } }
 function reprendre() { etat = 'jeu'; $('ecran').hidden = $('choix').hidden = $('forge').hidden = $('arbre').hidden = $('bilan').hidden = $('armurerie').hidden = true; if (document.activeElement) document.activeElement.blur(); Son.pause(false); }
 $('jouer').addEventListener('click', () => { Son.demarrer(); if (etat === 'pause') reprendre(); else if (etat === 'perdu' || etat === 'titre') choisirArme(); });
 // Même navigation partout, au clavier comme à la manette : flèches ou croix, Entrée ou ✕
@@ -537,7 +546,7 @@ function deplacer(d) { const B = boutonsMenu(), i = B.indexOf(document.activeEle
 function toucheMenu(c) {
   if (!$('armurerie').hidden && c === 'Escape') { quitterArmurerie(); return true; }
   if (!$('arbre').hidden) { if (c === 'Tab') { changerChemin(touches.ShiftLeft ? -1 : 1); return true; } if (FLECHES[c]) { viserBouton(...FLECHES[c]); return true; } if (c === 'Escape' && etat === 'titre') { fermerArbre(); return true; } }
-  if (c === 'Escape' && etat === 'pause') reprendre(); else if (etat === 'choix' && /^(Digit|Numpad)[1-5]$/.test(c)) { if (choix.forge) { const b = $('farmes').children[+c.slice(-1) - 1]; if (b) b.click(); } else prendre(+c.slice(-1) - 1); }
+  if (c === 'Escape' && etat === 'pause') reprendre(); else if (c === 'KeyF' && etat === 'pause') fusionLibre(); else if (etat === 'choix' && /^(Digit|Numpad)[1-5]$/.test(c)) { if (choix.forge) { const b = $('farmes').children[+c.slice(-1) - 1]; if (b) b.click(); } else prendre(+c.slice(-1) - 1); }
   else if (etat === 'choix' && c === 'KeyC') changerCartes(); else if (!$('forge').hidden && c === 'Escape') $('fnon').click(); else if (!$('forge').hidden && FLECHES[c]) viserBouton(...FLECHES[c]);
   else if (['ArrowLeft', 'ArrowUp', 'KeyA', 'KeyW'].includes(c)) deplacer(-1); else if (['ArrowRight', 'ArrowDown', 'KeyD', 'KeyS'].includes(c)) deplacer(1); else if (c === 'KeyP' || c === 'Enter' || c === 'Space') { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } else return false;
   return true;
@@ -555,7 +564,7 @@ function manetteMenu(neuf, s) {
     if (H(s[0], s[1]) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); if (Math.abs(s[0]) > Math.abs(s[1])) viserBouton(Math.sign(s[0]), 0); else viserBouton(0, Math.sign(s[1])); } } else stickMenu = 0;
     if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else viserBouton(0, 1); } return;
   }
-  if (etat === 'choix' && neuf(2)) { changerCartes(); return; }
+  if (etat === 'choix' && neuf(2)) { changerCartes(); return; } if (etat === 'pause' && neuf(8)) { fusionLibre(); return; }
   if (neuf(14) || neuf(12)) deplacer(-1); if (neuf(15) || neuf(13)) deplacer(1); const v = Math.abs(s[0]) > Math.abs(s[1]) ? s[0] : s[1]; if (Math.abs(v) > 0.55) { if (performance.now() - stickMenu > 230) { stickMenu = performance.now(); deplacer(Math.sign(v)); } } else stickMenu = 0;
   if (neuf(0)) { const b = document.activeElement; if (b && b.tagName === 'BUTTON') b.click(); else deplacer(1); } if (neuf(9) && etat !== 'choix') { if (etat === 'pause') reprendre(); else if (!$('bilan').hidden) $('versArbre').click(); else $('jouer').click(); }
 }
@@ -570,6 +579,16 @@ function dessinerArmes(L, B, u) { // niveau, puissance, expérience, puis la gri
   dessinerChaine(x, 129 * u, w, u);
   const t = 48 * u, col = tactile && L > B ? 7 : 4, L2 = [...Object.keys(armes).map(a => [ARMES[a].img, armes[a], ARMES[a].nom, a, '#c98a1c', '#7a4208']), ...Object.keys(acquis).map(a => [BONUS[a].img, acquis[a], BONUS[a].nom, a, '#9a5bd0', '#4d2378'])];
   L2.forEach(([im, n, , cle, c1, c2], i) => { const e = eclats[cle] || 0, X = x + t / 2 + (i % col) * (t + 7 * u), Y = 171 * u + Math.floor(i / col) * (t + 7 * u), z = t * (1 + e * 0.4); g.fillStyle = '#2b1a0c'; bande(X - z / 2 - 3 * u, Y - z / 2 - 3 * u, z + 6 * u, z + 6 * u, 10 * u); const d = g.createLinearGradient(0, Y - z / 2, 0, Y + z / 2); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; bande(X - z / 2, Y - z / 2, z, z, 8 * u); const I = img[im], q = z * 0.86 / Math.max(I.width, I.height); g.drawImage(I, X - I.width * q / 2, Y - I.height * q / 2, I.width * q, I.height * q); if (ARMES[cle] && ARMES[cle].img2) { const J = img[ARMES[cle].img2], r = z * 0.5 / Math.max(J.width, J.height); g.drawImage(J, X - z * 0.46, Y - z * 0.46, J.width * r, J.height * r); } ecrire(String(n), X + z * 0.34, Y + z * 0.32, 18 * u, '#fff'); if (e) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, X, Y, z * 1.4, '255,220,110', e); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
+}
+// Le bouton « Fusionner », visible tant que deux armes sont prêtes : sous la grille des armes, ou sous les Glands au doigt
+function dessinerFusionner(L, B, u, ph) {
+  if (heros.mort || pretes().length < 2) return; const h = tactile ? Math.max(38, 46 * u) : 42 * u, T = tactile ? '' : ph ? 'Select' : 'F', f = 24 * u; g.font = `${f}px "Lilita One", sans-serif`;
+  const lt = g.measureText('Fusionner').width, lk = T ? g.measureText(T).width + 16 * u : 0, w = lt + (lk ? lk + 10 * u : 0) + 34 * u, n = Object.keys(armes).length + Object.keys(acquis).length;
+  const x = tactile ? L - 20 * u - w / 2 : 20 * u + w / 2, y = tactile ? 136 * u + h / 2 : Math.min(B - 190 * u, 171 * u + Math.ceil(n / 4) * 55 * u + 4 * u), p = 0.5 + 0.5 * Math.sin(temps * 4), X = x - w / 2, Y = y - h / 2;
+  g.fillStyle = `rgba(255,225,110,${0.25 + 0.45 * p})`; bande(X - 7 * u, Y - 7 * u, w + 14 * u, h + 14 * u, h / 2 + 7 * u); g.fillStyle = '#2b1a0c'; bande(X - 3 * u, Y - 3 * u, w + 6 * u, h + 6 * u, h / 2 + 3 * u);
+  const d = g.createLinearGradient(0, Y, 0, Y + h); d.addColorStop(0, '#ffe27a'); d.addColorStop(1, '#e8952a'); g.fillStyle = d; bande(X, Y, w, h, h / 2); ecrire('Fusionner', X + 17 * u, y, f, '#fff', 'left');
+  if (T) { const kx = X + w - 14 * u - lk; g.fillStyle = '#fff6dc'; bande(kx, y - 14 * u, lk, 28 * u, 8 * u); g.fillStyle = '#2b1a0c'; g.font = `${20 * u}px "Lilita One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T, kx + lk / 2, y + 1 * u); }
+  cases.push({ a: 'forge', x, y, r: h / 2, w: w / 2 - h / 2 });
 }
 const chiffres = () => [['DPS', nombre(moyenne(mesures.degats)), '#ffd23f'], ['Soins / s', nombre(moyenne(mesures.soins)), '#9dff5a'], ['Résistance', `${Math.round((1 - resistance()) * 100)} %`, '#8fd8ff'], ['Esquive', `${Math.round(esquive() * 100)} %`, '#bff4ff']];
 function dessinerMesures(L, B, u) { // les chiffres du chat, à droite de l'orbe de vie ; sur téléphone, ils sont dans la pause

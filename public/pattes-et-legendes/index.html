@@ -20,6 +20,7 @@
     <p id="texte">Des salves de monstres-déchets, de plus en plus fortes. À chaque niveau, choisis une arme. 50 manches à survivre, puis des Failles toujours plus dures. Chaque niveau atteint te donne des points pour ton arbre de compétences, et tu reviens plus fort.</p>
     <div id="chiffres"></div>
     <button id="jouer" type="button" disabled>Chargement…</button>
+    <button id="pauseFusion" class="second" type="button" hidden>Fusionner deux armes</button>
     <button id="depart" class="second" type="button" hidden></button>
     <button id="musique" class="second" type="button">Musique : oui</button>
     <div id="souvenirs">
@@ -33,6 +34,7 @@
           <tr><td><kbd>R</kbd></td><td>Roulade</td></tr>
           <tr><td><kbd>U</kbd></td><td>Ultime de ta classe</td></tr>
           <tr><td>Petits boutons</td><td>Une attaque par fusion</td></tr>
+          <tr><td>Fusionner</td><td>Quand deux armes sont prêtes</td></tr>
         </tbody>
       </table>
       <table class="touches">
@@ -42,6 +44,7 @@
           <tr><td>Roulade</td><td><kbd>I</kbd> ou Espace</td><td>✕</td></tr>
           <tr><td>Ultime de ta classe</td><td><kbd>J</kbd> ou clic</td><td>◯</td></tr>
           <tr><td>Attaque de chaque fusion</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>…</td><td>□ △ R1 R2</td></tr>
+          <tr><td>Fusionner deux armes prêtes</td><td><kbd>F</kbd></td><td>Select</td></tr>
         </tbody>
       </table>
       <p class="petit touches">Tes armes attaquent toutes seules. Échap : pause. M : couper la musique. N : couper tout le son.</p>
@@ -63,7 +66,7 @@
   <p id="faide"></p>
   <div id="farmes"></div>
   <div id="fresultat" aria-live="polite"></div>
-  <div class="actions"><button id="fusionner" type="button">Fusionner</button><button id="fnon" class="second" type="button">Pas maintenant</button></div>
+  <div class="actions"><button id="fusionner" type="button">Fusionner</button><button id="fnon" class="second" type="button">Plus tard</button></div>
 </section>
 
 <section id="armurerie" hidden aria-label="Choix de la classe">

@@ -38,11 +38,12 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (LIENS[e.code]) demander(LIENS[e.code]);
   if (e.code === 'Escape') pause();
+  if (e.code === 'KeyF') fusionLibre();
   if (e.code === 'KeyN') annoncer(Son.couper() ? 'Son coupé' : 'Son activé', 1);
 });
 addEventListener('keyup', e => { touches[e.code] = false; });
-addEventListener('blur', () => { for (const k in touches) touches[k] = false; souris = null; for (const k in appuis) delete appuis[k]; doigt = null; if (etat === 'jeu') pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && etat === 'jeu') pause(); });
+addEventListener('blur', () => { for (const k in touches) touches[k] = false; souris = null; for (const k in appuis) delete appuis[k]; doigt = null; }); // pas de pause ici : une dictée, une notification ou une autre fenêtre prennent le clavier un instant
+document.addEventListener('visibilitychange', () => { if (document.hidden && etat === 'jeu') pause('(L\'onglet était caché.)'); });
 const versMonde = e => ({ x: cam.x + (e.clientX - innerWidth / 2) * vueL / innerWidth, y: cam.y + (e.clientY - innerHeight / 2) * vueH / innerHeight });
 toile.addEventListener('contextmenu', e => e.preventDefault());
 toile.addEventListener('pointerdown', e => {
@@ -50,6 +51,7 @@ toile.addEventListener('pointerdown', e => {
   e.preventDefault(); Son.demarrer();
   if (e.pointerType === 'touch') { modeTactile(true); return toucher(e); }
   const c = caseSous(e.clientX, e.clientY);
+  if (c === 'forge') return fusionLibre();
   if (c) return demander(c);
   souris = versMonde(e); demander('chene');
 });
@@ -59,6 +61,7 @@ function poserAnalogue(e) { doigt = { id: e.pointerId, x: e.clientX, y: e.client
 function toucher(e) {
   const c = caseSous(e.clientX, e.clientY);
   if (c === 'pause') return pause();
+  if (c === 'forge') return fusionLibre();
   if (c) { appuis[e.pointerId] = c; demander(c); } else if (!doigt && e.clientX < innerWidth * 0.5) poserAnalogue(e);
 }
 addEventListener('pointermove', e => {
@@ -78,7 +81,7 @@ function lireManette() {
   if (b.some(Boolean) || H(m.axes[0], m.axes[1]) > 0.3) { manette = m; modeTactile(false); }
   const n = H(m.axes[0] || 0, m.axes[1] || 0);
   if (n > 0.2) stick = [m.axes[0] / Math.max(1, n), m.axes[1] / Math.max(1, n)];
-  if (etat === 'jeu') { for (const i in BOUTONS) if (neuf(i)) demander(BOUTONS[i]); if (neuf(9)) pause(); }
+  if (etat === 'jeu') { for (const i in BOUTONS) if (neuf(i)) demander(BOUTONS[i]); if (neuf(9)) pause('(Bouton Options de la manette.)'); else if (neuf(8)) fusionLibre(); }
   else manetteMenu(neuf, stick);
   avantBoutons = b;
 }
@@ -434,7 +437,8 @@ function affiche() {
 
 // ================= Interface =================
 let cases = [];
-const caseSous = (x, y) => { const c = (tactile ? [...cases].sort((a, b) => H(a.x - x, a.y - y) - a.r - H(b.x - x, b.y - y) + b.r) : cases).find(q => H(q.x - x, q.y - y) < q.r + (tactile ? 14 : 5)); return c && c.a; };
+// Une case est ronde (x, y, r) ; avec w, c'est une barre arrondie qui s'étend de w de chaque côté
+const caseSous = (x, y) => { const d = q => H(Math.max(0, Math.abs(q.x - x) - (q.w || 0)), q.y - y) - q.r, c = (tactile ? [...cases].sort((a, b) => d(a) - d(b)) : cases).find(q => d(q) < (tactile ? 14 : 5)); return c && c.a; };
 function ecrire(s, x, y, t, c = '#fff', al2 = 'center', bord = 0.22) { g.font = `${t}px "Lilita One", sans-serif`; g.textAlign = al2; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = t * bord; g.strokeStyle = 'rgba(43,26,12,.92)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
 function orbe(x, y, r, k, c1, c2, texte, vif) {
   g.save(); g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, r + 9, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = '#e0a93f'; g.beginPath(); g.arc(x, y, r + 7, 0, TAU); g.stroke();
@@ -484,6 +488,7 @@ function interfaceJeu() {
     ecrire(boss.c.nom + (boss.revenant ? ', de retour' : '') + (boss.las ? ", épuisé" : ''), L / 2, yo + 27 * u, 26 * u); g.fillStyle = '#2b1a0c'; bande(X - 5, yo + 45 * u, w + 10, 24, 12); g.fillStyle = '#ff7a3c'; bande(X, yo + 45 * u + 5, Math.max(14, w * Math.max(0, boss.vie / boss.vieMax)), 14, 7); g.fillStyle = 'rgba(255,255,255,.35)'; bande(X + 4, yo + 45 * u + 7, Math.max(6, w * Math.max(0, boss.vie / boss.vieMax) - 8), 4, 2); }
   dessinerVague(L, B, u);
   dessinerArmes(L, B, u);
+  dessinerFusionner(L, B, u, ph);
   dessinerMesures(L, B, u);
   rappelEnigme(L, B, u);
   if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) ecrire(b.sous, L / 2, B * 0.27 + 52 * u, 25 * u, '#ffc9bd'); g.globalAlpha = 1; }
