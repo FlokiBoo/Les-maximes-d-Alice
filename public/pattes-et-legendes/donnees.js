@@ -276,7 +276,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 r'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 s'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 

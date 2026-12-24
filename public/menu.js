@@ -6,7 +6,7 @@ const PAGES=[
  {id:'atelier',url:'',nom:"L'Atelier de Maxime",txt:'Toutes les pages au même endroit',c:'#1a1a1a',s:'A'},
  {id:'maximes',url:'maximes',nom:'Les maximes de Maxime',txt:'Des questions pour se découvrir',c:'#7B61FF',s:'?'},
  {id:'jeu',url:'jeu/index.html',nom:'Orbes et Gardiens',txt:'Le jeu de défense contre les Yokai',c:'#2f8a3a',s:'●'},
- {id:'pattes-et-legendes',url:'pattes-et-legendes/index.html',nom:'Pattes & Légendes',txt:'Un chat contre des hordes de déchets',c:'#e2662a',s:'P'}];
+ {id:'pattes-et-legendes',url:'pattes-et-legendes/index.html',nom:'Pattes & Légendes',txt:'Un hibou et des chats contre les monstres des légendes',c:'#e2662a',s:'P'}];
 const rel=location.href.startsWith(base)?location.href.slice(base.length):'';
 const ici=(PAGES.find((p,i)=>i&&rel.startsWith(p.id))||PAGES[0]).id;
 function pose(){

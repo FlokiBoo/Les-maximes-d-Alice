@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 const parties = [
   { url: '/maximes', nom: 'Les maximes de Maxime', texte: 'Des questions pour se découvrir', couleur: '#7B61FF', signe: '?' },
-  { url: '/pattes-et-legendes/index.html', nom: 'Pattes & Légendes', texte: 'Un chat contre des hordes de déchets, de plus en plus fortes', couleur: '#E2662A', image: '/pattes-et-legendes/img/titre_chat.webp' },
+  { url: '/pattes-et-legendes/index.html', nom: 'Pattes & Légendes', texte: 'Un hibou et des chats contre les monstres des légendes, de plus en plus fortes', couleur: '#E2662A', image: '/pattes-et-legendes/img/titre_chat.webp' },
   { url: '/jeu/index.html', nom: 'Orbes et Gardiens', texte: 'Le jeu de défense contre les Yokai', couleur: '#2F8A3A', signe: '●' },
 ]
 

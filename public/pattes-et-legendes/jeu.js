@@ -22,9 +22,11 @@ function nouveauHeros() {
 // ================= Commandes =================
 const touches = {}, voulu = {};
 let souris = null, manette = null, avantBoutons = [], stick = [0, 0], doigt = null;
-const LIENS = { KeyP: 'chene', KeyI: 'roulade', Space: 'roulade', ShiftLeft: 'roulade', ShiftRight: 'roulade', KeyJ: 'chene', KeyK: 'chene', KeyL: 'chene', KeyO: 'chene' };
+const LIENS = { KeyI: 'roulade', Space: 'roulade', ShiftLeft: 'roulade', ShiftRight: 'roulade', KeyJ: 'chene' };
 const BOUTONS = { 0: 'roulade', 1: 'chene', 6: 'roulade', 2: 'fusion0', 3: 'fusion1', 5: 'fusion2', 7: 'fusion3', 4: 'fusion4', 12: 'fusion5', 15: 'fusion6', 13: 'fusion7', 14: 'fusion8' };
-const TOUCHES_FUSION = ['□', '△', 'R1', 'R2', 'L1', '↑', '→', '↓', '←']; // à la manette ; au clavier, 1 à 9
+const TOUCHES_FUSION = ['□', '△', 'R1', 'R2', 'L1', '↑', '→', '↓', '←']; // à la manette
+const LETTRES_FUSION = ['K', 'L', 'O', 'U', 'P', 'H', 'Y', 'G', 'T']; // au clavier, autour de I et J (demandé par Maxime) : mêmes places en AZERTY et en QWERTY ; 1 à 9 marchent aussi
+LETTRES_FUSION.forEach((l, i) => { LIENS['Key' + l] = 'fusion' + i; });
 for (let i = 0; i < 9; i++) LIENS['Digit' + (i + 1)] = LIENS['Numpad' + (i + 1)] = 'fusion' + i;
 const demander = a => { voulu[a] = a === 'roulade' ? 0.18 : 0.45; }; // une touche pressée un peu tôt est gardée en mémoire
 addEventListener('keydown', e => {
@@ -456,7 +458,7 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
   orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); if (montre('ultime')) orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'Prête' : Math.ceil((100 - h.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01) + ' s', h.seve >= 100);
-  const S = [...Speciale.liste().map((q, i) => ['fusion' + i, String(i + 1), TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / esquiveClasse().recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
+  const S = [...Speciale.liste().map((q, i) => ['fusion' + i, LETTRES_FUSION[i], TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / esquiveClasse().recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
   let x = etroit ? L - 52 : L - 2 * r - 44 * u, y = etroit ? yb - r - 70 : 0;
   for (const [a, t, m, k] of [...S].reverse()) { // de droite à gauche : l'ultime près de l'orbe, la roulade, puis une attaque par fusion
     const c = (a[0] === 'f' ? 28 : 36) * u * (etroit ? 1.1 : 1); if (!etroit) y = B - 68 * u; else if (x - c < 180) { x = L - 52; y -= 90 * u; } x -= c;
@@ -487,6 +489,7 @@ function commandesTactiles(L, B) {
   const q = 19, px = L - q - 12, py = q + 12; g.globalAlpha = 0.85; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(px, py, q, 0, TAU); g.fill(); g.globalAlpha = 1; g.fillStyle = '#fff6dc'; bande(px - 7, py - 8, 5, 16, 2); bande(px + 2, py - 8, 5, 16, 2); cases.push({ a: 'pause', x: px, y: py, r: q });
 }
 function interfaceJeu() {
+  if (etat === 'pause') { cases = []; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(18,30,14,.62)'; g.fillRect(0, 0, toile.width, toile.height); return; } // le menu Pause redonne ces chiffres : dessinés derrière, ils se chevauchaient
   const dpr = toile.width / innerWidth, L = innerWidth, B = innerHeight, u = tactile ? borne(Math.min(L, B) / 520, 0.7, 1) : borne(Math.min(L / 1150, B / 640), 0.5, 1.15); g.setTransform(dpr, 0, 0, dpr, 0, 0); const h = heros, ph = !!manette;
   const r = 52 * u, yb = B - r - 20 * u; if (h.vie / heros.vieMax < 0.3 && !h.mort) { const d = g.createRadialGradient(L / 2, B / 2, Math.min(L, B) * 0.42, L / 2, B / 2, Math.max(L, B) * 0.62); d.addColorStop(0, 'rgba(255,40,30,0)'); d.addColorStop(1, `rgba(255,40,30,${0.3 + 0.14 * Math.sin(temps * 6)})`); g.fillStyle = d; g.fillRect(0, 0, L, B); }
   cases = []; if (tactile) commandesTactiles(L, B); else commandesClavier(L, B, u, r, yb, ph);
