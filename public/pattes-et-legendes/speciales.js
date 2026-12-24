@@ -27,7 +27,7 @@ const Speciale = (() => {
   }
   const zoneTouchee = (q, x, y, r, part = 1) => { let n = 0; for (const m of [...monstres]) if (H(m.x - x, (m.y - y) * PERSPECTIVE) < r + m.r * 0.6) { toucher(m, q, part); n++; } casserAutour(x, y, r); return n; };
   function lancer() {
-    const h = heros, q = prete(); if (!q || h.seve < 100) return; h.seve = 0; tour++; Object.assign(q, { x: h.x, y: h.y, t: 0, tic: 0, n: 0, r: (SPECIALES[q.m].rayon || 500) * ampleur() }); h.sort = 'chene'; h.tSort = 0; h.invul = 1.2;
+    const h = heros, q = prete(); if (!q) { annoncer('Attaque spéciale fermée', 2.2, 'Fusionne deux armes de niveau 5'); Son.jouer('gland'); return; } if (h.seve < 100) return; h.seve = 0; tour++; Object.assign(q, { x: h.x, y: h.y, t: 0, tic: 0, n: 0, r: (SPECIALES[q.m].rayon || 500) * ampleur() }); h.sort = 'chene'; h.tSort = 0; h.invul = 1.2;
     const c = viser(1000); if (q.m === 'averse' && c) { q.x = c.x; q.y = c.y; }
     if (q.m === 'chute') { const C = [...monstres].filter(m => !m.mort && dist(m, h) < 900).sort((a, b) => b.vieMax - a.vieMax || dist(a, h) - dist(b, h)), S = SPECIALES.chute; q.P = Array.from({ length: S.n }, (_, i) => { const m = i ? C[Math.floor(Math.random() * C.length)] : C[0], p = m ? { x: m.x + (i ? al(-60, 60) : 0), y: m.y + 10, r: 20, vole: true } : { x: h.x + al(-420, 420), y: h.y + al(-260, 260), r: 20, vole: true }; garder(p); p.t = -i * S.ecart; return p; }); }
     L.push(q); Fx.texte(q.nom, h.x, h.y - 250, { r: 50, c: `rgb(${q.clair})`, d: 1.2 }); Son.jouer('vague'); Fx.colonne(h.x, h.y, 110, 950, q.c, 0.9); Fx.braises(h.x, h.y, 90, 36, q.clair); Fx.flash(0.35, q.clair); Fx.onde(h.x, h.y, 300, q.c2, 0.5, 34); ralenti = 0.3;

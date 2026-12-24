@@ -69,9 +69,9 @@ const AUTRES_IMAGES = ['x_sphinx','x_sphinx2','x_troll','x_troll2','x_tele','x_t
 const DECORS_PEINTS = ['p1','g1','g2','g3','g4','fond1','fond2']; // grandes images, sans version blanche
 
 const HEROS = {
-  vie: 1200, vitesse: 450, attaque: 100, critique: 0.15, echelle: 0.46,
+  vie: 1200, vitesse: 500, attaque: 130, critique: 0.15, echelle: 0.46,
   roulade: { vitesse: 1250, duree: 0.27, recharge: 0.38 },
-  seve: { max: 100, temps: 3.5, mort: 0.25, touche: 5 }, // l'ultime se charge avec le temps, les monstres vaincus et les coups reçus
+  seve: 20, // recharge de l'attaque spéciale, en secondes (demandé par Maxime le 24/12/2026)
 };
 const SORTS = {
 
@@ -154,7 +154,7 @@ const MONSTRES = {
 // Un seul monstre de chaque rôle à la fois, jamais pendant un gardien ; chance = à chaque groupe qui surgit.
 const SOUTIENS = { manche: 6, chance: 0.35, roles: ['neonterne', 'cartox', 'coffre'] };
 // Jauge de chaîne : plus on enchaîne sans s'arrêter, plus le chat frappe fort et court vite
-const CHAINE = { delai: 3, degats: 0.01, degatsMax: 0.6, vitesse: 0.004, vitesseMax: 0.2, paliers: [25, 60, 120, 220] };
+const CHAINE = { paliers: [100, 500, 2000], degats: 0.2, perte: 0.1 }; // coups à donner pour chaque palier, +20 % de dégâts par palier ; un coup reçu d'au moins 10 % de la vie en fait perdre un
 // ================= Vagues sans fin =================
 // vie et degats : multipliés à CHAQUE vague . Avec les Failles sans fin, c'est ce qui rend la défaite certaine un jour ou l'autre.
 // pause : secondes entre deux manches, le temps de l'annonce.
@@ -263,7 +263,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-23 n'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 a'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 

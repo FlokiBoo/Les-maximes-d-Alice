@@ -9,7 +9,7 @@ const img = {}, blanc = {};
 // ================= État =================
 let etat = 'titre', temps = 0, ralenti = 0, arret = 0, banniere = null;
 let heros, monstres = [], tirs = [], zones = [], butins = [], libres = [], decor = [], chenes = [], cam = { x: 1214, y: 800, k: 1 };
-let compteur = 0, tCompteur = 0, record = 0, chrono = 0;
+let compteur = 0, record = 0, chrono = 0; // compteur : coups de la chaîne
 let vueL = 1600, vueH = 900, ech = 1, tactile = matchMedia('(pointer: coarse)').matches;
 const modeTactile = v => { if (v === tactile) return; tactile = v; document.body.classList.toggle('tactile', v); tailler(); };
 document.body.classList.toggle('tactile', tactile);
@@ -124,6 +124,7 @@ function ouvrir(d) { // vase, caisse ou coffre : il éclate et son contenu tombe
 }
 // Tout ce qui se casse à moins de r du point
 const casserAutour = (x, y, r) => { for (const d of decor) if (d.bois && !d.casse && Math.abs(d.x - x) < r + d.r && H(d.x - x, (d.y - y) * PERSPECTIVE) < r + d.r) casser(d); };
+let grosCoup = 0;
 const fragile = m => (m.garde ? MONSTRES.cartox.garde.reduit : 1) * (m.age > EPUISE.debut ? EPUISE.hausse ** (m.age - EPUISE.debut) : 1);
 function blesser(m, puissance, x, y, o) {
   const crit = Math.random() < heros.critique, v = Math.round(heros.attaque * coupTalent(m) * (1 + bonusChaine()) * puissance * maitrise(source) * (crit ? 1.7 + talent('critfort') : 1) * (m.gel > 0 ? 1 + talent('gel') + EFFETS.glace * (acquis.orbeglace || 0) : 1) * al(0.92, 1.08) * fragile(m)); m.dort = false;
@@ -132,14 +133,14 @@ function blesser(m, puissance, x, y, o) {
   m.kx += ux * k; m.ky += uy * k;
   if (o.etourdit) m.etourdi = Math.max(m.etourdi, m.c.boss ? o.etourdit * 0.35 : o.etourdit);
   if (m.arme > 0 && !m.c.boss && (o.recul > 400 || o.etourdit)) { m.arme = 0; m.zone && (m.zone.fini = true); m.repos = 0.7; }
-  const z = m.z + m.h * 0.45;
+  const z = m.z + m.h * 0.45; if (tactile) grosCoup = Math.max(v, grosCoup * 0.997); // sur téléphone, seuls les plus gros chiffres s'affichent
   Fx.etoile(m.x - ux * m.r * 0.4, m.y, z, crit ? 120 : m.c.petit ? 66 : 82, crit ? '255,170,60' : '255,240,170'); Fx.etincelles(m.x, m.y, z, m.c.petit ? 4 : crit ? 18 : 9);
-  Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.85, m.garde ? { r: 25, c: '#bfe6ff', d: 0.7 } : crit ? { r: 46, c: '#ff9a1f', d: 0.95 } : { r: 30, c: '#ffe45c', d: 0.7 });
-  compteur++; tCompteur = CHAINE.delai; if (CHAINE.paliers.includes(compteur)) palierChaine(); record = Math.max(record, compteur);
+  if (!tactile || crit && !m.c.petit || m.c.boss && Math.random() < 0.35 || m.c.elite && Math.random() < 0.35 || v > grosCoup * 0.8) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.85, m.garde ? { r: 25, c: '#bfe6ff', d: 0.7 } : crit ? { r: 46, c: '#ff9a1f', d: 0.95 } : { r: 30, c: '#ffe45c', d: 0.7 });
+  if (compteur < CHAINE.paliers.at(-1) && CHAINE.paliers.includes(++compteur)) palierChaine(); record = Math.max(record, compteur);
   if (o.element) toucheElement(m, o.element); if (m.vie > 0 && !o.sec && (o.effets || ARMES[source])) poserEffets(m, v, puissance, o.effets ? 1 : EFFETS.autres); effetsArme(m, v);
   if (m.vie <= 0 && !m.mort) tuer(m, ux, uy);
 }
-function tuer(m, ux, uy) { chargerSeve(HEROS.seve.mort * (m.c.petit ? 1 : 4)); if (talent('moisson') && heros.vie > 0 && dist(m, heros) < 340) soigner(heros.vieMax * talent('moisson'), 'moisson');
+function tuer(m, ux, uy) { if (talent('moisson') && heros.vie > 0 && dist(m, heros) < 340) soigner(heros.vieMax * talent('moisson'), 'moisson');
   m.mort = true; if (m.zone) m.zone.fini = true;
   Son.jouer('eclate');
   const s = img[m.image], w = m.h * s.width / s.height;
@@ -166,10 +167,10 @@ function liberer(x, y, n) {
 }
 function toucherHeros(v, x, y, force = 420, qui = 'inconnu') {
   const h = heros; if (h.invul > 0 || h.mort || etat !== 'jeu') return false;
-  if (choix || esquiver()) return false; v = Math.round(v * 10 * VAGUES.departDegats * croissance('degats', vague) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; riposter(); h.mal = 0.3; h.invul = 0.55; h.seve = Math.min(100, h.seve + HEROS.seve.touche);
+  if (choix || esquiver()) return false; v = Math.round(v * 10 * VAGUES.departDegats * croissance('degats', vague) * FAILLE.degats ** faille * resistance() * (qui && affaibli(qui) ? 0.75 : 1) * (h.vie < h.vieMax * 0.4 ? 1 - talent('dernier') : 1)); if (h.bouclier) { briserBouclier(); return false; } if (pareBouclier()) return false; compterCoup(qui, v); h.vie -= v; if (v >= h.vieMax * CHAINE.perte) casserChaine(); riposter(); h.mal = 0.3; h.invul = 0.55;
   const n = Math.max(1, H(h.x - x, h.y - y)); h.vx = (h.x - x) / n * force; h.vy = (h.y - y) / n * force * 0.7;
   Fx.secouer(13); Fx.flash(0.28, '255,50,40'); Fx.texte('-' + nombre(v), h.x, h.y - 160, { r: 36, c: '#ff6a55' }); Son.jouer('mal'); arret = 0.05;
-  if (h.vie <= 0) { if (secondeVie()) return true; h.vie = 0; h.mort = true; ralenti = 1.2; setTimeout(() => { if (etat === 'jeu') finir(); }, 1300); }
+  if (h.vie <= 0) { if (secondeVie()) return true; h.vie = 0; h.mort = true; h.tMort = 1.3; ralenti = 1.2; } // le bilan s'ouvre dans avancer()
   return true;
 }
 
@@ -196,7 +197,7 @@ function majHeros(dt) {
     else { h.pose = 'a_sol'; if (t > 0.17) { h.sort = null; h.invul = Math.max(h.invul, 0.3); } } // arrivée au sol
   } else {
     h.tGeste -= dt; if (h.mal > 0.12) { vx = h.vx; vy = h.vy; h.vx *= 0.9; h.vy *= 0.9; }
-    const v = HEROS.vitesse * (h.froid > 0 ? 0.6 : 1) * h.allure * (1 + Math.min(CHAINE.vitesseMax, compteur * CHAINE.vitesse)); vx += dx * v; vy += dy * v * 0.8;
+    const v = HEROS.vitesse * (h.froid > 0 ? 0.6 : 1) * h.allure; vx += dx * v; vy += dy * v * 0.8;
     if (dx || dy) { h.angle = Math.atan2(dy, dx); if (Math.abs(dx) > 0.15) h.dir = dx < 0 ? -1 : 1; const a = Math.floor(h.marche) % 6; h.marche += dt * 15 * H(dx, dy); const b = Math.floor(h.marche) % 6; h.pose = 'r' + (b + 1); if (a !== b && (b === 0 || b === 3)) Fx.fumee(h.x, h.y, 2, '205,190,140', 16, 50); }
     else { h.pose = h.cri > 0 ? 'a_cri' : 'h_idle'; h.marche = 0; }
   }
@@ -246,7 +247,7 @@ function majMonstres(dt) {
     if (c.boss) m.dir = h.x > m.x ? 1 : -1; else if (Math.abs(h.x - m.x) > 20) m.dir = h.x > m.x ? 1 : -1;
     m.repos -= dt; if (m.pris > 0) { m.pris -= dt; if (d > c.portee) continue; }
     if (h.mort) continue;
-    if (m.repos <= 0 && d < c.portee + (c.boss ? 900 : m.type === 'ferraille' ? 420 : 0) && dedansPoly(h.x, h.y, m.poly) && !(c.petit && assauts >= VAGUES.assauts + Math.floor(vague / 2))) { armer(m, d); if (c.petit) assauts++; continue; }
+    if (m.repos <= 0 && (!c.tireur || Math.abs(m.x - cam.x) < vueL / 2 - 20 && Math.abs(m.y - cam.y) < vueH / 2 - 20) && d < c.portee + (c.boss ? 900 : m.type === 'ferraille' ? 420 : 0) && dedansPoly(h.x, h.y, m.poly) && !(c.petit && assauts >= VAGUES.assauts + Math.floor(vague / 2))) { armer(m, d); if (c.petit) assauts++; continue; }
     if (m.pris > 0) continue;
     let vx = ux, vy = uy;
     if (c.tireur && d < 360) { vx = -ux * 0.7 - uy * m.tour * 0.6; vy = -uy * 0.7 + ux * m.tour * 0.6; }
@@ -442,7 +443,7 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 // Clavier et manette : orbes de vie et de Sève, puis la roulade et l'ultime avec leur touche
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
-  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', !Speciale.prete() ? 'Fusion' : h.seve >= 100 ? 'MAX' : String(Math.floor(h.seve)), h.seve >= 100);
+  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', !Speciale.prete() ? 'Fusion' : h.seve >= 100 ? 'Prête' : resteSeve() + ' s', h.seve >= 100);
   const S = [['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]];
   const etroit = L < 620, c = (etroit ? 30 : 36) * u * (etroit ? 1.25 : 1), pas = c * 2 + 11 * u; let x = etroit ? L - c - 16 : L - 2 * r - 44 * u - c, y = etroit ? yb - r - c - 26 : B - c - 32 * u, n = 0;
   for (const [a, t, m, k] of [...S].reverse()) {
@@ -451,6 +452,7 @@ function commandesClavier(L, B, u, r, yb, ph) {
     const I = Speciale.dessinBouton(a); if (I) { const im = img[I[0]], hh = c * I[1], w = hh * im.width / im.height; g.drawImage(im, x - w / 2, y - hh / 2, w, hh); }
     if (!pret) { g.fillStyle = 'rgba(25,15,5,.68)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
     if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 1.9, '255,214,70', 0.4 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (a === 'chene') { if (!Speciale.prete()) cadenas(x, y, c); else if (!pret) ecrire(String(resteSeve()), x, y + 1, c * 0.95); }
     ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u);
     n++; if (etroit && n === 2) { x = L - c - 16; y -= pas; } else x -= pas;
   }
@@ -463,7 +465,10 @@ function boutonTactile(a, lettre, x, y, c, k) {
   g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const f = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); f.addColorStop(0, TEINTES[a][0]); f.addColorStop(1, TEINTES[a][1]); g.fillStyle = f; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = 0.6; if (im) g.drawImage(im, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1;
   if (!pret) { g.fillStyle = 'rgba(25,15,5,.66)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
   if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 2, '255,214,70', 0.45 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  ecrire(lettre, x, y + 1, c * 0.95, pret ? '#fff' : '#d9cdb4'); cases.push({ a, x, y, r: c });
+  if (a === 'chene' && !Speciale.prete()) { cadenas(x, y, c); ecrire('Fusion', x, y + c * 0.62, c * 0.4, '#ffe9a6'); } else ecrire(a === 'chene' && !pret ? String(resteSeve()) : lettre, x, y + 1, c * 0.95, pret ? '#fff' : '#ffe9a6'); cases.push({ a, x, y, r: c });
+}
+function cadenas(x, y, c) { // pas encore d'attaque spéciale : il faut une fusion
+  const l = c * 0.62, h = c * 0.48, Y = y - c * 0.12; g.lineWidth = c * 0.12; g.strokeStyle = '#fff6dc'; g.beginPath(); g.arc(x, Y, l * 0.3, Math.PI, 0); g.stroke(); g.fillStyle = '#ffd23f'; bande(x - l / 2, Y, l, h, c * 0.1); g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, Y + h * 0.5, c * 0.08, 0, TAU); g.fill();
 }
 function commandesTactiles(L, B) {
   const t = borne(Math.min(L, B) / 390, 0.88, 1.35), h = heros, r = 46 * t, x = L - 22 - r, y = B - 24 - r, d = 106 * t, p = 40 * t;
@@ -485,29 +490,38 @@ function interfaceJeu() {
   dessinerVague(L, B, u);
   dessinerArmes(L, B, u);
   dessinerMesures(L, B, u);
-  dessinerChaine(L, B, u); rappelEnigme(L, B, u);
-  if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; ecrire(b.s, L / 2, B * 0.27, 66 * u * (1.6 - 0.6 * k), '#fff'); if (b.sous) ecrire(b.sous, L / 2, B * 0.27 + 52 * u, 25 * u, '#ffc9bd'); g.globalAlpha = 1; }
+  rappelEnigme(L, B, u);
+  if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) ecrire(b.sous, L / 2, B * 0.27 + 52 * u, 25 * u, '#ffc9bd'); g.globalAlpha = 1; }
 }
 
 // ================= Boucle =================
+// La caméra colle au chat ; seul le décalage vers le gardien et vers l'avant glisse doucement. Il est limité par la largeur de l'écran, étroit sur téléphone.
+const decale = { x: 0, y: -60 };
+function suivre(dt) {
+  const B = monstres.find(m => m.c.boss && !m.mort), lx = Math.min(330, vueL * 0.12), ly = Math.min(170, vueH * 0.12), bx = B ? borne((B.x - heros.x) * 0.35, -lx, lx) : 0, by = B ? borne((B.y - 130 - heros.y) * 0.45, -ly * 1.4, ly) : 0;
+  const d = 1 - Math.exp(-3.5 * dt), k = 1 - Math.exp(-(tactile ? 30 : 18) * dt); decale.x += (bx + Math.cos(heros.angle) * 40 - decale.x) * d; decale.y += (by - 60 + Math.sin(heros.angle) * 26 - decale.y) * d;
+  cam.x += (heros.x + decale.x - cam.x) * k; cam.y += (heros.y + decale.y - cam.y) * k;
+}
 function avancer(dtReel) {
   temps += dtReel; if (banniere && !choix && (banniere.t += dtReel) > banniere.d) banniere = null;
   if (choix) { choix.t += dtReel; Fx.avancer(dtReel * 0.15); return; } // le temps s'arrête pendant le choix d'une arme
   if (etat === 'pause') return;
   if (passage) { avancerPassage(dtReel); return; }
   if (etat !== 'jeu') { Fx.avancer(dtReel); majButins(dtReel); return; }
+  if (heros.mort && (heros.tMort -= dtReel) <= 0) { finir(); return; } // compté ici et non par une minuterie : une pause ou un choix pendant la chute ne bloque plus la fin
+  const plein = heros.seve >= 100; chargerSeve(100 / HEROS.seve * dtReel); if (!plein && heros.seve >= 100) { Son.jouer('pret'); Fx.onde(heros.x, heros.y, 160); } // en vraies secondes, même entre deux manches
   if (arret > 0) { arret -= dtReel; Fx.avancer(dtReel * 0.25); return; } // arrêt sur image très court quand un coup porte
   let dt = dtReel; if (ralenti > 0) { ralenti -= dtReel; dt *= 0.35; }
-  if (!heros.mort) chrono += dt; if (tCompteur > 0 && (tCompteur -= dt) <= 0) compteur = 0; majArmes(dt); majProgression(dt);
-  const plein = heros.seve >= 100; majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt); if (!plein && heros.seve >= 100) { Son.jouer('pret'); Fx.onde(heros.x, heros.y, 160); }
-  const k = 1 - Math.exp(-8.5 * dtReel); const B = monstres.find(m => m.c.boss && !m.mort), bx = B ? borne((B.x - heros.x) * 0.35, -330, 330) : 0, by = B ? borne((B.y - 130 - heros.y) * 0.45, -250, 170) : 0; cam.x += (heros.x + bx + Math.cos(heros.angle) * 40 - cam.x) * k; cam.y += (heros.y + by - 60 + Math.sin(heros.angle) * 26 - cam.y) * k; cadrer();
+  if (!heros.mort) chrono += dt; majArmes(dt); majProgression(dt);
+  majHeros(dt); majMonstres(dt); majZones(dt); majTirs(dt); majButins(dt); majDangers(dt); majVagues(dt); Fx.avancer(dt);
+  suivre(dtReel); cadrer();
 }
 let dernier = 0, manuel = false, qualite = 1, lent = 0;
-function boucle(t) { requestAnimationFrame(boucle); if (manuel) return; const dt = Math.min(0.04, (t - dernier) / 1000 || 0); dernier = t;
+function boucle(t) { requestAnimationFrame(boucle); if (manuel) return; const dt = Math.min(0.08, (t - dernier) / 1000 || 0); dernier = t;
   // Si l'ordinateur peine, on baisse la finesse de l'image plutôt que la fluidité
-  lent = borne(lent + (dt > 0.024 ? 1 : -0.5), 0, 60); if (lent >= 60 && qualite > 0.5 && etat === 'jeu') { qualite -= 0.17; lent = 0; tailler(); }
+  lent = borne(lent + (dt > 0.024 ? 1 : -0.5), 0, 60); if (lent >= (tactile ? 20 : 60) && qualite > 0.5 && etat === 'jeu') { qualite -= 0.17; lent = 0; tailler(); }
   lireManette(); if (!$('arbre').hidden) return; // l'arbre couvre tout l'écran : inutile de dessiner le jeu dessous
-  avancer(dt); dessiner(); }
+  const pas = Math.ceil(dt / 0.034) || 1; for (let i = 0; i < pas; i++) avancer(dt / pas); dessiner(); } // image lente : le jeu garde sa vitesse, en deux ou trois petits pas
 
 async function charger() {
   const noms = [...Object.keys(POSES), ...AUTRES_IMAGES, ...DECORS_PEINTS]; let n = 0;

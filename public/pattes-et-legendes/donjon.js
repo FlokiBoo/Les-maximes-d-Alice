@@ -239,9 +239,10 @@ function dessinerPassage(L, B) { // tourbillon plein écran : bras d'écume qui 
   const q = borne((t - 0.55) / 0.2, 0, 1) * f; g.globalAlpha = q; ecrire(nomCarte(), L / 2, B * 0.13, 32 * u, `rgb(${c})`); ecrire(donjon.nom, L / 2, B * 0.215, 70 * u); g.globalAlpha = 1;
 }
 // ================= Chaîne =================
-const bonusChaine = () => Math.min(CHAINE.degatsMax, compteur * CHAINE.degats);
-function palierChaine() { const n = CHAINE.paliers.indexOf(compteur), h = heros, c = ['255,214,90', '255,160,40', '255,90,40', '200,90,255'][n]; Fx.onde(h.x, h.y, 210 + n * 50, c, 0.5, 34); Fx.colonne(h.x, h.y, 80, 520, c, 0.6); Fx.braises(h.x, h.y, 110, 26, c); Fx.texte(['En rythme !', 'Déchaîné !', 'Furieux !', 'Légendaire !'][n], h.x, h.y - 210, { r: 46, c: `rgb(${c})`, d: 1.1, vx: 0 }); Son.jouer('pret'); }
-function dessinerChaine(L, B, u) {
-  if (compteur < 3) return; const n = CHAINE.paliers.filter(p => compteur >= p).length, c = ['#fff6dc', '#ffd23f', '#ff9f2e', '#ff5a3a', '#d58bff'][n], k = 1 + Math.max(0, tCompteur - CHAINE.delai + 0.13) * 2.6, x = tactile ? L / 2 : L - 104 * u, y = tactile ? (L > B ? 88 * u : B * 0.36) : B * 0.33, w = 150 * u; if (tactile && (n < 1 || banniere)) return; // au centre sur téléphone, à partir du premier palier
-  ecrire(String(compteur), x, y, 66 * u * k, c); ecrire('Chaîne', x, y + 44 * u, 21 * u); g.fillStyle = 'rgba(43,26,12,.85)'; bande(x - w / 2 - 3 * u, y + 60 * u, w + 6 * u, 15 * u, 7.5 * u); g.fillStyle = c; const q = borne(tCompteur / CHAINE.delai, 0, 1); if (q > 0.03) bande(x - w / 2, y + 63 * u, w * q, 9 * u, 4.5 * u); ecrire(`+${Math.round(bonusChaine() * 100)} % dégâts`, x, y + 91 * u, 17 * u, '#ffe9a6');
+const rangChaine = () => CHAINE.paliers.filter(p => compteur >= p).length, bonusChaine = () => rangChaine() * CHAINE.degats;
+function palierChaine() { const n = rangChaine(), h = heros, c = ['255,214,90', '255,160,40', '255,90,40'][n - 1]; Fx.onde(h.x, h.y, 210 + n * 50, c, 0.5, 34); Fx.colonne(h.x, h.y, 80, 520, c, 0.6); Fx.braises(h.x, h.y, 110, 26, c); Fx.texte(`Chaîne ${n} : +${Math.round(bonusChaine() * 100)} % dégâts`, h.x, h.y - 210, { r: 38, c: `rgb(${c})`, d: 1.3, vx: 0 }); Son.jouer('pret'); }
+function casserChaine() { const n = rangChaine(); if (!n) { compteur = 0; return; } compteur = n > 1 ? CHAINE.paliers[n - 2] : 0; Fx.texte('Chaîne cassée !', heros.x, heros.y - 215, { r: 34, c: '#ff9c8a', d: 1.2, vx: 0 }); }
+function dessinerChaine(x, y, w, u) { // une ligne sous la barre d'expérience : le bonus, et l'avancée vers le palier suivant
+  const n = rangChaine(), P = CHAINE.paliers, bas = n ? P[n - 1] : 0, q = n === P.length ? 1 : (compteur - bas) / (P[n] - bas), c = ['#fff6dc', '#ffd23f', '#ff9f2e', '#ff6a3a'][n], X = x + 128 * u, W = x + w - X;
+  ecrire(`Chaîne +${Math.round(bonusChaine() * 100)} %`, x, y, 18 * u, c, 'left'); g.fillStyle = '#2b1a0c'; bande(X - 3 * u, y - 7 * u, W + 6 * u, 13 * u, 6 * u); g.fillStyle = c; if (q > 0.04) bande(X, y - 4 * u, W * q, 7 * u, 3 * u);
 }

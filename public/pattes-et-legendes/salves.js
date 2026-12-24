@@ -42,7 +42,7 @@ function partie() {
   heros = nouveauHeros(); calculer(); heros.vie = heros.vieVue = heros.vieMax; reprendre(); batir(0); passage = { t: 0.45, n: 0, fait: true };
 }
 function calculer() {
-  const h = heros, n = niveauChat - 1, v = h.vieMax; h.attaque = HEROS.attaque * NIVEAUX.attaque ** n * bonus('force') * talent('degats'); h.vieMax = Math.round(HEROS.vie * NIVEAUX.vie ** n * bonus('vie') * (aForte('defense') ? FORTES.vie : 1) * talent('vie') * DEPARTS[monArme].vie * COMPETENCES.cime.vie ** rang('cime'));
+  const h = heros, n = niveauChat - 1, v = h.vieMax; h.attaque = HEROS.attaque * NIVEAUX.attaque ** n * bonus('force') * talent('degats'); h.vieMax = Math.round(HEROS.vie * NIVEAUX.vie ** n * bonus('vie') * (aForte('defense') ? FORTES.vie : 1) * talent('vie') * DEPARTS[monArme].vie * COMPETENCES.cime.vie ** Object.values(CIMES).reduce((n, k) => n + rang(k), 0));
   h.critique = Math.min(0.75, HEROS.critique + talent('critique') + (acquis.critique || 0) * BONUS.critique.plus); h.allure = DEPARTS[monArme].allure * bonus('vitesse') * talent('allure'); h.vie = Math.min(h.vieMax, h.vie + Math.max(0, h.vieMax - v));
 }
 const puissance = () => { let p = 0.8; for (const k in armes) p += forceArme(k) * (ARMES[k].de ? 1.6 : 1.2); return heros.attaque * p * (1 + heros.critique) + heros.vieMax * 0.3; };
@@ -208,7 +208,8 @@ function fermerForge(fusion) {
   $('forge').hidden = true; choix = null; etat = 'jeu'; heros.invul = Math.max(heros.invul, 0.8); if (document.activeElement) document.activeElement.blur(); const L = cartesGardees; if (fusion && pretes().length > 1) { ouvrirForge(); return; }
   cartesGardees = null; if (aChoisir > 0) proposer(fusion || !L ? null : L.L, !!L && L.change);
 }
-function validerFusion() { if (!choix || !choix.forge || choix.t < 0.35 || choisies.length < 2) return; const f = fusionDe2(...choisies); fusionnerArmes(f); eclats[f] = 1; calculer(); fermerForge(true); }
+// La première fusion donne l'attaque spéciale, prête tout de suite
+function validerFusion() { if (!choix || !choix.forge || choix.t < 0.35 || choisies.length < 2) return; const f = fusionDe2(...choisies), premiere = !Speciale.prete(); fusionnerArmes(f); if (premiere) heros.seve = 100; eclats[f] = 1; calculer(); fermerForge(true); }
 $('fusionner').addEventListener('click', validerFusion); $('fnon').addEventListener('click', () => { if (choix && choix.t > 0.35) fermerForge(false); });
 $('changer').addEventListener('click', changerCartes);
 $('versForge').addEventListener('click', () => { if (!choix || choix.t < 0.35) return; cartesGardees = choix; ouvrirForge(); });
@@ -435,7 +436,7 @@ const COULEURS_EFFETS = { sang: ['#ff5a68', '255,60,70'], poison: ['#a6ff3d', '1
 function majEffets(m, dt) { // faux si le monstre vient de mourir de ses blessures
   for (const k in COULEURS_EFFETS) {
     const q = m[k]; if (!q) continue; q.t -= dt; q.tic = (q.tic ?? 0.5) - dt; if (Math.random() < 0.12) { if (k === 'flamme') Fx.flamme(m.x, m.y - m.z - m.h * 0.35, m.r * 0.6, 1, 24); else Fx.braises(m.x, m.y - m.h * 0.4, m.r * 0.6, 1, COULEURS_EFFETS[k][1]); }
-    if (q.tic <= 0) { q.tic += 0.5; const v = Math.round(q.v * fragile(m)); source = q.s; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; if (Math.random() < 0.5) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: COULEURS_EFFETS[k][0], d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } }
+    if (q.tic <= 0) { q.tic += 0.5; const v = Math.round(q.v * fragile(m)); source = q.s; compterDegats(m, v); mesures.d += v; m.vie -= v; m.vu = 1; if (!tactile && Math.random() < 0.5) Fx.texte(nombre(v), m.x, m.y - m.z - m.h * 0.7, { r: 22, c: COULEURS_EFFETS[k][0], d: 0.6 }); if (m.vie <= 0) { tuer(m, 0, 0); return false; } }
     if (q.t <= 0) m[k] = null;
   }
   return true;
@@ -455,7 +456,8 @@ function majDepart(dt) { for (const c of coupsHache) c.t += dt; coupsHache = cou
 // ================= Pouvoirs de l'arbre =================
 // Ils se lancent tout seuls, dès que la compétence est prise et qu'un monstre est à portée
 let attentes = {};
-function chargerSeve(n) { if (combat && !heros.mort && Speciale.prete()) heros.seve = Math.min(100, heros.seve + n * talent('seveVite')); }
+const resteSeve = () => Math.ceil((100 - heros.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01); // secondes avant la prochaine attaque spéciale
+function chargerSeve(n) { if (!heros.mort && Speciale.prete()) heros.seve = Math.min(100, heros.seve + n * talent('seveVite')); }
 // Bonus de l'arbre qui dépendent de la cible ou de la vie du chat
 function coupTalent(m) {
   let k = 1; if (m.vie < m.vieMax * 0.3) k += talent('achever'); if (heros.vie > heros.vieMax * 0.7) k += talent('serein');
@@ -495,7 +497,7 @@ const LANCERS = {
   },
 };
 function majPouvoirs(dt) {
-  if (!combat) return; const h = heros; chargerSeve(HEROS.seve.temps * dt);
+  if (!combat) return; const h = heros;
   for (const k in LANCERS) if (talent(k)) { attentes[k] = (attentes[k] ?? 1) - dt * cadence(); if (attentes[k] <= 0) attentes[k] = LANCERS[k]() || 0.3; }
   if (talent('bouclier') && !h.bouclier) { attentes.bouclier = (attentes.bouclier ?? 0) - dt; if (attentes.bouclier <= 0) { h.bouclier = true; Son.jouer('gland'); Fx.onde(h.x, h.y, 150, '150,255,190', 0.4, 18); } }
 }
@@ -506,7 +508,7 @@ function dessinerBouclier() { // bulle verte autour du chat
 
 // ================= Fin de partie =================
 const gagnes = () => enPoints(niveauChat - 1); // tous les niveaux gagnés, même quand le chat tombe
-function terminer(garde, titre, texte, fin) { fermerManche(); garderPartie(fin); memoire.total += garde; memoire.vague = Math.max(memoire.vague, faille * FAILLE.manches + vague); memoire.parties++; garderMemoire(); etat = 'perdu'; Son.pause(false); Son.fond('titre'); Son.danger(false); ouvrirBilan(titre, texte, garde, fin); }
+function terminer(garde, titre, texte, fin) { fermerManche(); garderPartie(fin); memoire.total += garde; memoire.vague = Math.max(memoire.vague, faille * FAILLE.manches + vague); memoire.parties++; garderMemoire(); etat = 'perdu'; try { Son.pause(false); Son.fond('titre'); Son.danger(false); ouvrirBilan(titre, texte, garde, fin); } catch (e) { console.error(e); panneau(titre, texte, 'Rejouer', false); } } // quoi qu'il arrive, un écran de fin s'affiche
 const bilan = () => `${faille ? nomFaille(faille) + ', manche' : 'Manche'} ${Math.min(vague, FAILLE.manches)}, niveau ${niveauChat}, ${nombre(tues)} monstres balayés.`;
 function finir() { terminer(gagnes(), 'Le chat fait la sieste', bilan(), 'mort'); }
 // Les 50 manches sont passées : tous les points, une prime, et la Faille suivante s'ouvre
@@ -520,8 +522,8 @@ function riposter() { const h = heros, p = talent('epines') + (acquis.epines || 
 function secondeVie() { if (vies < 1) return false; vies--; const h = heros; soigner(h.vieMax); h.invul = 2.5; Fx.boule(h.x, h.y, 60, 560, '140,255,120', 0.6); Fx.colonne(h.x, h.y, 140, 900, '140,255,120', 1.2); source = 'seconde'; frapper(h.x, h.y, 600, 0, 360, 6, { recul: 1200 }); annoncer('Seconde vie', 2); Son.jouer('victoire'); return true; }
 
 // ================= Écrans et menus =================
-function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
-function pause() { if (etat !== 'jeu') return; etat = 'pause'; Son.pause(true); panneau('Pause', 'La horde attend.', 'Reprendre', true); }
+function panneau(titre, texte, bouton, aide) { $('gros').textContent = titre; $('texte').textContent = texte; $('jouer').textContent = bouton; $('aide').hidden = !aide; $('chiffres').textContent = ''; $('souvenirs').hidden = aide || !memoire.total; $('ecran').className = ''; $('ecran').hidden = false; $('jouer').focus(); }
+function pause() { if (etat !== 'jeu' || heros.mort) return; etat = 'pause'; Son.pause(true); panneau('Pause', 'La horde attend.', 'Reprendre', true); for (const [nom, v, c] of [...chiffres(), ['Chaîne', `+${Math.round(bonusChaine() * 100)} %`, '#ff9f2e']]) { const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = v; b.style.color = c; s.textContent = nom; d.append(b, s); $('chiffres').append(d); } }
 function reprendre() { etat = 'jeu'; $('ecran').hidden = $('choix').hidden = $('forge').hidden = $('arbre').hidden = $('bilan').hidden = $('armurerie').hidden = true; if (document.activeElement) document.activeElement.blur(); Son.pause(false); }
 $('jouer').addEventListener('click', () => { Son.demarrer(); if (etat === 'pause') reprendre(); else if (etat === 'perdu' || etat === 'titre') choisirArme(); });
 // Même navigation partout, au clavier comme à la manette : flèches ou croix, Entrée ou ✕
@@ -563,16 +565,17 @@ function manetteMenu(neuf, s) {
 // ================= Interface de jeu =================
 function dessinerArmes(L, B, u) { // niveau, puissance, expérience, puis la grille des armes qui se remplit
   const x = 20 * u, w = 214 * u, k = borne(xp / NIVEAUX.besoin(niveauChat), 0, 1);
-  ecrire(`Niv. ${niveauChat}`, x, 34 * u, 38 * u, '#ffe14d', 'left'); ecrire(nombre(bourse), x + w, 36 * u, 24 * u, '#ffe9a6', 'right'); gland(x + w - g.measureText(nombre(bourse)).width - 14 * u, 36 * u, 12 * u);
+  ecrire(`Niv. ${niveauChat}`, x, 34 * u, 38 * u, '#ffe14d', 'left'); const gx = tactile ? L - 20 * u - 50 : x + w, gy = tactile ? 116 * u : 36 * u; ecrire(nombre(bourse), gx, gy, 24 * u, '#ffe9a6', 'right'); gland(gx - g.measureText(nombre(bourse)).width - 14 * u, gy, 12 * u); // sur téléphone, les Glands passent sous le compteur de manche
   if (tactile) { const h = heros, q = borne(h.vieVue / h.vieMax, 0, 1); g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 59 * u, w + 6 * u, 31 * u, 12 * u); if (q > 0.05) { g.fillStyle = q < 0.3 ? '#ff4a35' : '#e2513f'; bande(x, 62 * u, w * q, 25 * u, 10 * u); } ecrire(`${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, x + w / 2, 75 * u, 19 * u); }
   else { ecrire(nombre(puissanceVue), x, 74 * u, 29 * u, '#9dff5a', 'left'); g.font = `${29 * u}px "Lilita One", sans-serif`; const l = g.measureText(nombre(puissanceVue)).width; ecrire('puissance', x + l + 9 * u, 77 * u, 16 * u, '#d9ffa8', 'left'); }
   g.fillStyle = '#2b1a0c'; bande(x - 3 * u, 96 * u, w + 6 * u, 17 * u, 8 * u); if (k > 0.02) { g.fillStyle = '#ffd23f'; bande(x, 99 * u, w * k, 11 * u, 5 * u); }
+  dessinerChaine(x, 129 * u, w, u);
   const t = 48 * u, col = tactile && L > B ? 7 : 4, L2 = [...Object.keys(armes).map(a => [ARMES[a].img, armes[a], ARMES[a].nom, a, '#c98a1c', '#7a4208']), ...Object.keys(acquis).map(a => [BONUS[a].img, acquis[a], BONUS[a].nom, a, '#9a5bd0', '#4d2378'])];
-  L2.forEach(([im, n, , cle, c1, c2], i) => { const e = eclats[cle] || 0, X = x + t / 2 + (i % col) * (t + 7 * u), Y = 146 * u + Math.floor(i / col) * (t + 7 * u), z = t * (1 + e * 0.4); g.fillStyle = '#2b1a0c'; bande(X - z / 2 - 3 * u, Y - z / 2 - 3 * u, z + 6 * u, z + 6 * u, 10 * u); const d = g.createLinearGradient(0, Y - z / 2, 0, Y + z / 2); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; bande(X - z / 2, Y - z / 2, z, z, 8 * u); const I = img[im], q = z * 0.86 / Math.max(I.width, I.height); g.drawImage(I, X - I.width * q / 2, Y - I.height * q / 2, I.width * q, I.height * q); if (ARMES[cle] && ARMES[cle].img2) { const J = img[ARMES[cle].img2], r = z * 0.5 / Math.max(J.width, J.height); g.drawImage(J, X - z * 0.46, Y - z * 0.46, J.width * r, J.height * r); } ecrire(String(n), X + z * 0.34, Y + z * 0.32, 18 * u, '#fff'); if (e) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, X, Y, z * 1.4, '255,220,110', e); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
+  L2.forEach(([im, n, , cle, c1, c2], i) => { const e = eclats[cle] || 0, X = x + t / 2 + (i % col) * (t + 7 * u), Y = 171 * u + Math.floor(i / col) * (t + 7 * u), z = t * (1 + e * 0.4); g.fillStyle = '#2b1a0c'; bande(X - z / 2 - 3 * u, Y - z / 2 - 3 * u, z + 6 * u, z + 6 * u, 10 * u); const d = g.createLinearGradient(0, Y - z / 2, 0, Y + z / 2); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; bande(X - z / 2, Y - z / 2, z, z, 8 * u); const I = img[im], q = z * 0.86 / Math.max(I.width, I.height); g.drawImage(I, X - I.width * q / 2, Y - I.height * q / 2, I.width * q, I.height * q); if (ARMES[cle] && ARMES[cle].img2) { const J = img[ARMES[cle].img2], r = z * 0.5 / Math.max(J.width, J.height); g.drawImage(J, X - z * 0.46, Y - z * 0.46, J.width * r, J.height * r); } ecrire(String(n), X + z * 0.34, Y + z * 0.32, 18 * u, '#fff'); if (e) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, X, Y, z * 1.4, '255,220,110', e); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } });
 }
-function dessinerMesures(L, B, u) { // les chiffres du chat : à droite de l'orbe de vie ; sur téléphone, sous le compteur de manche (la vie y a sa propre barre)
-  const h = heros, T = [['DPS', nombre(moyenne(mesures.degats)), '#ffd23f'], ['Soins / s', nombre(moyenne(mesures.soins)), '#9dff5a'], ['Résistance', `${Math.round((1 - resistance()) * 100)} %`, '#8fd8ff'], ['Esquive', `${Math.round(esquive() * 100)} %`, '#bff4ff']];
-  if (tactile) { T.forEach(([nom, v, c], i) => { const X = L - 20 * u - 50, y = (122 + i * 25) * u; ecrire(v, X, y, 22 * u, c, 'right'); const l = g.measureText(v).width; ecrire(nom, X - l - 8 * u, y, 16 * u, '#ffe9a6', 'right'); }); return; }
+const chiffres = () => [['DPS', nombre(moyenne(mesures.degats)), '#ffd23f'], ['Soins / s', nombre(moyenne(mesures.soins)), '#9dff5a'], ['Résistance', `${Math.round((1 - resistance()) * 100)} %`, '#8fd8ff'], ['Esquive', `${Math.round(esquive() * 100)} %`, '#bff4ff']];
+function dessinerMesures(L, B, u) { // les chiffres du chat, à droite de l'orbe de vie ; sur téléphone, ils sont dans la pause
+  if (tactile) return; const h = heros, T = chiffres();
   T.push(['Vie', `${nombre(Math.max(0, Math.ceil(h.vie)))} / ${nombre(h.vieMax)}`, '#ff9c8a']); const e = L < 620, x = e ? 20 * u : 148 * u, y = B - (e ? 259 : 137) * u;
   T.forEach(([nom, v, c], i) => { ecrire(nom, x, y + i * 27 * u, 17 * u, '#ffe9a6', 'left'); ecrire(v, x + 96 * u, y + i * 27 * u, 23 * u, c, 'left'); });
 }

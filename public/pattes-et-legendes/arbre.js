@@ -3,74 +3,72 @@
 
 // ================= Compétences =================
 // VERSION_ARBRE : à augmenter quand l'arbre change beaucoup ; tous les points sont alors rendus, à dépenser de nouveau.
-const VERSION_ARBRE = 4;
-// Un tronc et trois arbres, un par personnage mais ouverts à tous, sur 8 paliers. x = milieu sur le dessin, large = colonne la plus à gauche.
+const VERSION_ARBRE = 5;
+// Trois arbres séparés, un par personnage mais ouverts à tous, sur 9 paliers (le Tronc commun y a été réparti le 24/12/2026). x = milieu sur le dessin, large = colonne la plus à gauche.
 const CHEMINS = {
-  viking: { nom: 'Viking', x: 600, large: 1.5, texte: 'Armes lourdes à gauche, vie et résistance à droite' },
-  tronc: { nom: 'Tronc', x: 1360, large: 1, texte: 'Utile à tous' },
-  archer: { nom: 'Ninja', x: 2070, large: 1, texte: 'Armes légères, critiques et vitesse' },
-  magie: { nom: 'Mage', x: 2790, large: 1, texte: 'Armes de magie, givre et totems' },
+  viking: { nom: 'Viking', x: 575, large: 1.5, texte: 'Armes lourdes à gauche, vie et résistance à droite' },
+  archer: { nom: 'Ninja', x: 1610, large: 1.5, texte: 'Armes légères, critiques et vitesse' },
+  magie: { nom: 'Mage', x: 2645, large: 1.5, texte: 'Armes de magie, givre et totems' },
 };
 const PRIX = [1, 1, 2, 3, 5, 8, 12, 18, 30]; // prix d'un rang à chaque palier
-const MONDE = { l: 3190, h: 2380, bas: 2230, pas: 232, ecart: 215 };
+const MONDE = { l: 3190, h: 2380, bas: 2185, pas: 232, ecart: 215 };
 // Une ligne par compétence : clé, nom, image, palier, colonne (-1 à 1), rangs, effet, valeur par rang, texte, prix (facultatif).
 // Effet : voir talent(). Les prix « maîtres » (paliers 4 et 8) ouvrent un nouveau pouvoir, visible en jeu.
 const LISTE = {
-  tronc: [
-    ['coeur', 'Cœur du chêne', 'p_chene', 0, 0, 5, 'degats', 1.06, 'Tous les dégâts +6 %.'],
-    ['aimant', 'Queue d\'écureuil', 'i_amulette0', 1, -0.5, 2, 'aimant', 1.5, 'Les Glands viennent de 50 % plus loin.'],
-    ['savoir', 'Glands dorés', 'i_amulette1', 1, 0.5, 5, 'xp', 1.05, 'Expérience gagnée +5 %.'],
-    ['arme', 'Arme d\'avance', 'w_souche', 2, 0, 1, 'depart', 1, 'Une arme de plus à choisir dès le début de la partie.', 5],
-    ['seve', 'Sève vive', 'p_lotus', 3, -0.5, 3, 'seveVite', 1.1, 'L\'attaque spéciale se charge 10 % plus vite.'],
-    ['frappe', 'Grande frappe', 'i_maillet3', 3, 0.5, 5, 'ultime', 1.15, 'Dégâts des attaques spéciales +15 %.'],
-    ['carte', 'Cinquième carte', 'w_feuilles', 4, 0, 1, 'carte', 1, 'Cinq cartes au lieu de quatre à chaque niveau.', 20, true],
-    ['vent', 'Vent vif', 'i_casque1', 5, -0.5, 3, 'cadence', 1.05, 'Toutes tes armes partent 5 % plus souvent.'],
-    ['ramures', 'Grandes ramures', 'i_maillet2', 5, 0.5, 3, 'zone', 1.05, 'Zones et rondes 5 % plus larges.'],
-    ['arsenal', 'Arsenal de la forêt', 'w_foret', 6, 0, 1, 'depart', 1, 'Encore une arme de plus dès le début.', 25],
-    ['ancien', 'Force ancienne', 'i_gants', 7, 0, 5, 'degats', 1.08, 'Tous les dégâts +8 %.'],
-    ['precoce', 'Fusion précoce', 'w_orage', 8, 0, 1, 'fusion', 1, 'Deux armes fusionnent dès le niveau 4 au lieu de 5.', 80, true],
-  ],
   archer: [
-    ['oeil', 'Œil de lynx', 'i_amulette1', 1, 0, 5, 'distance', 1.1, 'Dégâts à distance +10 %.'],
-    ['precise', 'Flèche précise', 'p_fleche', 2, -1, 5, 'critique', 0.02, 'Chance de coup critique +2 %.'],
-    ['affutee', 'Feuille affûtée', 'w_feuilles', 2, 0, 5, 'distance', 1.08, 'Dégâts à distance +8 %.'],
-    ['velours', 'Pas de velours', 'i_bottes', 2, 1, 3, 'allure', 1.03, 'Tu cours 3 % plus vite.'],
+    ['coeur_n', 'Cœur du Ninja', 'i_arc', 0, 0, 3, 'degats', 1.06, 'Tous les dégâts +6 %.'],
+    ['oeil', 'Œil de lynx', 'i_amulette1', 1, -0.5, 5, 'distance', 1.1, 'Dégâts à distance +10 %.'],
+    ['aimant', 'Queue d\'écureuil', 'i_amulette0', 1, 0.5, 2, 'aimant', 1.5, 'Les Glands viennent de 50 % plus loin.'],
+    ['precise', 'Flèche précise', 'p_fleche', 2, -1.5, 5, 'critique', 0.02, 'Chance de coup critique +2 %.'],
+    ['affutee', 'Feuille affûtée', 'w_feuilles', 2, -0.5, 5, 'distance', 1.08, 'Dégâts à distance +8 %.'],
+    ['velours', 'Pas de velours', 'i_bottes', 2, 0.5, 3, 'allure', 1.03, 'Tu cours 3 % plus vite.'],
+    ['arme', 'Arme d\'avance', 'w_souche', 2, 1.5, 1, 'depart', 1, 'Une arme de plus à choisir dès le début de la partie.', 5],
     ['carquois', 'Carquois léger', 'i_arc', 3, -1, 3, 'vif_distance', 1.08, 'Les armes à distance partent 8 % plus souvent.'],
     ['volees', 'Double volée', 'w_souche', 3, 0, 1, 'projectile', 1, 'Une flèche, une souche et une feuille de plus à chaque tir.', 9],
     ['souffle', 'Souffle du loup', 'c_roll', 3, 1, 3, 'roulade', 1.15, 'La roulade revient 15 % plus vite.'],
-    ['plein', 'En plein cœur', 'i_amulette1', 4, -1, 3, 'critfort', 0.2, 'Les coups critiques font 20 points de % de plus.'],
-    ['volee', 'Volée du vent', 'i_fleche_or', 4, 0, 1, 'volee', 1, 'Nouveau pouvoir : en plus de l\'arc, une volée de 5 flèches part vers la horde toutes les 3 secondes.', 20, true],
-    ['trainee', 'Traînée de ronces', 'p_ronces', 4, 1, 1, 'trainee', 1, 'Ta roulade laisse des ronces qui retiennent et blessent.', 10],
-    ['longue', 'Longue vue', 'i_amulette0', 5, -0.5, 5, 'loin', 0.08, 'Tes armes à distance font +8 % sur les monstres éloignés.'],
-    ['sure', 'Main sûre', 'i_gants', 5, 0.5, 5, 'distance', 1.12, 'Dégâts à distance +12 %.'],
+    ['plein', 'En plein cœur', 'i_amulette1', 4, -1.5, 3, 'critfort', 0.2, 'Les coups critiques font 20 points de % de plus.'],
+    ['volee', 'Volée du vent', 'i_fleche_or', 4, -0.5, 1, 'volee', 1, 'Nouveau pouvoir : en plus de l\'arc, une volée de 5 flèches part vers la horde toutes les 3 secondes.', 20, true],
+    ['trainee', 'Traînée de ronces', 'p_ronces', 4, 0.5, 1, 'trainee', 1, 'Ta roulade laisse des ronces qui retiennent et blessent.', 10],
+    ['carte', 'Cinquième carte', 'w_feuilles', 4, 1.5, 1, 'carte', 1, 'Cinq cartes au lieu de quatre à chaque niveau.', 20, true],
+    ['longue', 'Longue vue', 'i_amulette0', 5, -1, 5, 'loin', 0.08, 'Tes armes à distance font +8 % sur les monstres éloignés.'],
+    ['sure', 'Main sûre', 'i_gants', 5, 0, 5, 'distance', 1.12, 'Dégâts à distance +12 %.'],
+    ['vent', 'Vent vif', 'i_casque1', 5, 1, 3, 'cadence', 1.05, 'Toutes tes armes partent 5 % plus souvent.'],
     ['nuee', 'Nuée de flèches', 'p_fleche', 6, -1, 2, 'voleePlus', 2, 'Deux flèches de plus dans la Volée du vent.'],
     ['volees2', 'Triple volée', 'w_foret', 6, 0, 1, 'projectile', 1, 'Encore un projectile de plus à chaque tir.', 24],
     ['plaies', 'Plaies ouvertes', 'i_sang', 6, 1, 5, 'plaies', 0.2, 'Saignement et poison font 20 % de dégâts en plus.'],
-    ['parfait', 'Tir parfait', 'c_tir', 7, -0.5, 5, 'distance', 1.15, 'Dégâts à distance +15 %.'],
-    ['sansfond', 'Carquois sans fond', 'i_arc', 7, 0.5, 3, 'vif_distance', 1.1, 'Les armes à distance partent 10 % plus souvent.'],
+    ['parfait', 'Tir parfait', 'c_tir', 7, -1, 5, 'distance', 1.15, 'Dégâts à distance +15 %.'],
+    ['sansfond', 'Carquois sans fond', 'i_arc', 7, 0, 3, 'vif_distance', 1.1, 'Les armes à distance partent 10 % plus souvent.'],
+    ['ancien', 'Force ancienne', 'i_gants', 7, 1, 5, 'degats', 1.08, 'Tous les dégâts +8 %.'],
     ['pluie', 'Pluie sans fin', 'p_pluie', 8, 0, 1, 'pluie', 1, 'Nouveau pouvoir : une pluie de flèches s\'abat sur la horde toutes les 10 secondes.', 90, true],
   ],
   magie: [
-    ['etincelle', 'Étincelle bleue', 'i_baton', 1, 0, 5, 'magie', 1.1, 'Dégâts de magie +10 %.'],
+    ['coeur_m', 'Cœur du Mage', 'i_baton', 0, 0, 3, 'degats', 1.06, 'Tous les dégâts +6 %.'],
+    ['etincelle', 'Étincelle bleue', 'i_baton', 1, -0.5, 5, 'magie', 1.1, 'Dégâts de magie +10 %.'],
+    ['savoir', 'Glands dorés', 'i_amulette1', 1, 0.5, 5, 'xp', 1.05, 'Expérience gagnée +5 %.'],
     ['ondes', 'Ondes larges', 'p_rosee', 2, -1, 3, 'zoneMagie', 1.07, 'Orbes, foudre et givre touchent 7 % plus large.'],
     ['pollen', 'Pollen', 'p_fleur', 2, 0, 5, 'magie', 1.08, 'Dégâts de magie +8 %.'],
     ['follet', 'Feu follet', 'w_feu', 2, 1, 3, 'brulure', 1.25, 'Les brûlures font 25 % de dégâts en plus.'],
-    ['incantation', 'Incantation', 'i_baton', 3, -1, 3, 'vif_magie', 1.08, 'La baguette, la foudre et le givre partent 8 % plus souvent.'],
-    ['ciel', 'Ciel en colère', 'w_foudre', 3, 0, 2, 'eclair', 1, 'Un éclair de plus à chaque foudre.', 6],
-    ['gel', 'Gel profond', 'w_glace', 3, 1, 3, 'gel', 0.1, 'Les monstres gelés subissent 10 % de dégâts en plus.'],
-    ['lotus', 'Sève bleue', 'p_lotus', 4, -1, 3, 'seveVite', 1.1, 'L\'attaque spéciale se charge 10 % plus vite.'],
+    ['incantation', 'Incantation', 'i_baton', 3, -1.5, 3, 'vif_magie', 1.08, 'La baguette, la foudre et le givre partent 8 % plus souvent.'],
+    ['ciel', 'Ciel en colère', 'w_foudre', 3, -0.5, 2, 'eclair', 1, 'Un éclair de plus à chaque foudre.', 6],
+    ['gel', 'Gel profond', 'w_glace', 3, 0.5, 3, 'gel', 0.1, 'Les monstres gelés subissent 10 % de dégâts en plus.'],
+    ['frappe', 'Grande frappe', 'i_maillet3', 3, 1.5, 5, 'ultime', 1.15, 'Dégâts des attaques spéciales +15 %.'],
+    ['lotus', 'Sève bleue', 'p_lotus', 4, -1, 3, 'seveVite', 1.1, 'L\'attaque spéciale revient 10 % plus vite.'],
     ['totem', 'Totem fleuri', 'p_totem', 4, 0, 1, 'totem', 1, 'Nouveau pouvoir : un totem se plante tout seul, tire des orbes et te soigne dans son cercle.', 20, true],
     ['braise', 'Braise de plus', 'w_feu', 4, 1, 2, 'braise', 1, 'Boules de feu : une boule de feu de plus.'],
-    ['grimoire', 'Vieux savoir', 'f_vise', 5, -0.5, 5, 'magie', 1.12, 'Dégâts de magie +12 %.'],
-    ['orbes', 'Orbes de rosée', 'p_rosee', 5, 0.5, 1, 'orbes', 1, 'Deux orbes de plus partent toutes les 2 secondes, en plus de la baguette.', 16],
-    ['orbes2', 'Rosée du matin', 'p_rosee', 6, -1, 2, 'orbesPlus', 1, 'Une orbe de rosée de plus à chaque tir.'],
-    ['totem2', 'Totems jumeaux', 'p_totem', 6, 0, 1, 'totemPlus', 1, 'Deux totems peuvent rester plantés en même temps.', 24],
-    ['hiver', 'Long hiver', 'w_glace', 6, 1, 3, 'gel', 0.12, 'Les monstres gelés subissent encore 12 % de dégâts en plus.'],
+    ['grimoire', 'Vieux savoir', 'f_vise', 5, -1, 5, 'magie', 1.12, 'Dégâts de magie +12 %.'],
+    ['orbes', 'Orbes de rosée', 'p_rosee', 5, 0, 1, 'orbes', 1, 'Deux orbes de plus partent toutes les 2 secondes, en plus de la baguette.', 16],
+    ['ramures', 'Grandes ramures', 'i_maillet2', 5, 1, 3, 'zone', 1.05, 'Zones et rondes 5 % plus larges.'],
+    ['orbes2', 'Rosée du matin', 'p_rosee', 6, -1.5, 2, 'orbesPlus', 1, 'Une orbe de rosée de plus à chaque tir.'],
+    ['totem2', 'Totems jumeaux', 'p_totem', 6, -0.5, 1, 'totemPlus', 1, 'Deux totems peuvent rester plantés en même temps.', 24],
+    ['hiver', 'Long hiver', 'w_glace', 6, 0.5, 3, 'gel', 0.12, 'Les monstres gelés subissent encore 12 % de dégâts en plus.'],
+    ['arsenal', 'Arsenal de la forêt', 'w_foret', 6, 1.5, 1, 'depart', 1, 'Encore une arme de plus dès le début.', 25],
     ['archimage', 'Archimage', 'f_cri', 7, -0.5, 5, 'magie', 1.15, 'Dégâts de magie +15 %.'],
     ['flux', 'Flux continu', 'p_fleur', 7, 0.5, 3, 'vif_magie', 1.1, 'La baguette, la foudre et le givre partent 10 % plus souvent.'],
-    ['sort2', 'Double sort', 'w_orage', 8, 0, 1, 'double_sort', 0.4, 'Nouveau pouvoir : foudre, givre et orage ont 40 % de chances de partir deux fois.', 90, true],
+    ['sort2', 'Double sort', 'w_orage', 8, -0.5, 1, 'double_sort', 0.4, 'Nouveau pouvoir : foudre, givre et orage ont 40 % de chances de partir deux fois.', 90, true],
+    ['precoce', 'Fusion précoce', 'w_orage', 8, 0.5, 1, 'fusion', 1, 'Deux armes fusionnent dès le niveau 4 au lieu de 5.', 80, true],
   ],
   viking: [
+    ['coeur', 'Cœur du Viking', 'i_hache', 0, 0, 3, 'degats', 1.06, 'Tous les dégâts +6 %.'],
     ['poigne', 'Poigne de bûcheron', 'i_gants', 1, -0.5, 5, 'contact', 1.1, 'Dégâts de contact +10 %.'],
     ['ecorce', 'Écorce dure', 'i_armure1', 1, 0.5, 5, 'vie', 1.08, 'Vie maximale +8 %.'],
     ['ronde1', 'Ronde renforcée', 'w_ronde', 2, -1.5, 1, 'maillet', 1, 'Chaque arme qui tourne compte un objet de plus.', 5],
@@ -105,10 +103,12 @@ const LISTE = {
 const COMPETENCES = {};
 for (const b in LISTE) for (const [k, nom, img, p, col, rangs, cle, v, texte, prix, maitre] of LISTE[b]) {
   const L = LISTE[b].filter(c => c[3] === p - 1), pres = Math.min(...L.map(c => Math.abs(c[4] - col)));
-  const de = p === 0 ? [] : p === 1 ? ['coeur'] : L.filter(c => maitre || Math.abs(c[4] - col) < pres + 0.3).map(c => c[0]);
+  const de = p === 0 ? [] : L.filter(c => maitre || Math.abs(c[4] - col) < pres + 0.3).map(c => c[0]);
   COMPETENCES[k] = { nom, img, texte, prix: prix || PRIX[p], de, cle, v, rangs, b, palier: p, maitre, x: CHEMINS[b].x + col * MONDE.ecart, y: MONDE.bas - p * MONDE.pas + (p && col === 0 && !maitre ? -26 : 0) };
 }
-COMPETENCES.cime = { nom: 'La Cime', img: 'w_soleil', texte: 'Tous les dégâts +12 %, vie maximale +5 %. Se reprend sans limite.', prix: 30, de: ['precoce', 'double', 'pluie', 'sort2', 'seconde'], cle: 'degats', v: 1.12, vie: 1.05, rangs: Infinity, b: 'tronc', palier: 9, maitre: true, x: CHEMINS.tronc.x, y: MONDE.bas - 8.9 * MONDE.pas };
+// La Cime, tout en haut de chaque arbre, se reprend sans limite
+const CIMES = { viking: 'cime', archer: 'cime_n', magie: 'cime_m' };
+for (const b in CIMES) COMPETENCES[CIMES[b]] = { nom: `La Cime du ${CHEMINS[b].nom}`, img: 'w_soleil', texte: 'Tous les dégâts +12 %, vie maximale +5 %. Se reprend sans limite.', prix: 30, de: LISTE[b].filter(c => c[3] === 8).map(c => c[0]), cle: 'degats', v: 1.12, vie: 1.05, rangs: Infinity, b, palier: 9, maitre: true, x: CHEMINS[b].x, y: MONDE.bas - 8.9 * MONDE.pas };
 
 // ================= Mémoire =================
 // Elle reste d'une visite à l'autre : dans le navigateur, et dans la page elle-même quand elle le permet.
@@ -145,6 +145,7 @@ async function lireMemoire() {
 }
 // ================= Écran de l'arbre =================
 // Le dessin est plus grand que l'écran : on le parcourt au doigt, à la souris, au pavé tactile, ou en passant d'une compétence à l'autre
+const cheminClasse = () => ({ maillet: 'viking', arc: 'archer', baton: 'magie' })[monArme] || 'viking'; // l'arbre du dernier personnage joué
 let vuArbre = 'coeur', noeudVu = null, verrouArbre = 0, ensemble = false;
 const pose = (e, x, y) => { e.style.left = x / MONDE.l * 100 + '%'; e.style.top = y / MONDE.h * 100 + '%'; };
 function creerArbre() {
@@ -153,7 +154,7 @@ function creerArbre() {
   const bois = [], ecorce = [], seve = [];
   for (const b in CHEMINS) {
     const C = CHEMINS[b], t = document.createElement('div'); t.className = 'halo ' + b; pose(t, C.x, MONDE.h * 0.47); D.prepend(t);
-    if (b !== 'tronc') { const n = document.createElement('div'); n.className = 'chemin ' + b; n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = C.nom; n.lastChild.textContent = C.texte; pose(n, C.x, MONDE.bas - 24); D.append(n); }
+    { const n = document.createElement('div'); n.className = 'chemin ' + b; n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = C.nom; n.lastChild.textContent = C.texte; pose(n, C.x, MONDE.bas + 132); D.append(n); }
     const o = document.createElement('button'); o.type = 'button'; o.className = 'onglet ' + b; o.dataset.b = b; o.innerHTML = '<span></span> <b></b>'; o.firstChild.textContent = C.nom; o.onclick = () => allerChemin(b); $('onglets').append(o);
     for (let p = 1; p <= 8; p++) { const e = document.createElement('i'); e.className = 'palier'; e.textContent = `Palier ${p}`; pose(e, C.x - MONDE.ecart * (C.large + 0.66), MONDE.bas - p * MONDE.pas); D.append(e); }
   }
@@ -163,11 +164,11 @@ function creerArbre() {
     b.onfocus = () => montrer(k); b.onpointerenter = e => { if (e.pointerType === 'mouse') montrer(k); }; // Au doigt, un premier appui montre la compétence, le second la prend
     let vu = true; b.onpointerdown = e => { vu = e.pointerType !== 'touch' || vuArbre === k; }; b.onclick = () => { if (glisse) return; if (vu) acheter(k); else montrer(k); vu = true; };
     for (const p of c.de) {
-      const a = COMPETENCES[p], loin = Math.abs(a.x - c.x) > 600, d = loin ? k === 'cime' ? `M${a.x} ${a.y}C${a.x} ${c.y + 10} ${(a.x + c.x) / 2} ${c.y} ${c.x} ${c.y}` : `M${a.x} ${a.y}C${a.x + (c.x - a.x) * 0.45} ${a.y - 10} ${c.x} ${a.y + 10} ${c.x} ${c.y}` : `M${a.x} ${a.y}C${a.x} ${(a.y + c.y) / 2} ${c.x} ${(a.y + c.y) / 2} ${c.x} ${c.y}`;
-      const g = Math.round((loin && k !== 'cime' ? 58 : 40 - c.palier * 2.6)); const e1 = trace(d, 'bois'), e2 = trace(d, 'ecorce'); e1.style.strokeWidth = g + 12; e2.style.strokeWidth = g; bois.push(e1); ecorce.push(e2); seve.push(trace(d, 'seve', { a: p, b: k }));
+      const a = COMPETENCES[p], d = `M${a.x} ${a.y}C${a.x} ${(a.y + c.y) / 2} ${c.x} ${(a.y + c.y) / 2} ${c.x} ${c.y}`;
+      const g = Math.round(40 - c.palier * 2.6); const e1 = trace(d, 'bois'), e2 = trace(d, 'ecorce'); e1.style.strokeWidth = g + 12; e2.style.strokeWidth = g; bois.push(e1); ecorce.push(e2); seve.push(trace(d, 'seve', { a: p, b: k }));
     }
   }
-  const X = CHEMINS.tronc.x, T = `M${X - 210} ${MONDE.h + 20}C${X - 90} ${MONDE.bas + 60} ${X - 62} ${MONDE.bas} ${X - 50} ${MONDE.bas - 90}L${X + 50} ${MONDE.bas - 90}C${X + 62} ${MONDE.bas} ${X + 90} ${MONDE.bas + 60} ${X + 210} ${MONDE.h + 20}Z`;
+  const T = Object.values(CHEMINS).map(({ x: X }) => `M${X - 210} ${MONDE.h + 20}C${X - 90} ${MONDE.bas + 60} ${X - 62} ${MONDE.bas} ${X - 50} ${MONDE.bas - 90}L${X + 50} ${MONDE.bas - 90}C${X + 62} ${MONDE.bas} ${X + 90} ${MONDE.bas + 60} ${X + 210} ${MONDE.h + 20}Z`).join('');
   S.append(trace(T, 'souche'), ...bois, ...ecorce, ...seve);
 }
 function majArbre() {
@@ -193,16 +194,16 @@ function acheter(k) {
   if (performance.now() < verrouArbre) return false; montrer(k); if (!achetable(k)) { Son.jouer('gland'); return false; }
   memoire.arbre[k] = rang(k) + 1; memoire.maj = Date.now(); talents = {}; garderMemoire(); Son.jouer(COMPETENCES[k].maitre ? 'victoire' : 'pret'); majArbre(); const b = $('c_' + k); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); return true;
 }
-function reprendrePoints() { memoire.arbre = {}; memoire.maj = Date.now(); talents = {}; garderMemoire(); Son.jouer('potion'); majArbre(); $('c_coeur').focus(); }
+function reprendrePoints() { memoire.arbre = {}; memoire.maj = Date.now(); talents = {}; garderMemoire(); Son.jouer('potion'); majArbre(); allerChemin(cheminClasse()); }
 // Le dessin glisse jusqu'à une compétence
-function centrer(k, doucement = true) { const C = $('cadre'), c = COMPETENCES[k], D = $('dessin'); C.scrollTo({ left: c.x / MONDE.l * D.offsetWidth - C.clientWidth / 2, top: c.y / MONDE.h * D.offsetHeight - C.clientHeight / 2, behavior: doucement && !doux ? 'smooth' : 'auto' }); }
+function centrer(k, doucement = true) { const C = $('cadre'), c = COMPETENCES[k], D = $('dessin'); const z = D.offsetWidth / MONDE.l, x = C.clientWidth > 700 * z ? CHEMINS[c.b].x : c.x; C.scrollTo({ left: x * z - C.clientWidth / 2, top: c.y / MONDE.h * D.offsetHeight - C.clientHeight / 2, behavior: doucement && !doux ? 'smooth' : 'auto' }); }
 const conseillee = b => { const L = Object.keys(COMPETENCES).filter(k => !b || COMPETENCES[k].b === b); return L.find(achetable) || L.find(k => ouverte(k) && !complete(k)) || L[0]; };
 function allerChemin(b) { voirEnsemble(false); const k = conseillee(b); centrer(k); if (tactile) montrer(k); else $('c_' + k).focus({ preventScroll: true }); }
 function voirEnsemble(v) { ensemble = v; $('arbre').classList.toggle('ensemble', v); $('vue').textContent = v ? 'Vue de près' : 'Tout voir'; }
 function changerChemin(d) { const L = Object.keys(CHEMINS), i = L.indexOf(COMPETENCES[vuArbre].b); allerChemin(L[(i + d + L.length) % L.length]); }
 function ouvrirArbre(titre, texte) {
   $('ecran').hidden = $('choix').hidden = true; $('atitre').textContent = titre; $('atexte').textContent = texte; $('arbre').hidden = false; $('retour').hidden = etat !== 'titre'; verrouArbre = performance.now() + 600;
-  nommerDepart(); voirEnsemble(false); const cible = conseillee(); vuArbre = cible; majArbre(); $('arbre').scrollTop = 0; centrer(cible, false); $(achetable(cible) ? 'c_' + cible : 'rejouer').focus({ preventScroll: true });
+  nommerDepart(); voirEnsemble(false); const cible = conseillee(cheminClasse()); vuArbre = cible; majArbre(); $('arbre').scrollTop = 0; centrer(cible, false); $(achetable(cible) ? 'c_' + cible : 'rejouer').focus({ preventScroll: true });
 }
 // À la souris, on attrape le dessin pour le déplacer (au doigt, la page sait déjà le faire)
 let prise = null, glisse = false;
