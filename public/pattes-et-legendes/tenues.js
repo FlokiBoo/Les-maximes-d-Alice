@@ -8,13 +8,13 @@ const POSES_TENUES = { // poses de chaque personnage ; pour un nouveau personnag
   baton: 'f_idle f1 f2 f3 f4 f5 f6 f_vise f_tir f_saut f_cri f_roll q_idle q1 q2 q3 q_vise q_tir'.split(' '),
   hibou: 'hb_idle hb1 hb2 hb3 hb4 hb5 hb6 hb_vise hb_tir hb_vol1 hb_vol2 hb_cri hb_sol hd_idle hd1 hd2 hd3 hd_tir'.split(' '),
 };
-const COSTUMES = { fumee: ['maillet', 'arc', 'baton', 'hibou'], ocean: ['maillet', 'arc', 'baton', 'hibou'], jungle: ['maillet', 'arc', 'baton', 'hibou'], neons: ['maillet', 'arc', 'baton', 'hibou'], plage: ['maillet', 'arc', 'baton', 'hibou'], clairiere: ['maillet', 'arc', 'baton', 'hibou'], forge: ['maillet', 'arc', 'baton', 'hibou'], ciel: ['maillet', 'arc', 'baton', 'hibou'], neige: ['maillet', 'arc', 'baton', 'hibou'], desert: ['maillet', 'arc', 'baton', 'hibou'] }; // biome -> personnages qui y ont une tenue
+const COSTUMES = { jarl: ['maillet'], archimage: ['baton'], fumee: ['maillet', 'arc', 'baton', 'hibou'], ocean: ['maillet', 'arc', 'baton', 'hibou'], jungle: ['maillet', 'arc', 'baton', 'hibou'], neons: ['maillet', 'arc', 'baton', 'hibou'], plage: ['maillet', 'arc', 'baton', 'hibou'], clairiere: ['maillet', 'arc', 'baton', 'hibou'], forge: ['maillet', 'arc', 'baton', 'hibou'], ciel: ['maillet', 'arc', 'baton', 'hibou'], neige: ['maillet', 'arc', 'baton', 'hibou'], desert: ['maillet', 'arc', 'baton', 'hibou'] }; // biome -> personnages qui y ont une tenue ; jarl et archimage = skins de la boutique, en jeux d'images complets
 
 const Tenues = (() => {
   const pretes = {}, enRoute = {}, paquets = {}; let voulu = '', mises = {}; // pretes : tenue -> pose -> [dessin, version blanche] ; mises : pose -> [avant, pendant]
   const blanchir = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); return c; };
-  const costume = n => { const b = ARENES[n % ARENES.length].biome, L = (COSTUMES[b] || []).includes(monArme) && POSES_TENUES[monArme]; return L ? { b, L, cle: b + ':' + monArme } : null; };
-  const skin = () => Boutique.donnees().portes.some(k => Boutique.SKINS[k].classe === monArme);
+  const costume = n => { const s = skin(); if (s) return Boutique.SKINS[s].dessine ? { b: s, L: POSES_TENUES[monArme], cle: s + ':' + monArme } : null; const b = ARENES[n % ARENES.length].biome, L = (COSTUMES[b] || []).includes(monArme) && POSES_TENUES[monArme]; return L ? { b, L, cle: b + ':' + monArme } : null; };
+  const skin = () => Boutique.donnees().portes.find(k => Boutique.SKINS[k].classe === monArme);
   const paquet = (cle, P) => { paquets[cle] = P; };
   const ouvrirPaquet = cle => new Promise(fin => { const e = document.createElement('script'); e.src = `img/t_${cle.replace(':', '_')}.js`; e.onload = e.onerror = () => { e.remove(); const P = paquets[cle]; delete paquets[cle]; fin(P); }; document.head.append(e); });
   function charger({ b, L, cle }) {
@@ -25,7 +25,7 @@ const Tenues = (() => {
   function mettre() { const T = pretes[voulu]; for (const p in T) if (!mises[p]) { mises[p] = [[img[p], blanc[p]], T[p]]; [img[p], blanc[p]] = T[p]; } }
   function oter() { for (const p in mises) { const [avant, pendant] = mises[p]; if (img[p] === pendant[0]) [img[p], blanc[p]] = avant; } mises = {}; }
   function changer(n) { // charge la tenue de cette carte et de la suivante, oublie les autres
-    oter(); const nu = skin(), ici = nu ? null : costume(n), apres = nu ? null : costume(n + 1); voulu = ici ? ici.cle : '';
+    oter(); const ici = costume(n), apres = costume(n + 1); voulu = ici ? ici.cle : '';
     for (const k in enRoute) if (![ici, apres].some(C => C && C.cle === k)) { delete enRoute[k]; delete pretes[k]; }
     for (const C of [ici, apres]) if (C) charger(C); mettre();
   }

@@ -9,11 +9,12 @@ const Boutique = (() => {
     sieste: { nom: 'Sieste générale', img: 'o_rune', taille: 1.5, texte: 'Tous les ennemis s\'endorment (4 s, 1 s pour les gardiens), puis prennent un grand coup au réveil.' },
   };
   // pelage = couleurs de l'ombre et de la lumière ; bleu = décalage de teinte des habits bleus, en degrés
-  // Ne jamais retirer une clé d'ici : propre() oublierait l'achat. Quand l'Ours et la Grenouille arrivent, redessiner jarl et mage pour eux.
+  // Ne jamais retirer une clé d'ici : propre() oublierait l'achat.
+  // dessine: true = un jeu complet d'images (paquet img/t_<skin>_<personnage>.js, mis par tenues.js ; vignette img/skin_<skin>.webp). Sinon, le dessin d'origine est recoloré ici.
   const SKINS = {
-    jarl: { classe: 'maillet', nom: 'Jarl des neiges', texte: 'Chat viking : pelage blanc, runes de givre et casque à cornes.', poses: /^([hard](_|\d)|h_)/, pelage: [[92, 110, 150], [250, 252, 255]], acc: casque },
+    jarl: { classe: 'maillet', nom: 'Jarl des neiges', texte: 'Ours viking : fourrure blanche et couronne de glace.', dessine: true },
     ombre: { classe: 'arc', nom: 'Ombre de la nuit', texte: 'Chat ninja : chat noir au bandeau rouge.', poses: /^[ce](_|\d)/, pelage: [[14, 12, 26], [104, 96, 138]], acc: bandeau },
-    archimage: { classe: 'baton', nom: 'Archimage', texte: 'Chat mage : pelage lilas, habits pourpres et grand chapeau étoilé.', poses: /^[fq](_|\d)/, pelage: [[82, 62, 130], [228, 214, 255]], bleu: 75, acc: chapeau },
+    archimage: { classe: 'baton', nom: 'Archimage', texte: 'Grenouille mage : peau lilas, habits pourpres et grand chapeau étoilé.', dessine: true },
   };
   // Tête de chaque pose : [x, y du front, largeur, inclinaison en degrés], relevés sur les planches (échelle k de la planche de relevé)
   const TETES = {};
@@ -74,7 +75,7 @@ const Boutique = (() => {
   function habiller() {
     for (const nom in POSES) {
       if (!img[nom]) continue; if (!originaux[nom]) { originaux[nom] = img[nom]; blancs[nom] = blanc[nom]; }
-      const cle = D.portes.find(k => SKINS[k].poses.test(nom));
+      const cle = D.portes.find(k => !SKINS[k].dessine && SKINS[k].poses.test(nom));
       if (!cle) { img[nom] = originaux[nom]; blanc[nom] = blancs[nom]; continue; }
       const f = faits[nom + cle] || (faits[nom + cle] = peindre(nom, cle)); img[nom] = f; blanc[nom] = faits[nom + cle + 'b'] || (faits[nom + cle + 'b'] = blanchir(f));
     }
@@ -158,10 +159,10 @@ const Boutique = (() => {
 
   // ================= Écran de la boutique =================
   const ecran = elt(document.body, 'section'); ecran.id = 'boutique'; ecran.hidden = true; ecran.setAttribute('aria-label', 'Boutique à Glands');
-  ecran.innerHTML = '<div class="bq-boite"><h2>Boutique à Glands</h2><p class="bq-solde" aria-live="polite"></p><h3>Ultimes</h3><p class="bq-aide">À choisir après ton personnage, à la place de son ultime.</p><div class="bq-rayon" data-r="ultime"></div><h3>Skins</h3><p class="bq-aide">Ils habillent les chats et changent le look, pas la force.</p><div class="bq-rayon bq-skins" data-r="skin"></div></div><div class="bq-pied"><button type="button" class="second bq-retour">Retour</button></div>';
+  ecran.innerHTML = '<div class="bq-boite"><h2>Boutique à Glands</h2><p class="bq-solde" aria-live="polite"></p><h3>Ultimes</h3><p class="bq-aide">À choisir après ton personnage, à la place de son ultime.</p><div class="bq-rayon" data-r="ultime"></div><h3>Skins</h3><p class="bq-aide">Ils changent le look, pas la force.</p><div class="bq-rayon bq-skins" data-r="skin"></div></div><div class="bq-pied"><button type="button" class="second bq-retour">Retour</button></div>';
   let origine = null, arme = null; // origine : l'écran d'où l'on vient ; arme : achat en attente de confirmation
   const apercus = {};
-  function apercu(k) { const S = SKINS[k], nom = { maillet: 'h_idle', arc: 'c_idle', baton: 'f_idle' }[S.classe]; return apercus[k] || (img[nom] ? (apercus[k] = rogner(peindre(nom, k))) : ''); }
+  function apercu(k) { const S = SKINS[k]; if (S.dessine) return `img/skin_${k}.webp`; const nom = { maillet: 'h_idle', arc: 'c_idle', baton: 'f_idle' }[S.classe]; return apercus[k] || (img[nom] ? (apercus[k] = rogner(peindre(nom, k))) : ''); }
   function rogner(c) { // enlève le vide au-dessus du chapeau, pour que le chat remplisse la vignette
     const P = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let haut = 0; while (haut < c.height - 1) { let plein = false; for (let x = 0; x < c.width && !plein; x++) plein = P[(haut * c.width + x) * 4 + 3] > 20; if (plein) break; haut++; }
     const r = document.createElement('canvas'); r.width = c.width; r.height = c.height - haut; r.getContext('2d').drawImage(c, 0, -haut); try { return r.toDataURL(); } catch (e) { return ''; }

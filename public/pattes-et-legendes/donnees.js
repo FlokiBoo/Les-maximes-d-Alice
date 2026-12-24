@@ -49,19 +49,20 @@ const ARENES = [
 
 // ax = point d'appui horizontal du dessin (en pixels du fichier), e = échelle propre à la planche
 const POSES = {
-  h_idle: { ax: 165 }, h_up: { ax: 172 }, h_hit: { ax: 135 }, h_roll: { ax: 123 },
-  r1: { ax: 186 }, r2: { ax: 167 }, r3: { ax: 192 }, r4: { ax: 184 }, r5: { ax: 165 }, r6: { ax: 187 },
-  a_arme: { ax: 190, e: 1.17 }, a_fin: { ax: 165, e: 1.17 }, a_tour: { ax: 85, e: 1.17 },
-  d_idle: { ax: 214, e: 0.87 }, d1: { ax: 196, e: 0.87 }, d2: { ax: 150, e: 0.87 }, d3: { ax: 205, e: 0.87 }, d_up: { ax: 160, e: 0.87 }, d_hit: { ax: 182, e: 0.87 },
+  h_idle: { ax: 136 }, h_up: { ax: 238 }, h_hit: { ax: 172 }, h_roll: { ax: 160 },
+  r1: { ax: 172 }, r2: { ax: 177 }, r3: { ax: 166 }, r4: { ax: 172 }, r5: { ax: 177 }, r6: { ax: 166 },
+  a_arme: { ax: 246 }, a_fin: { ax: 186 }, a_tour: { ax: 193 },
+  d_idle: { ax: 159 }, d1: { ax: 159 }, d2: { ax: 154 }, d3: { ax: 166 }, d_up: { ax: 225 }, d_hit: { ax: 161 },
   // Avec l'arc : c = de face, e = de dos
   c1: { ax: 199 }, c2: { ax: 183 }, c3: { ax: 186 }, c4: { ax: 198 }, c5: { ax: 181 }, c6: { ax: 188 }, c_idle: { ax: 176 }, c_vise: { ax: 198 }, c_tir: { ax: 179 }, c_saut: { ax: 161 }, c_cri: { ax: 182 }, c_roll: { ax: 126 },
   e1: { ax: 164 }, e2: { ax: 136 }, e3: { ax: 148 }, e_idle: { ax: 166 }, e_vise: { ax: 152 }, e_tir: { ax: 164 },
   // Avec le bâton fleuri : f = de face, q = de dos
-  f1: { ax: 195 }, f2: { ax: 191 }, f3: { ax: 192 }, f4: { ax: 194 }, f5: { ax: 190 }, f6: { ax: 193 }, f_idle: { ax: 182 }, f_vise: { ax: 176 }, f_tir: { ax: 197 }, f_saut: { ax: 161 }, f_cri: { ax: 183 }, f_roll: { ax: 138 },
-  q1: { ax: 165 }, q2: { ax: 146 }, q3: { ax: 155 }, q_idle: { ax: 162 }, q_tir: { ax: 167 },
+  f1: { ax: 145 }, f2: { ax: 152 }, f3: { ax: 137 }, f4: { ax: 145 }, f5: { ax: 152 }, f6: { ax: 137 }, f_idle: { ax: 139 }, f_vise: { ax: 201 }, f_tir: { ax: 177 }, f_saut: { ax: 168 }, f_cri: { ax: 166 }, f_roll: { ax: 154 },
+  q1: { ax: 152 }, q2: { ax: 144 }, q3: { ax: 159 }, q_idle: { ax: 139 }, q_tir: { ax: 162 },
   // Le Hibou : hb = de face, hd = de dos
   hb_idle: { ax: 151 }, hb1: { ax: 150 }, hb2: { ax: 150 }, hb3: { ax: 149 }, hb4: { ax: 148 }, hb5: { ax: 149 }, hb6: { ax: 150 }, hb_vise: { ax: 260 }, hb_tir: { ax: 205 }, hb_vol1: { ax: 149 }, hb_vol2: { ax: 202 }, hb_cri: { ax: 250 }, hb_sol: { ax: 210 }, hd_idle: { ax: 151 }, hd1: { ax: 154 }, hd2: { ax: 151 }, hd3: { ax: 151 }, hd_tir: { ax: 203 },
-  a_saut: { ax: 165, e: 1.12 }, a_sol: { ax: 125, e: 1.17 }, a_cri: { ax: 193, e: 1.1 },
+  a_saut: { ax: 243 }, a_sol: { ax: 172 }, a_cri: { ax: 192 },
+  q_vise: { ax: 154 },
 };
 const AUTRES_IMAGES = ['x_tentacule','o_soin','p_chene','p_cristal','p_tronc','p_colonne','n_renard','n_herisson','n_lapin','n_grenouille','titre_chat',
   'g_idle','g_up','g_souffle','o_pot','o_caisses', 'i_maillet0','i_maillet1','i_maillet2','i_maillet3','i_casque1','i_gants','i_bottes','i_armure0','i_armure1','i_amulette0','i_amulette1','w_ronde','w_souche','w_racines','w_foudre','w_glace','w_feu','w_feuilles','w_chene',
@@ -84,21 +85,21 @@ const SORTS = {
 // d'une autre famille doit rester un bon choix (un niveau d'arme, lui, vaut ×1,5).
 const FAMILLES = { contact: 'Armes lourdes', distance: 'Armes légères', magie: 'Magie' }, BONUS_FAMILLE = 1.25;
 // La classe choisie avant la partie donne l'arme de départ et la famille d'armes renforcée. vie, resiste, allure = multiplient les valeurs du chat.
-// Un personnage = une façon de jouer (Maxime, 24/12). Plus tard : l'Ours remplace le chat viking (maillet), la Grenouille le chat mage (baton).
+// Un personnage = une façon de jouer (Maxime, 24/12) : Hibou (hibou), Chat ninja (arc), Ours viking (maillet), Grenouille mage (baton).
 // Garder ces clés, elles sont dans les sauvegardes. perso = le dessin montré au choix du personnage ; ORDRE_PERSOS = l'ordre des cartes.
 const ORDRE_PERSOS = ['hibou', 'arc', 'maillet', 'baton'];
 const DEPARTS = {
-  maillet: { nom: 'Chat viking', arme: 'hache', famille: 'contact', img: 'i_hache', perso: 'h_idle', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1,
+  maillet: { nom: 'Ours viking', dodo: 'L\'ours', arme: 'hache', famille: 'contact', img: 'i_hache', perso: 'h_idle', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1,
     ultime: { nom: 'Colère du Viking', texte: 'Tu sautes et tu t\'écrases : trois ondes de choc repoussent et étourdissent.', img: 'i_hache' },
     dessins: { chene: ['i_hache', 1.5], roulade: ['h_roll', 1.7] } },
-  arc: { nom: 'Chat ninja', arme: 'arc', famille: 'distance', img: 'i_arc', perso: 'c_idle', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.95, resiste: 1, allure: 1.1,
+  arc: { nom: 'Chat ninja', dodo: 'Le chat', arme: 'arc', famille: 'distance', img: 'i_arc', perso: 'c_idle', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.95, resiste: 1, allure: 1.1,
     ultime: { nom: 'Danse de l\'ombre', texte: 'Ton ombre tranche une douzaine d\'ennemis en un éclair.', img: 'c_saut' },
     dessins: { chene: ['c_saut', 1.7], roulade: ['c_roll', 1.6] } },
-  baton: { nom: 'Chat mage', arme: 'baguette', famille: 'magie', img: 'i_baton', perso: 'f_idle', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1,
+  baton: { nom: 'Grenouille mage', dodo: 'La grenouille', arme: 'baguette', famille: 'magie', img: 'i_baton', perso: 'f_idle', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1,
     ultime: { nom: 'Aurore', texte: 'Trois grands rayons de lumière tournent autour de toi.', img: 'p_lotus' },
     dessins: { chene: ['p_lotus', 1.6], roulade: ['f_roll', 1.6] } },
   // vol = remplace la roulade (HEROS.roulade) : il passe au-dessus des monstres, plus loin mais moins souvent ; haut = hauteur en pixels
-  hibou: { nom: 'Hibou', arme: 'plumes', famille: 'distance', img: 'hb_idle', perso: 'hb_idle', style: 'Voltigeur', texte: 'Éventail de plumes, terrible de près. Il vole par-dessus la horde. Très peu de vie.', esquive: 0.08, voies: ['tir', 'nature'], vie: 0.85, resiste: 1, allure: 1.08,
+  hibou: { nom: 'Hibou', dodo: 'Le hibou', arme: 'plumes', famille: 'distance', img: 'hb_idle', perso: 'hb_idle', style: 'Voltigeur', texte: 'Éventail de plumes, terrible de près. Il vole par-dessus la horde. Très peu de vie.', esquive: 0.08, voies: ['tir', 'nature'], vie: 0.85, resiste: 1, allure: 1.08,
     vol: { vitesse: 1080, duree: 0.5, recharge: 0.7, haut: 120 },
     ultime: { nom: 'Tempête de plumes', texte: 'Des centaines de plumes tournent autour de toi et tranchent la horde.', img: 'hb_cri' },
     dessins: { chene: ['hb_cri', 1.5], roulade: ['hb_vol1', 1.8] } },
@@ -276,7 +277,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 t'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 u'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 

@@ -517,7 +517,7 @@ function dessinerBouclier() { // bulle verte autour du chat
 const gagnes = () => enPoints(niveauChat - 1); // tous les niveaux gagnés, même quand le chat tombe
 function terminer(garde, titre, texte, fin) { fermerManche(); garderPartie(fin); memoire.total += garde; memoire.vague = Math.max(memoire.vague, faille * FAILLE.manches + vague); memoire.parties++; garderMemoire(); etat = 'perdu'; try { Son.pause(false); Son.fond('titre'); Son.danger(false); ouvrirBilan(titre, texte, garde, fin); } catch (e) { console.error(e); panneau(titre, texte, 'Rejouer', false); } } // quoi qu'il arrive, un écran de fin s'affiche
 const bilan = () => `${faille ? nomFaille(faille) + ', manche' : 'Manche'} ${Math.min(vague, FAILLE.manches)}, niveau ${niveauChat}, ${nombre(tues)} monstres balayés.`;
-function finir() { terminer(gagnes(), `${monArme === 'hibou' ? 'Le hibou' : 'Le chat'} fait la sieste`, bilan(), 'mort'); }
+function finir() { terminer(gagnes(), `${DEPARTS[monArme].dodo} fait la sieste`, bilan(), 'mort'); }
 // Les 50 manches sont passées : tous les points, une prime, et la Faille suivante s'ouvre
 function terminerJeu() {
   const n = enPoints(niveauChat - 1 + FAILLE.prime), f = faille + 1, nouvelle = f > failleOuverte();
