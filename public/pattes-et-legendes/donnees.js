@@ -88,7 +88,7 @@ const DEPARTS = {
   maillet: { nom: 'Viking', arme: 'hache', famille: 'contact', img: 'i_hache', style: 'Tank', texte: 'Ta hache balaie tout, mais de près. Beaucoup de vie, 10 % de résistance, 3 % d\'esquive.', esquive: 0.03, voies: ['defense', 'lames'], vie: 1.15, resiste: 0.9, allure: 1,
     ultime: { nom: 'Colère du Viking', texte: 'Tu sautes et tu t\'écrases : trois ondes de choc repoussent et étourdissent.', img: 'i_hache' },
     dessins: { chene: ['i_hache', 1.5], roulade: ['h_roll', 1.7] } },
-  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.85, resiste: 1, allure: 1.1,
+  arc: { nom: 'Ninja', arme: 'arc', famille: 'distance', img: 'i_arc', style: 'Chasseur', texte: 'Tes flèches partent vite et loin. Rapide, 15 % d\'esquive, mais fragile.', esquive: 0.15, voies: ['vitesse', 'tir'], vie: 0.95, resiste: 1, allure: 1.1,
     ultime: { nom: 'Danse de l\'ombre', texte: 'Ton ombre tranche une douzaine d\'ennemis en un éclair.', img: 'c_saut' },
     dessins: { chene: ['c_saut', 1.7], roulade: ['c_roll', 1.6] } },
   baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1,
@@ -267,7 +267,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 d'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 e'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
