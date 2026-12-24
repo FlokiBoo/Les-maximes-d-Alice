@@ -25,15 +25,15 @@ const Fx = (() => {
   const onde = (x, y, r, c = '255,176,40', d = 0.5, ep = 26) => p({ k: 'onde', x, y, d, r, c, ep });
   const colonne = (x, y, r, h, c = '255,186,60', d = 0.5) => p({ k: 'colonne', x, y, d, r, h, c });
 
-  // Vent : filets d'air blancs, et sacs plastique emportés
+  // Vent : filets d'air blancs, et plumes emportées
   const vent = (x, y, z, vx, vy, plastique, d = 0.42) => p(plastique ? { k: 'sac', x, y, z, vx, vy, d, r: al(16, 26), n: Math.floor(al(0, 4)) } : { k: 'trait', x, y, z, vx, vy, d, r: al(4, 9), c: Math.random() < 0.6 ? '235,250,255' : '150,225,255' });
-  const TEINTES_SAC = ['#f4fbff', '#8fd8f7', '#a5efc0', '#ffe27a'];
-  function sac(g, x, y, r, n, rot) { // sac de caisse : ventre gonflé, bas froissé, deux anses en boucle
-    const e = Math.max(2, r * 0.11); g.save(); g.translate(x, y); g.rotate(rot); g.lineJoin = g.lineCap = 'round';
-    for (const [l, c] of [[r * 0.2 + e * 2, 'rgba(30,50,70,.9)'], [r * 0.2, TEINTES_SAC[n % 4]]]) { g.lineWidth = l; g.strokeStyle = c; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(q * r * 0.34, -r * 0.62, r * 0.2, r * 0.46, q * 0.12, Math.PI * 0.95, Math.PI * 2.05); g.stroke(); } }
-    g.fillStyle = TEINTES_SAC[n % 4]; g.strokeStyle = 'rgba(30,50,70,.9)'; g.lineWidth = e;
-    g.beginPath(); g.moveTo(-r * 0.62, -r * 0.6); g.quadraticCurveTo(0, -r * 0.38, r * 0.62, -r * 0.6); g.quadraticCurveTo(r * 1.08, r * 0.1, r * 0.82, r * 0.92); for (const [a, b] of [[0.5, 0.78], [0.2, 0.98], [-0.12, 0.8], [-0.45, 1], [-0.82, 0.86]]) g.lineTo(r * a, r * b); g.quadraticCurveTo(-r * 1.08, r * 0.1, -r * 0.62, -r * 0.6); g.closePath(); g.fill(); g.stroke();
-    g.globalAlpha *= 0.75; g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(-r * 0.5, -r * 0.2); g.quadraticCurveTo(-r * 0.7, r * 0.2, -r * 0.48, r * 0.6); g.stroke(); g.strokeStyle = 'rgba(40,80,110,.55)'; g.beginPath(); g.moveTo(r * 0.1, -r * 0.3); g.lineTo(r * 0.22, r * 0.35); g.moveTo(r * 0.5, -r * 0.3); g.lineTo(r * 0.42, r * 0.5); g.stroke(); g.restore();
+  const TEINTES_SAC = [['#2f8fd0', '#8fdcff'], ['#e0782a', '#ffc46b'], ['#1fa38a', '#8df0cf'], ['#7a4fd0', '#c9a8ff']];
+  function sac(g, x, y, r, n, rot) { // grande plume de l'Oiseau Roc : tige claire, pointe et entailles
+    const e = Math.max(2, r * 0.11), [c, clair] = TEINTES_SAC[n % 4]; g.save(); g.translate(x, y); g.rotate(rot); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = 'rgba(40,24,60,.9)'; g.lineWidth = e;
+    g.beginPath(); g.moveTo(0, r * 1.35); g.lineTo(0, r * 0.7); g.stroke();
+    g.fillStyle = c; g.beginPath(); g.moveTo(0, -r * 1.25); g.quadraticCurveTo(r * 0.62, -r * 0.5, r * 0.46, r * 0.1); g.lineTo(r * 0.26, r * 0.12); g.lineTo(r * 0.42, r * 0.42); g.quadraticCurveTo(r * 0.3, r * 0.8, 0, r * 0.86); g.quadraticCurveTo(-r * 0.4, r * 0.7, -r * 0.46, r * 0.2); g.lineTo(-r * 0.24, r * 0.02); g.lineTo(-r * 0.5, -r * 0.14); g.quadraticCurveTo(-r * 0.5, -r * 0.7, 0, -r * 1.25); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = clair; g.beginPath(); g.moveTo(0, -r * 1.02); g.quadraticCurveTo(r * 0.36, -r * 0.6, r * 0.26, -r * 0.24); g.lineTo(0, -r * 0.05); g.lineTo(-r * 0.26, -r * 0.24); g.quadraticCurveTo(-r * 0.3, -r * 0.66, 0, -r * 1.02); g.fill();
+    g.strokeStyle = '#fff6df'; g.lineWidth = e * 0.75; g.beginPath(); g.moveTo(0, -r * 0.8); g.lineTo(0, r * 1.25); g.stroke(); g.restore();
   }
 
   // Flammes : de grosses lueurs qui montent et passent du jaune au rouge

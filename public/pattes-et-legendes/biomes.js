@@ -92,11 +92,16 @@ const TENUES = { clairiere: { // contes de France : tous les monstres de la cart
   capsule: { img: ['f_balai'], pose: 'f_balai2', nom: 'Balai ensorcelé' },
   megot: { img: ['f_babayaga'], pose: 'f_babayaga2', h: 176, nom: 'Baba Yaga' }, fut: { img: ['f_isba'], pose: 'f_isba2', h: 176, nom: 'Isba à pattes de poule' }, serpent: { img: ['f_lechi'], pose: 'f_lechi2', h: 180, nom: 'Léchi' },
   neonterne: { img: ['f_poele'], nom: 'Poêle guérisseur' }, cartox: { img: ['f_bogatyr'], pose: 'f_bogatyr2', nom: 'Bogatyr' }, ferraille: { img: ['f_sviatogor'], pose: 'f_sviatogor2', nom: 'Sviatogor' },
+}, ciel: { // Mille et Une Nuits et bestiaire persan
+  cerfvolant: { img: ['f_tapis'], pose: 'f_tapis2', h: 104, nom: 'Tapis volant' }, sachet: { img: ['f_peri'], pose: 'f_peri2', h: 122, nom: 'Péri farceuse' }, parapluie: { img: ['f_nasnas'], pose: 'f_nasnas2', h: 122, nom: 'Nasnas' }, ballon: { img: ['f_genie'], pose: 'f_genie2', h: 118, nom: 'Petit génie' },
+  capsule: { img: ['f_babouche'], pose: 'f_babouche2', nom: 'Babouche ailée' },
+  drone: { img: ['f_manticore'], pose: 'f_manticore2', h: 156, nom: 'Manticore' }, ventilo: { img: ['f_div'], pose: 'f_div2', h: 186, nom: 'Div souffleur' }, grappe: { img: ['f_lampe'], pose: 'f_lampe2', h: 190, nom: 'Lampe aux génies' },
+  neonterne: { img: ['f_fontaine'], nom: 'Fontaine guérisseuse' }, cartox: { img: ['f_karkadann'], pose: 'f_karkadann2', h: 168, nom: 'Karkadann' }, ferraille: { img: ['f_roc'], pose: 'f_roc2', nom: 'Oiseau Roc' },
 }, desert: {
   capsule: { img: ['f_amulette'], pose: 'f_amulette2', nom: 'Scarabée ailé' }, neonterne: { img: ['f_stele'], nom: 'Stèle guérisseuse' },
   cartox: { img: ['f_statue'], pose: 'f_statue2', nom: 'Statue du ka' }, ferraille: { img: ['f_colosse'], pose: 'f_colosse2', nom: 'Colosse de Memnon' },
 } };
-MONSTRES.dragon.nom = 'Zmeï Gorynytch'; // ses 3 dessins gardent leurs noms : g_idle, g_up, g_souffle
+MONSTRES.dragon.nom = 'Zmeï Gorynytch'; MONSTRES.sylphe.nom = 'Génie des tempêtes'; // leurs dessins gardent leurs noms : g_idle, g_up, g_souffle, s_idle, s_souffle
 const COMMUNS = Object.fromEntries([...new Set(Object.values(TENUES).flatMap(Object.keys))].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
 function habillerBiome(n) {
   const T = TENUES[ARENES[n % ARENES.length].biome] || {};

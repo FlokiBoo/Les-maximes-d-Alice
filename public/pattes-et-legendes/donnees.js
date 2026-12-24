@@ -159,7 +159,7 @@ const MONSTRES = {
   devoreuse: { img: ['x_plante'], pose: 'x_plante2', h: 500, r: 115, vie: 3400, vitesse: 70, degats: 16, portee: 300, arme: 1, repos: 0.9, poids: 0, or: 60, boss: true, nom: 'Grande Dévoreuse' },
   leviathan: { img: ['x_levia'], pose: 'x_levia2', h: 450, r: 130, vie: 3400, vitesse: 110, degats: 16, portee: 300, arme: 0.75, repos: 1, poids: 0, or: 60, boss: true, nom: 'Léviathan de plastique' },
   fumee: { img: ['x_fumee'], pose: 'x_fumee2', h: 560, r: 130, vie: 4200, vitesse: 95, degats: 17, portee: 300, arme: 0.85, repos: 0.9, poids: 0, or: 80, boss: true, nom: 'La Grande Fumée' },
-  sylphe: { img: ['s_idle'], h: 450, r: 105, vie: 2800, vitesse: 130, degats: 15, zone: 300, portee: 300, arme: 0.95, repos: 0.8, poids: 0, or: 50, boss: true, vole: 26, nom: 'Sylphe corrompu',
+  sylphe: { img: ['s_idle'], h: 450, r: 105, vie: 2800, vitesse: 130, degats: 15, zone: 300, portee: 300, arme: 0.95, repos: 0.8, poids: 0, or: 50, boss: true, vole: 26, nom: 'Génie des tempêtes',
     aspire: { duree: 2.1, force: 330, rayon: 1100, coeur: 215, degats: 18, essouffle: 2 }, trombe: { degats: 10, tours: 0.62, r: 58 } },
 };
 // Un seul monstre de chaque rôle à la fois, jamais pendant un gardien ; chance = à chaque groupe qui surgit.
@@ -275,7 +275,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 n'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 o'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
