@@ -32,7 +32,7 @@ const BIOMES = {
     salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1250], feux: [], eaux: [], murs: [],
       sol: [[620, 850], [950, 700], [1180, 620], [1650, 590], [1660, 530], [2740, 530], [2750, 590], [3220, 620], [3450, 700], [3780, 850], [3880, 1610], [3740, 1720], [3720, 1930], [3420, 1980], [3180, 2040], [3040, 1990], [1360, 1990], [1220, 2040], [980, 1980], [680, 1930], [660, 1720], [510, 1610]] },
     fiche: { nom: 'L\'Oasis des pyramides', fond: 'fond2', ambiance: [255, 252, 244], halo: '255,244,214', brume: '255,200,90', porte: '70,225,225', poussiere: ['255,236,170', '255,255,240'], sombre: '#7a4310',
-      petits: ['canopot', 'tong', 'gourde', 'cactus'], grands: ['momie', 'tourbillon', 'araignee'],
+      petits: ['ouchebti', 'ba', 'medjed', 'canope'], grands: ['momie', 'serpopard', 'ammit'],
       decor: [['p_obelisque', 1250, 930], ['p_obelisque', 3150, 930], ['p_chat_sable', 1330, 1690], ['p_chat_sable', 3070, 1690], ['p_palmier', 820, 1290], ['p_palmier', 3590, 1290]] },
   },
 };
@@ -66,14 +66,39 @@ Object.assign(MONSTRES, {
   momie: { img: ['m_momie'], h: 196, r: 52, vie: 150, vitesse: 150, degats: 11, portee: 480, arme: 0.8, repos: 1.6, poids: 0.5, or: 4, animal: true, bande: 620, ralentit: 1.2 },
   tourbillon: { img: ['m_tourbillon'], h: 190, r: 52, vie: 125, vitesse: 200, degats: 12, portee: 460, arme: 0.8, repos: 1.5, vole: 6, poids: 0.6, or: 4, animal: true, fonce: 560, large: 120 },
 });
-Object.assign(NOMS, { panier: 'Panier glouton', boulon: 'Boulon', allumette: 'Allumette', lave: 'Coulée de lave', cerfvolant: 'Cerf-volant', sachet: 'Sachet volant', parapluie: 'Parapluie', drone: 'Drone', ventilo: 'Ventilateur', grappe: 'Grappe de ballons', canopot: 'Canopot', tong: 'Tongalong', gourde: 'Gourde', cactus: 'Cactus à fourchettes', momie: 'Momiplast', tourbillon: 'Tourbilloplast' });
+Object.assign(NOMS, { panier: 'Panier glouton', boulon: 'Boulon', allumette: 'Allumette', lave: 'Coulée de lave', cerfvolant: 'Cerf-volant', sachet: 'Sachet volant', parapluie: 'Parapluie', drone: 'Drone', ventilo: 'Ventilateur', grappe: 'Grappe de ballons', canopot: 'Canopot', tong: 'Tongalong', gourde: 'Gourde', cactus: 'Cactus à fourchettes', momie: 'Momie', tourbillon: 'Tourbilloplast' });
+
+// Oasis = Égypte antique : mêmes forces que les monstres remplacés. pose = 2e image, montrée pendant l'attaque.
+Object.assign(MONSTRES, {
+  medjed: { ...MONSTRES.gourde, img: ['f_medjed'], pose: 'f_medjed2', h: 118 },
+  ouchebti: { ...MONSTRES.canopot, img: ['f_ouchebti'], pose: 'f_ouchebti2', h: 118 },
+  ba: { ...MONSTRES.tong, img: ['f_ba'], pose: 'f_ba2', h: 112 },
+  canope: { ...MONSTRES.cactus, img: ['f_canope'], pose: 'f_canope2', h: 122 },
+  serpopard: { ...MONSTRES.tourbillon, img: ['f_serpopard'], pose: 'f_serpopard2', h: 215 },
+  ammit: { ...MONSTRES.araignee, img: ['f_ammit'], pose: 'f_ammit2', h: 140 },
+});
+Object.assign(MONSTRES.momie, { img: ['f_momie'], pose: 'f_momie2' });
+Object.assign(MONSTRES.sphinx, { img: ['f_sphinx'], pose: 'f_sphinx2' });
+Object.assign(NOMS, { medjed: 'Medjed', ouchebti: 'Ouchebti', ba: 'Oiseau bâ', canope: 'Vase canope', serpopard: 'Serpopard', ammit: 'Ammit' });
+// Monstres communs à toutes les cartes : même type et mêmes forces, seuls l'image et le nom changent selon le biome
+const TENUES = { desert: {
+  capsule: { img: ['f_amulette'], pose: 'f_amulette2', nom: 'Scarabée ailé' }, neonterne: { img: ['f_stele'], nom: 'Stèle guérisseuse' },
+  cartox: { img: ['f_statue'], pose: 'f_statue2', nom: 'Statue du ka' }, ferraille: { img: ['f_colosse'], pose: 'f_colosse2', nom: 'Colosse de Memnon' },
+} };
+const COMMUNS = Object.fromEntries(['capsule', 'neonterne', 'cartox', 'ferraille'].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
+function habillerBiome(n) {
+  const T = TENUES[ARENES[n % ARENES.length].biome] || {};
+  for (const k in COMMUNS) { MONSTRES[k] = { ...COMMUNS[k], ...T[k] }; if (T[k]) NOMS[k] = T[k].nom; else if (NOMS_COMMUNS[k]) NOMS[k] = NOMS_COMMUNS[k]; else delete NOMS[k]; }
+}
 
 // ================= Mise en place =================
 for (const [nom, B] of Object.entries(BIOMES)) {
   SALLES[B.carte] = B.salle; Object.assign(ARENES[B.arene], B.fiche, { id: B.carte, biome: nom });
-  for (const k of [...B.fiche.petits, ...B.fiche.grands]) for (const i of MONSTRES[k].img) if (!AUTRES_IMAGES.includes(i)) AUTRES_IMAGES.push(i);
+  for (const c of [...B.fiche.petits, ...B.fiche.grands].map(k => MONSTRES[k]).concat(Object.values(TENUES[nom] || {}))) for (const i of [...c.img, ...(c.pose ? [c.pose] : [])]) if (!AUTRES_IMAGES.includes(i)) AUTRES_IMAGES.push(i);
 }
 AUTRES_IMAGES.push(...Object.keys(DECORS_BIOMES));
+
+for (const i of ['x_sphinx', 'x_sphinx2']) if (AUTRES_IMAGES.includes(i)) AUTRES_IMAGES.splice(AUTRES_IMAGES.indexOf(i), 1); AUTRES_IMAGES.push('f_sphinx', 'f_sphinx2');
 
 const Biomes = (() => {
   // ---- Cartes chargées une à l'avance : les garder toutes ouvertes remplirait la mémoire d'un téléphone
@@ -233,7 +258,7 @@ Biomes.preparerCartes(0); // la première carte doit être prête avant la premi
 
 // ================= Branchements =================
 {
-  const batir0 = batir; batir = function (n) { if (n === 0) Biomes.recommencer(); Biomes.preparerCartes(n); Biomes.vider(); batir0(n); for (const [i, x, y] of Biomes.objets()) decor.push({ img: i, x, y, choc: 0, ph: al(0, 9) }); for (const d of decor) if (DECORS_BIOMES[d.img]) { d.h = DECORS_BIOMES[d.img].h; d.r = DECORS_BIOMES[d.img].r; } };
+  const batir0 = batir; batir = function (n) { if (n === 0) Biomes.recommencer(); Biomes.preparerCartes(n); Biomes.vider(); habillerBiome(n); batir0(n); for (const [i, x, y] of Biomes.objets()) decor.push({ img: i, x, y, choc: 0, ph: al(0, 9) }); for (const d of decor) if (DECORS_BIOMES[d.img]) { d.h = DECORS_BIOMES[d.img].h; d.r = DECORS_BIOMES[d.img].r; } };
   const dangers0 = majDangers; majDangers = function (dt) { dangers0(dt); Biomes.maj(dt); };
   const heros0 = majHeros; majHeros = function (dt) { const x = heros.x, y = heros.y; heros0(dt); if (heros.roule <= 0 && heros.z < 20 && !heros.mort && Biomes.freiner(heros, x, y, SABLES.heros) && Math.random() < dt * 14 && (heros.x !== x || heros.y !== y)) Fx.fumee(heros.x, heros.y, 1, '225,170,85', 20, 60); };
   const monstres0 = majMonstres; majMonstres = function (dt) {
