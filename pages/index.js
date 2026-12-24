@@ -5,6 +5,7 @@ const parties = [
   { url: '/maximes', nom: 'Les maximes de Maxime', texte: 'Des questions pour se découvrir', couleur: '#7B61FF', signe: '?' },
   { url: '/pattes-et-legendes/index.html', nom: 'Pattes & Légendes', texte: 'Quatre héros contre les monstres des légendes, de plus en plus fortes', couleur: '#E2662A', image: '/pattes-et-legendes/img/titre_chat.webp' },
   { url: '/jeu/index.html', nom: 'Orbes et Gardiens', texte: 'Le jeu de défense contre les Yokai', couleur: '#2F8A3A', signe: '●' },
+  { url: '/motelo/index.html', nom: 'Motelo', texte: 'Le jeu de lettres contre des bots de ton niveau', couleur: '#2F55E8', signe: 'M' },
 ]
 
 export default function Atelier() {
@@ -12,7 +13,7 @@ export default function Atelier() {
     <>
       <Head>
         <title>L&apos;Atelier de Maxime</title>
-        <meta name="description" content="Des questions pour se découvrir et deux jeux." />
+        <meta name="description" content="Des questions pour se découvrir et trois jeux." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <main className="atelier">
