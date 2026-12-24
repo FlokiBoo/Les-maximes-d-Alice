@@ -86,6 +86,7 @@ aside details{font-size:14px}aside details[open]{max-height:30vh;overflow:auto}
 #modal .xclose{position:sticky;top:0;justify-self:end;margin:-8px -8px -44px 0;width:40px;height:40px;border-radius:50%;border:0;background:#3a3f3b;color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;z-index:2;box-shadow:0 2px 6px #0005}
 #modal .xclose:hover{background:#e4483f}
 #pow.blink{animation:pwb 1s ease-in-out infinite}@keyframes pwb{50%{box-shadow:0 0 0 6px #ffb30088;transform:scale(1.05)}}
+.trol{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;width:100%}.trow{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}.trow h4{margin:0;font-size:17px}.tros{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.tros>div{display:grid;justify-items:center;align-content:start;gap:2px;line-height:1.25}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%;text-align:left}
 .bc{border:2px solid var(--line);border-radius:10px;padding:8px;font-size:13px;line-height:1.35}
 .bc canvas{width:64px!important;height:64px!important;display:block;margin:0 auto 4px}
@@ -154,12 +155,12 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <div id="menu" hidden><div class="mw">
 <h1>Orbes et Gardiens</h1><p class="tag">Défends Hotaru-mura, le village des lucioles, contre les Yokai de la prairie.</p>
 <h2>Choisis ton monde</h2>
-<div class="worlds">
+<div class="worlds" style="align-items:start">
 <div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Le Salon (ancien prototype)</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
-<div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>Monde 1 · La Prairie</h3><p id="rec1"></p><div class="row" id="w1b"></div></div>
-<div class="world"><canvas id="th3" width="480" height="300"></canvas><h3>Monde 2 · Le Port en feu</h3><p id="rec2"></p><div class="row" id="w2b"></div></div>
-<div class="world"><canvas id="th4" width="480" height="300"></canvas><h3>Monde 3 · La Montagne enneigée</h3><p id="rec3"></p><div class="row" id="w3b"></div></div>
-<div class="world"><canvas id="th5" width="480" height="300"></canvas><h3>Monde 4 · Le Volcan</h3><p id="rec4"></p><div class="row" id="w4b"></div></div>
+<div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>Monde 1 · La Prairie</h3><div class="row" id="tr1" style="justify-content:flex-start;gap:4px"></div><p id="rec1"></p><div class="row" id="w1b"></div></div>
+<div class="world"><canvas id="th3" width="480" height="300"></canvas><h3>Monde 2 · Le Port en feu</h3><div class="row" id="tr2" style="justify-content:flex-start;gap:4px"></div><p id="rec2"></p><div class="row" id="w2b"></div></div>
+<div class="world"><canvas id="th4" width="480" height="300"></canvas><h3>Monde 3 · La Montagne enneigée</h3><div class="row" id="tr3" style="justify-content:flex-start;gap:4px"></div><p id="rec3"></p><div class="row" id="w3b"></div></div>
+<div class="world"><canvas id="th5" width="480" height="300"></canvas><h3>Monde 4 · Le Volcan</h3><div class="row" id="tr4" style="justify-content:flex-start;gap:4px"></div><p id="rec4"></p><div class="row" id="w4b"></div></div>
 </div>
 <div class="howto"><details><summary>Comment jouer</summary><p><button id="tutoAgain">Revoir le tutoriel</button></p><ul>
 <li>Les Yokai sortent de la faille et suivent le chemin de terre jusqu’au village de Hotaru-mura. Protège-le !</li>
@@ -172,7 +173,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 <li>Montagne et Volcan : dès la vague 22, la fureur des Yokai monte quand tu les arrêtes loin du village (ils deviennent plus rapides et plus solides, et tu gagnes plus d’XP). Elle retombe dès qu’ils passent.</li>
 <li>Bestiaire : touche B. Collection : touche C. Clavier : 1 à 9 pour choisir, Maj+clic pour en poser plusieurs, Espace pour lancer, Échap pour annuler, M pour couper ou remettre le son.</li>
 </ul></details></div>
-<div class="xpb" id="mProg"></div><div class="row"><button id="mProf">Profil</button><button id="mSave">Code de sauvegarde</button><button id="mStats">Copier mes stats</button><button id="mReset">Recommencer ma progression à zéro</button></div><div class="row"><button class="big" id="mBest">Bestiaire</button><button class="big" id="mCol">Collection</button><button class="big son" data-l="1"></button></div>
+<div class="xpb" id="mProg"></div><div class="row"><button id="mProf">Profil</button><button id="mSave">Code de sauvegarde</button><button id="mStats">Copier mes stats</button><button id="mReset">Recommencer ma progression à zéro</button></div><div class="row"><button class="big" id="mBest">Bestiaire</button><button class="big" id="mCol">Collection</button><button class="big" id="mTro">Trophées</button><button class="big son" data-l="1"></button></div>
 </div></div>
 
 <div id="rot"><span>📱↻ Astuce : en paysage, le plateau est plus grand.</span><button id="rotX" aria-label="Fermer" style="margin-left:8px;min-height:26px;padding:0 9px;border-radius:8px;border:0;background:#2a200022;font-weight:800;cursor:pointer">✕</button></div><script>try{if(localStorage.getItem('og.rotx'))document.getElementById('rot').remove()}catch(e){}document.getElementById('rotX')&&(document.getElementById('rotX').onclick=()=>{try{localStorage.setItem('og.rotx','1')}catch(e){}document.getElementById('rot').remove()})</script>
@@ -382,7 +383,7 @@ COL.forEach(([k,c,sp,m,f,fp,mp],i)=>{
  FDESC['p'+k]=i?(i+1)+' points de vie. Arrachée, elle devient une pousse '+COL[i-1][4]+'.':'La plus faible de toutes : 1 point de vie.';
  FDESC['m'+k]=(i+2)+' points de vie. Son masque se fissure à chaque coup. Brisé, il libère 2 pousses '+fp+'.';
 });
-const DESC={...FDESC,kit:'3 points de vie, rapide et INVISIBLE : seul Yumi l’archer, avec ses lunettes, peut le voir et le toucher.',kap:'6 points de vie. Les shurikens et les kunaïs rebondissent sur sa carapace : utilise Inoshishi, As, Yumi ou Plouf.',ten:'7 points de vie. Il vole de la faille au village en passant au-dessus de la mare, sans suivre le chemin. Inoshishi et Gorgo ne l’atteignent pas.',lan:'8 points de vie. Toutes les 3 s, elle pose un bouclier (2 coups) sur les Yokai autour d’elle. Vise-la en priorité avec « Plus résistant ».',ninja:'8 points de vie, très rapide. Cassé, il se dédouble en 2 clones d’ombre.',clone:'4 points de vie, encore plus rapide. Cassé, il redevient un esprit masqué violet.',oni:'12 points de vie, lent et costaud. Cassé, il libère 2 ninjas d’ombre.',portE:'Une faille qui avance sur le chemin et crache des pousses. Fermée, elle libère 2 esprits jaunes.',portC:'Une faille plus grande qui crache des esprits verts.',portB:'Crache des esprits bleus et, toutes les 9 s, un PETIT écho d’un boss déjà vaincu (Gorgo ou Shiro), faible et lent. Fermée, elle libère 2 esprits violets.',portA:'Crache des esprits bleus et, toutes les 8 s, un écho MOYEN d’un boss déjà vaincu (Gorgo, Shiro ou Mère Kuro). Fermée, elle libère 2 ninjas.',portS:'Boss de la vague 24. La faille la plus dangereuse : elle crache des ninjas et, toutes les 7 s, un écho PUISSANT d’un ancien boss (Gorgo, Shiro, Mère Kuro). Les échos ne donnent pas de pouvoir et leur fuite ne fait pas perdre la partie d’un coup. Fermée, elle libère le Chevalier de glace.',g3:'Sous-boss de la vague 6. Un ogre des marais au masque de bois, qui se fend à chaque couche. Il fait pousser des racines qui bloquent un gardien.',s3:'Sous-boss de la vague 12. Un ninja blanc qui avance avec 3 copies. Seul le vrai Shiro prend des dégâts : vise le « plus résistant ». À chaque couche cassée, il échange sa place avec une copie.',ku4:'Sous-boss de la vague 18. Une sorcière aux bouches cousues. Elle maudit une zone : les gardiens dedans tirent deux fois moins vite.',ic4:'Sous-boss : sort du portail rang S à la vague 24. Un chevalier en armure de glace qui gèle les gardiens proches.',k5:'Boss final et HÉROS 🔥 Feu de la prairie, vague 30. Un guerrier dont les cheveux changent de couleur à chaque couche. Il frappe un gardien d’une onde qui l’assomme. Bats-le et son pouvoir s’achète dans la Collection.'};
+const DESC={...FDESC,kit:'3 points de vie, rapide et INVISIBLE : seul Yumi l’archer, avec ses lunettes, peut le voir et le toucher.',kap:'6 points de vie. Les shurikens et les kunaïs rebondissent sur sa carapace : utilise Inoshishi, As, Yumi ou Plouf.',ten:'7 points de vie. Il vole de la faille au village en passant au-dessus de la mare, sans suivre le chemin. Inoshishi et Gorgo ne l’atteignent pas.',lan:'8 points de vie. Toutes les 3 s, elle pose un bouclier (2 coups) sur les Yokai autour d’elle. Vise-la en priorité avec « Plus résistant ».',ninja:'8 points de vie, très rapide. Cassé, il se dédouble en 2 clones d’ombre.',clone:'4 points de vie, encore plus rapide. Cassé, il redevient un esprit masqué violet.',oni:'12 points de vie, lent et costaud. Cassé, il libère 2 ninjas d’ombre.',portE:'Une faille qui avance sur le chemin et crache des pousses. Fermée, elle libère 2 esprits jaunes.',portC:'Une faille plus grande qui crache des esprits verts.',portB:'Crache des esprits bleus et, toutes les 9 s, un PETIT écho d’un boss déjà vaincu (Gorgo ou Shiro), faible et lent. Fermée, elle libère 2 esprits violets.',portA:'Crache des esprits bleus et, toutes les 8 s, un écho MOYEN d’un boss déjà vaincu (Gorgo, Shiro ou Mère Kuro). Fermée, elle libère 2 ninjas.',portS:'Boss de la vague 24. La faille la plus dangereuse : elle crache des ninjas et, toutes les 7 s, un écho PUISSANT d’un ancien boss (Gorgo, Shiro, Mère Kuro). Les échos ne donnent pas de pouvoir et leur fuite ne fait pas perdre la partie d’un coup. Fermée, elle libère le Chevalier de glace.',g3:'Sous-boss de la vague 6. Un ogre des marais au masque de bois, qui se fend à chaque couche. Il fait pousser des racines qui bloquent un gardien.',s3:'Sous-boss de la vague 12. Un ninja blanc qui avance avec 3 copies. Seul le vrai Shiro prend des dégâts : vise le « plus résistant ». À chaque couche cassée, il échange sa place avec une copie.',ku4:'Sous-boss de la vague 18. Une sorcière aux bouches cousues. Elle maudit une zone : les gardiens dedans tirent deux fois moins vite.',ic4:'Sous-boss : sort du portail rang S à la vague 24. Un chevalier en armure de glace qui gèle les gardiens proches.',k5:'Boss final et HÉROS 🔥 Feu de la prairie. Un guerrier dont les cheveux changent de couleur à chaque couche. Il frappe un gardien d’une onde qui l’assomme. Bats-le et son pouvoir s’achète dans la Collection.'};
 Object.assign(DESC,{bat:'8 points de vie (barre rouge). Arrive par la mer et remonte le canal. Cassé, il débarque 2 esprits jaunes sur le quai le plus proche. ',
  umi:'12 points de vie. Grande ombre qui nage dans le canal. De temps en temps, il plonge 2 s : personne ne peut le toucher, sauf Ama la constructrice. Vaincu, il libère 2 esprits roses sur le quai.',
  crabe:'6 points de vie. IMMUNISÉ contre les explosions de feu d’As. L’Eau (Ama, Plouf, Tako) lui fait +50 %.',
@@ -391,7 +392,7 @@ Object.assign(DESC,{bat:'8 points de vie (barre rouge). Arrive par la mer et rem
  ce3:'Sbire du Seigneur Tako (vague 15), capitaine des pirates-poissons. Il lance son ancre sur un gardien proche et le bloque.',
  ub3:'Sbire du Seigneur Tako (vague 30), énorme ombre du canal. Il plonge pour devenir intouchable et lance des vagues qui bloquent les gardiens.',
  am3:'Navire fantôme géant. À chaque couche cassée, il lâche 3 Bateaux-fantômes. Ses canons bloquent un gardien.',
- tk5:'Boss final et HÉROS 💧 Eau du port, vague 40. Seigneur des profondeurs, par la mer. Ses tentacules attrapent un gardien et l’immobilisent. Vaincu, son pouvoir s’achète dans la Collection.',lv5:'Sous-boss du volcan (vagues 40 et 45). Un chevalier en armure de lave : il frappe le sol et étourdit les gardiens proches.',le3:'Sous-boss de la vague 15. L’écuyer du Chevalier de lave, plus petit mais déjà brûlant.',sv4:'Boss final et HÉROS 🌪️ Air du volcan, vague 50. Shiro a survécu aux cendres : il avance avec 3 copies et échange sa place à chaque couche. Vaincu, il s’achète dans la Collection.',gm5:'Boss final et HÉROS 🪨 Terre de la montagne, vague 40. Gorgo a grandi dans la roche : un titan lent et énorme, qui libère démons et ninjas. Ses racines bloquent un gardien. Vaincu, il s’achète dans la Collection.'});
+ tk5:'Boss final et HÉROS 💧 Eau du port. Seigneur des profondeurs, par la mer. Ses tentacules attrapent un gardien et l’immobilisent. Vaincu, son pouvoir s’achète dans la Collection.',lv5:'Sous-boss du volcan (vagues 40 et 45). Un chevalier en armure de lave : il frappe le sol et étourdit les gardiens proches.',le3:'Sous-boss de la vague 15. L’écuyer du Chevalier de lave, plus petit mais déjà brûlant.',sv4:'Boss final et HÉROS 🌪️ Air du volcan. Shiro a survécu aux cendres : il avance avec 3 copies et échange sa place à chaque couche. Vaincu, il s’achète dans la Collection.',gm5:'Boss final et HÉROS 🪨 Terre de la montagne. Gorgo a grandi dans la roche : un titan lent et énorme, qui libère démons et ninjas. Ses racines bloquent un gardien. Vaincu, il s’achète dans la Collection.'});
 const BORDER1=[...['p','m','rp'].flatMap(f=>COL.map(c=>f+c[0])),'kit','kap','ten','lan','ninja','clone','oni','portE','portC','portB','portA','g3','s3','ku4','portS','ic4','k5'];
 if(L4){const cv=t=>typeof t==='string'?t.replace(/^p(vert|bleu|jaune|rose|violet)$/,'fl$1').replace(/^m(vert|bleu|jaune|rose|violet)$/,'br$1'):t;for(const k in E){const d=E[k];if(!d.gate&&!d.boss)continue;if(d.emit)d.emit=cv(d.emit);if(d.spawn)d.spawn=cv(d.spawn);if(d.next&&d.gate)d.next=d.next.map(cv)}}
 const BORDER4=[...['fl','br'].flatMap(f=>COL.map(c=>f+c[0])),'le3','lv5','sv4'];
@@ -449,7 +450,7 @@ function usePow(){const k=curPow();if(!k||S.pwcd>0||!S.running)return;SON.joue('
  else if(k==='tako')live.filter(e=>!E[e.t].boss&&!E[e.t].gate).sort((a,b)=>b.d-a.d).slice(0,12).forEach(e=>{e.d=Math.max(0,e.d-200)});
  if(k!=='kairo')for(const e of live){const[x,y]=ep(e);S.fx.push({x,y,c:T[k].pc,t:0,big:26})}
  S.pwcd=POWCD;S.pwUsed=(S.pwUsed||0)+1;S.banner={txt:POW[k].n+' !',t:1.6}}
-const RECBY={gorgo:'Gorgo le titan (Montagne, vague 40)',shiro:'Shiro des cendres (Volcan, vague 50)',kairo:'Karotte (Prairie, vague 30)',tako:'Seigneur Tako (Port, vague 40)',kuro:'',glace:''};
+const RECBY={gorgo:'Gorgo le titan (boss final, Montagne)',shiro:'Shiro des cendres (boss final, Volcan)',kairo:'Karotte (boss final, Prairie)',tako:'Seigneur Tako (boss final, Port)',kuro:'',glace:''};
 const START=['gars','croc','fila','floriant'];
 function loadProg(){let p={};try{p=JSON.parse(localStorage.getItem('orbes2.prog')||'{}')}catch(e){}return{xp:p.xp||0,orbs:p.orbs||0,unl:p.unl||[],team:p.team||[],sk:p.sk||{},eq:p.eq||{},bb:p.bb||[]}}
 const PROG=loadProg();
@@ -562,21 +563,30 @@ WAVES4[44].unshift(['portSv',1,0]);
 for(let i=0;i<10;i++)WAVES4[i]=WAVES1[i].filter(([t])=>!/^(g\d|port)/.test(t)).map(([t,n,g])=>[/^p(vert|bleu|jaune|rose|violet)$/.test(t)?'fl'+t.slice(1):/^m(vert|bleu|jaune|rose|violet)$/.test(t)?'br'+t.slice(1):t,n,g]);
 for(let i=4;i<18;i++)WAVES4[i]=WAVES4[i].map(([t,n,g])=>[t,E[t].boss||E[t].gate?n:Math.max(1,Math.round(n*0.8)),g]);
 WAVES4.push([['portA',3,3],['sv4',1,0],['oni',10,.8],['ninja',16,.4],['brviolet',14,.5],['flviolet',40,.12]]);
-[[WAVES3,{8:0.8,9:0.75,10:0.8,11:0.85,12:0.75,13:0.8,14:0.85,16:0.8,17:0.5,18:0.55,19:0.8,20:0.9,32:0.5,34:0.8,35:0.8,37:0.6,39:0.6}],[WAVES4,{5:0.8,6:0.75,7:0.75,8:0.7,9:0.7,11:0.8,12:0.7,13:0.75,14:0.85,16:0.8,17:0.55,18:0.65,19:0.8,20:0.9,32:0.55,33:0.8,34:0.75,35:0.8,37:0.65,39:0.65,42:0.8,45:0.45,47:0.65,49:0.6,50:0.7}]].forEach(([A,P])=>{for(const v in P)A[v-1]=A[v-1].map(([t,n,g])=>E[t].gate||E[t].boss?[t,n,g]:[t,Math.max(1,Math.round(n*P[v])),g])});
+[[WAVES3,{8:0.8,9:0.75,10:0.8,11:0.85,12:0.75,13:0.8,14:0.85,16:0.8,17:0.5,18:0.55,19:0.8,20:0.9,32:0.5,34:0.8,35:0.8,37:0.6,39:0.6}],[WAVES4,{5:0.8,6:0.75,7:0.75,8:0.7,9:0.7,11:0.8,12:0.7,13:0.75,14:0.85,16:0.8,17:0.55,18:0.65,19:0.8,20:0.9,32:0.55,33:0.8,34:0.75,35:0.8,37:0.5,39:0.65,42:0.8,45:0.45,47:0.65,49:0.6,50:0.7}]].forEach(([A,P])=>{for(const v in P)A[v-1]=A[v-1].map(([t,n,g])=>E[t].gate||E[t].boss?[t,n,g]:[t,Math.max(1,Math.round(n*P[v])),g])});
+WAVES1[5]=[['mjaune',4,1.1],['prose',4,1.3],['g3',1,0]];WAVES1[6]=[['mrose',3,1.3],['prose',6,.85]];
 [[WAVES1,0.02,1.15],[WAVES2,0.07,1.9],[WAVES3,0.05,1.6],[WAVES4,0.04,1.5]].forEach(([A,pas,max])=>{for(let i=20;i<A.length;i++){const m=Math.min(max,1+(i-19)*pas);A[i]=A[i].map(([t,n,g])=>E[t].gate||E[t].boss?[t,n,g]:[t,Math.round(n*m),+(g/m).toFixed(3)])}});
-const WAVES=L4?WAVES4:L3?WAVES3:L2?WAVES2:WAVES1;
+const DIF=(()=>{try{const v=+localStorage.getItem('orbes2.dif');return v>=1&&v<=3?v:2}catch(e){return 2}})();
+const DREG={fin:[0,30,40,60][DIF],nb:[0,0.85,1,1][DIF],boss:[0,0.4,1,1.5][DIF]};
+const WAVES=(()=>{const A=L4?WAVES4:L3?WAVES3:L2?WAVES2:WAVES1,n0=A.length,N=DREG.fin,fixe=t=>E[t].gate||E[t].boss,fois=(w,m)=>w.map(([t,n,g])=>fixe(t)?[t,n,g]:[t,Math.max(1,Math.round(n*m)),+(g/m).toFixed(3)]);
+ let B=A.slice(0,n0-1);const F=A[n0-1];
+ if(N<=n0)B=B.slice(0,N-1);
+ else{B.push(F.map(q=>q));for(let i=n0;i<N-1;i++){const k=(i-n0)/(N-n0),src=(L4?30:20)+(i-n0)%(n0-21);B.push(fois(A[src],1.05+(1.15-1.05)*k))}}
+ B.push(L4&&DIF===1?fois(F,.3).map(([t,n,g])=>[t,E[t].gate?1:n,g]):fois(F,N<n0?.6:N>n0?1.3:1));
+ if(L4&&DIF===3)B[46]=fois(B[46],.85);
+ return DREG.nb===1?B:B.map(w=>fois(w,LV===1?0.75:DREG.nb))})();
 const NW=WAVES.length;
 function bList(W){const set=new Set();const add=k=>{const d=E[k];if(!d||set.has(k)||d.decoy||d.echo||!DESC[k])return;set.add(k);if(!d.boss)(d.next||[]).forEach(add);if(d.emit)add(d.emit);if(d.spawn)add(d.spawn);if(d.gate&&d.next)d.next.forEach(add)};W.forEach(w=>w.forEach(g=>add(g[0])));return[...set].sort((a,b)=>{const ia=BORDER0.indexOf(a),ib=BORDER0.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib)})}
 const BLV=[null,bList(WAVES1),bList(WAVES2),bList(WAVES3),bList(WAVES4)];BORDER=[...new Set([...BLV[1],...BLV[2],...BLV[3],...BLV[4]])];
 /* Économie (provisoire) */
-const CFG={money:L4?850:L3?800:L2?650:400,lives:100,bonus:w=>60+w*2+(w<=25?[0, 0, 0, 120, 120][LV]:0),pop:.7,up:.78};
+const CFG={money:L4?850:L3?800:L2?650:450,lives:100,bonus:w=>60+w*2+(LV===1&&w<=8?35:0)+(w<=25?[0, 0, 0, 120, 120][LV]:0),pop:.7,up:.78};
 function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6],['kap',4+k,.9],['ten',3+k,1],['lan',2+Math.floor(k/2),2],['portA',3+k,Math.max(1,2.5-k*.08)],['portSx',1+Math.floor(k/3),Math.max(2,6-k*.15)],['oni',8+k*2,Math.max(.3,.9-k*.03)],['ninja',20+k*4,Math.max(.1,.3-k*.01)]]}
 
 /* ---------- État ---------- */
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='24/12 n°4';
+const VER='24/12 n°5';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -595,16 +605,17 @@ const IKEY='orbes2.intro',WKEY='orbes2.warn'+LV;
 function introSeen(key){try{return JSON.parse(localStorage.getItem(key||IKEY)||'[]')}catch(e){return[]}}
 function introCheck(t){const k=E[t]&&E[t].rg?'rg':t;if(!INTRO[k])return;const a=introSeen();if(a.includes(k)||(S.introQ||[]).includes(k))return;(S.introQ=S.introQ||[]).push(k);a.push(k);try{localStorage.setItem(IKEY,JSON.stringify(a));localStorage.setItem(WKEY,JSON.stringify(introSeen(WKEY).concat([k])))}catch(e){}if(!S.modal){S.introK=k;S.modal='intro'}}
 function see(t){if(!S.seen)S.seen=[];if(S.seen.includes(t))return;S.seen.push(t);try{localStorage.setItem('orbes2.seen',JSON.stringify(S.seen))}catch(e){}}
-const hpMul=()=>{const k=S.wave-NW;return k>0?1+k*.15+k*k*.012:1},eco=()=>S.wave>NW?.4:S.wave>20?[0, 1, 0.7, 0.7, 0.7][LV]:1;
-const hpM=t=>{const d=E[t];if(S.wave>NW||S.wave<=20||d.boss||(d.hp||1)<8)return hpMul();return(1+(S.wave-20)*[0, 0.03, 0.16, 0.08, 0.08][LV]+Math.max(0,S.wave-30)*[0, 0, 0, 0.05, 0.05][LV])*(L4&&d.gate?1:1+FUR.h*fureur())};
+const hpMul=()=>{const k=S.wave-NW;return k>0?1+k*.15+k*k*.012:1},eco=()=>S.wave>NW?.4:DIF===3&&S.wave>40?0.35:S.wave>20?[0, 1, 0.7, 0.7, 0.7][LV]:1;
+const hpM=t=>hpM0(t)*(DIF===1&&(E[t].gate||E[t].boss&&S.wave<NW)?.6:1)*(E[t].boss&&!E[t].echo&&S.wave>=NW-(DIF===3?20:0)?DREG.boss*(L4?[1,0.13/0.4,0.5,1][DIF]:1):1);
+const hpM0=t=>{const d=E[t];if(S.wave>NW||S.wave<=20||d.boss||(d.hp||1)<8)return hpMul();return(1+(S.wave-20)*[0, 0.03, 0.16, 0.08, 0.08][LV]+Math.max(0,S.wave-30)*[0, 0, 0, 0.05, 0.05][LV])*(L4&&d.gate?1:1+FUR.h*fureur())};
 function spawnAt(t,d,sk){see(t);introCheck(t);const e={id:S.id++,t,top:t,d:Math.max(0,d),hp:Math.ceil((E[t].hp||1)*hpM(t)),dead:0,s:sk??Math.floor(Math.random()*4)};S.enemies.push(e);if(t==='s3'||t==='sv4')for(const off of[-45,45,-90])S.enemies.push({id:S.id++,t:'leurre',d:e.d+off,off,owner:e.id,hp:1,dead:0,s:0});return e}
-const FUR=L4?{h:0.15,v:0.055,max:24}:{h:0.15,v:0.035,max:16};
+const FUR=DIF===3?{h:0.15,v:0.055,max:40}:L4?{h:0.15,v:0.055,max:24}:{h:0.15,v:0.035,max:16};
 const fureur=()=>S.wave>NW||!S.fur?0:(S.wave===NW?.5:1)*S.fur*Math.max(0,1-((S.lk||{})[S.wave]||0)/8); // elle retombe aussi pendant la vague, dès que des Yokai passent
-function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(!(L3||L4)||S.wave<21||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(FUR.max,a+(p>=5?-4:p||av>.9?-1:L4&&S.wave>35&&av<.55?2:av<.75?1:0)))}
+function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(DIF===1||DIF<3&&!(L3||L4)||S.wave<(DIF===3?10:21)||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(DIF===3?Math.min(FUR.max,Math.max(0,S.wave-14)*[0, 0.85, 0.5, 0.45, 1][LV]):FUR.max,a+(p>=5?-4:p||av>.9?-1:(DIF===3?av<.75:L4&&S.wave>35&&av<.55)?2:av<.75?1:0)))}
 const WNAME=['','La Prairie','Le Port en feu','La Montagne enneigée','Le Volcan'];
 const LVN=['','Prairie','Port','Montagne','Volcan'];
 function logRun(res){if(S.logged)return;S.logged=1;try{if(S.running)finVague();const h=JSON.parse(localStorage.getItem('orbes2.hist')||'[]');h.push(ficheRun(res));while(h.length>40)h.shift();h.slice(0,-10).forEach(g=>delete g.x);localStorage.setItem('orbes2.hist',JSON.stringify(h))}catch(e){}bilanVerif({r:res,w:S.wave})}
-function ficheRun(res){const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver,rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
+function ficheRun(res){const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{df:DIF,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver,rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
   g:[...S.towers.map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0)]),...(S.sold||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),t.x])]}}}
 /* Bilan : toutes les 3 parties, on propose au joueur d'envoyer ses 3 dernières. Copié puis fermé, il repart de zéro ; fermé sans copier, il reste
    (jamais la progression) ; le dernier bilan reste relisible dans « Copier mes stats » s'il n'a pas été envoyé. */
@@ -622,8 +633,8 @@ function statsText(vieux){let h=bilanL(vieux?'orbes2.hist0':'');const nm=k=>T[k]
  let pn='';try{pn=localStorage.getItem('orbes2.name')||''}catch(e){}if(!vieux&&S.wave>0&&!S.logged)h.push(ficheRun('partie en cours'));
  const L=['Orbes et Gardiens · stats'+(pn?' de '+pn:'')+' · joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes · '+h.length+' parties'];
  h.reverse().forEach((g,i)=>{if(g.x&&i<4)return L.push('',...detailRun(g,nm));
-  if(i>=4){if(i===4)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+LVN[g.n]+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
-  const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
+  if(i>=4){if(i===4)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+(LVN[g.n]+(g.df?' '+DIFN[g.df].toLowerCase():''))+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
+  const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+(LVN[g.n]+(g.df?' '+DIFN[g.df].toLowerCase():''))+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
   L.push('  Équipe : '+(Object.entries(g.tm).map(([k,a])=>nm(k)+' ×'+a.length+' (niv. '+a.join('/')+')').join(', ')||'aucun gardien'));
   L.push('  Dégâts : '+(Object.entries(g.dm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)+' ('+Math.round(v*100/tot)+' %)').join(', ')||'aucun'));
   if(g.kl)L.push('  Yokai cassés : '+(Object.entries(g.kl).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+v).join(', ')||'aucun'));
@@ -636,7 +647,7 @@ function statsText(vieux){let h=bilanL(vieux?'orbes2.hist0':'');const nm=k=>T[k]
 function detailRun(g,nm0){
  const x=g.x,L=[],nm=k=>nm0(k).split(/ (?:l’|et |no )/)[0],K=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+'k':String(Math.round(n)),par=(o,f)=>Object.entries(o||{}).map(f);
  const vt=x.vt||{},tv=Object.values(vt).reduce((a,b)=>a+b,0);
- L.push(g.d+' · '+LVN[g.n]+' · '+g.r+' v'+g.w+' · '+g.v+' vies · niv. '+g.pl+' · version '+x.ver+' · '+Math.round(x.rt/60)+' min'+(tv?' ('+par(vt,([k,v])=>'x'+k+' '+Math.round(v*100/tv)+' %').join(', ')+')':'')+(g.pw&&POW[g.pw]?' · '+POW[g.pw].n+' ×'+(g.pwu||0):''));
+ L.push(g.d+' · '+(LVN[g.n]+(g.df?' '+DIFN[g.df].toLowerCase():''))+' · '+g.r+' v'+g.w+' · '+g.v+' vies · niv. '+g.pl+' · version '+x.ver+' · '+Math.round(x.rt/60)+' min'+(tv?' ('+par(vt,([k,v])=>'x'+k+' '+Math.round(v*100/tv)+' %').join(', ')+')':'')+(g.pw&&POW[g.pw]?' · '+POW[g.pw].n+' ×'+(g.pwu||0):''));
  const ty={};for(const a of x.g)(ty[a[0]]=ty[a[0]]||[]).push(a);
  L.push('Gardiens (vague de pose>vagues d’amélioration=dégâts, xN vendu) :');
  for(const k of Object.keys(ty).sort((a,b)=>(g.dm[b]||0)-(g.dm[a]||0)))L.push('- '+nm(k)+' : '+ty[k].sort((a,b)=>(a[1]||0)-(b[1]||0)).map(a=>(a[1]||'?')+(a[2].length?'>'+a[2].join(','):'')+'='+K(a[3])+(a[4]?' x'+a[4]:'')).join(' | ')+' (total '+K(g.dm[k]||0)+' dég., '+K(g.sp[k]||0)+' chakra, '+K(g.kl[k]||0)+' cassés)');
@@ -651,7 +662,7 @@ function detailRun(g,nm0){
  if(e.length)L.push('Aides : '+e.join(', '));
  return L}
 /* Partie en cours : enregistrée entre les vagues, reprise après un rechargement */
-const RUNK=n=>'orbes2.run'+n;let runTxt='',runAt=0;
+const RUNK=n=>'orbes2.run'+n+(DIF===2?'':'d'+DIF);let runTxt='',runAt=0;
 const RUNF=['money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt'];
 function clearRun(n){runTxt='';try{localStorage.removeItem(RUNK(n||LV))}catch(e){}}
 function saveRun(){
@@ -660,8 +671,14 @@ function saveRun(){
  o.towers=S.towers.map(t=>{const q={};for(const k of['id','t','x','y','lv','spent','pw','up','dg','kills','made','mode','elem','mon','shad','mx','my'])if(t[k]!==undefined)q[k]=t[k];return q});
  const tx=JSON.stringify(o);if(tx===runTxt)return;runTxt=tx;try{localStorage.setItem(RUNK(LV),tx)}catch(e){}}
 function readRun(n){try{const o=JSON.parse(localStorage.getItem(RUNK(n))||'null');return o&&Array.isArray(o.towers)&&o.wave>=0?o:null}catch(e){return null}}
-function loadRun(){const o=readRun(LV);if(!o)return;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];if(!o.ver)f.ver='ancienne';f.towers=o.towers.filter(t=>T[t.t]).map(t=>({cd:0,ang:0,...t}));S=f}
-function saveRec1(){try{const b=+(localStorage.getItem('orbes2.best'+SK)||0);if(S.wave>b)localStorage.setItem('orbes2.best'+SK,String(S.wave));if(S.won)localStorage.setItem('orbes2.win'+SK,'1')}catch(e){}}
+function loadRun(){const o=readRun(LV);if(!o)return;if(!o.ver&&o.wave>=NW||o.wave>=NW&&!o.free)o.wave=NW-1;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];if(!o.ver)f.ver='ancienne';f.towers=o.towers.filter(t=>T[t.t]).map(t=>({cd:0,ang:0,...t}));S=f}
+const DIFN=['','Facile','Moyen','Difficile'],DVG=[0,30,40,60],DSK=DIF===2?'':'d'+DIF;
+function dwin(){let o=null;const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};try{o=JSON.parse(g('orbes2.dwin')||'null')}catch(e){}if(!o){o={};if(g('orbes2.win')==='1')o[1]=[1];for(const n of[2,3,4])if(g('orbes2.win'+n)==='1')o[n]=[2]}
+ for(const n in o){const m=Math.max(0,...o[n]);o[n]=[1,2,3].filter(d=>d<=m)}return o}
+const TROC=['','#d08a4e','#c9d3dc','#ffcf3f'];
+const trophee=(d,ok,t)=>`<svg width="${t||30}" height="${t||30}" viewBox="0 0 32 32" role="img" aria-label="Trophée ${DIFN[d].toLowerCase()} ${ok?'gagné':'à gagner'}" style="flex:none;${ok?'':'opacity:.32'}"><g fill="${ok?TROC[d]:'#8b8f86'}" stroke="#17112b" stroke-width="2" stroke-linejoin="round"><path d="M9 7H4c0 6 2 9 7 10M23 7h5c0 6-2 9-7 10" fill="none"/><path d="M9 4h14v8c0 6-3 9-7 9s-7-3-7-9z"/><path d="M14 21h4v4h-4zM10 25h12v3H10z"/></g></svg>`;
+const trophees=(n,t)=>{const a=dwin()[n]||[];return[1,2,3].map(d=>trophee(d,a.includes(d),t)).join('')};
+function saveRec1(){try{const b=+(localStorage.getItem('orbes2.best'+SK+DSK)||0);if(S.wave>b)localStorage.setItem('orbes2.best'+SK+DSK,String(S.wave));if(S.won){const q=dwin();localStorage.setItem('orbes2.win'+SK,'1');const a=q[LV]||[];const nv=[1,2,3].filter(d=>d<=DIF&&!a.includes(d));if(nv.length)S.tro=nv;q[LV]=a.concat(nv).sort();localStorage.setItem('orbes2.dwin',JSON.stringify(q))}}catch(e){}}
 function startWave(){
  if(S.running||S.over||S.modal)return;
  if(S.won&&!S.free)return;
@@ -774,7 +791,7 @@ function update(dt){
   if(e.slow>0)e.slow-=dt;
   if(e.burn>0){e.burn-=dt;if(e.burn<=0){born.push(e);}}
   if(e.d>(S.avance||0)*LEN)S.avance=Math.min(1,e.d/LEN);
-  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:50):leakCost(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;S.lives-=lc;if(lc>0&&S.lives>0)SON.joue('fuite')}if(S.lives<=0&&!S.over){SON.joue('defaite');S.lives=0;S.over=1;S.modal='over';logRun('défaite');clearRun()}continue}
+  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:DIF===1?20:50):leakCost(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;S.lives-=lc;if(lc>0&&S.lives>0)SON.joue('fuite')}if(S.lives<=0&&!S.over){SON.joue('defaite');S.lives=0;S.over=1;S.modal='over';logRun('défaite');clearRun()}continue}
   if(d.gate){e.em=(e.em??d.every)-dt;if(e.em<=0){e.em=d.every;born.push([d.emit,e.d-8])}
    if(d.emit2){e.em2=(e.em2??3)-dt;if(e.em2<=0&&S.enemies.filter(o=>!o.dead&&E[o.t].echo).length>=(S.wave>NW?8:4))e.em2=1.5;if(e.em2<=0){e.em2=d.every2;const k=d.emit2[(e.ei=(e.ei??-1)+1)%d.emit2.length];born.push([k,e.d-8]);}}}
   if(!d.boss)continue;
@@ -872,6 +889,7 @@ function update(dt){
  S.enemies=S.enemies.filter(e=>!e.dead);
  if(S.running&&!S.queue.length&&!S.enemies.length&&!S.over){
   S.running=0;majFureur();SON.joue(S.wave===NW&&!S.free?'victoire':'fin');S.money+=Math.round(CFG.bonus(S.wave)*(S.wave>NW?.5:1));addXP(20);if(S.wave===NW&&!S.free)addXP(200);
+  if(S.wave>=3&&S.wave<NW&&(S.asT||0)<3&&S.wave>=(S.asV||0)&&S.towers.length&&!S.towers.some(t=>t.lv>1)&&S.towers.some(t=>S.money>=upCost(t))){S.asT=(S.asT||0)+1;S.asV=S.wave+3;S.banner={txt:'Astuce : touche un gardien pour l’améliorer',t:6}}
   if(S.wave===NW&&!S.free){S.won=1;saveRec1();logRun('victoire');clearRun();if(!S.modal)S.modal='win'}
   else if(S.auto)S.autoT=1;
  }
@@ -1627,7 +1645,7 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
  if(e.target.closest&&e.target.closest('input,button')&&e.code==='Space')return;
  if(/^Digit[0-9]$/.test(e.code))choose(VIS()[(+e.code[5]+9)%10]);
  else if(e.code==='Space'){e.preventDefault();if(S.running&&curPow()&&!(S.pwcd>0))usePow();else startWave()}
- else if(e.code==='Escape'){if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'){if(S.modal==='stats'&&$('mClose'))$('mClose').click();else{S.modal=null;showModal()}}ui.place=null;ui.sel=null;renderSel()}
+ else if(e.code==='Escape'){if(S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'){if(S.modal==='stats'&&$('mClose'))$('mClose').click();else{S.modal=null;showModal()}}ui.place=null;ui.sel=null;renderSel()}
  else if(e.code==='KeyB'&&!S.modal){S.modal='best';showModal()}
  else if(e.code==='KeyC'&&!S.modal){S.modal='col';showModal()}
  else if(e.code==='KeyP')S.paused=S.paused?0:1;
@@ -1639,8 +1657,12 @@ function showModal(){
  if(!S.modal){m.hidden=true;b.dataset.k='';const st=document.querySelector('.stage');if(st)st.style.zIndex='';return}
  if(b.dataset.k===S.modal&&!m.hidden)return;
  b.dataset.k=S.modal;m.hidden=false;
- b.className=S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='bilan'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'?'wide':'';
- if(S.modal==='col'){
+ b.className=S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='bilan'||S.modal==='save'||S.modal==='prof'||S.modal==='pow'?'wide':'';
+ if(S.modal==='tro'){
+  const q=dwin(),tn=[1,2,3,4].reduce((a,n)=>a+(q[n]||[]).length,0),bossF=['','kairo','tako','gorgo','shiro'],lu=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ouvre=n=>n===1||n===LV||lu('orbes2.win'+(n>2?n-1:''))==='1';
+  b.innerHTML=`<h3>Mes trophées</h3><p><b>${tn} / 12</b>${tn===12?' · Collection complète, bravo !':''}</p><div class="bar" style="width:min(100%,360px);height:12px;border-radius:6px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${tn/12*100}%;background:var(--acc)"></i></div><p>Une victoire donne aussi les trophées des difficultés plus faciles.</p><div class="trol">${[1,2,3,4].map(n=>{const got=q[n]||[],o=ouvre(n);return`<section class="trow"><h4>Monde ${n} · ${WNAME[n]}${got.length===3?' ✓':''}</h4><small>${o?'Boss final : '+T[bossF[n]].n:'🔒 Gagne le monde '+(n-1)+' pour y accéder'}</small><div class="tros">${[1,2,3].map(d=>{const ok=got.includes(d),rec=+(lu('orbes2.best'+(n>1?n:'')+(d===2?'':'d'+d))||0);return`<div>${trophee(d,ok,58)}<b>${DIFN[d]}</b><small>${ok?'Gagné':rec?'Record : vague '+Math.min(rec,DVG[d])+' / '+DVG[d]:DVG[d]+' vagues à tenir'}</small></div>`}).join('')}</div></section>`}).join('')}</div><div class="row"><button class="main" id="mOk">Fermer</button></div>`;
+  $('mOk').onclick=()=>{S.modal=null;showModal()};
+ }else if(S.modal==='col'){
   const own=owned;
   const skRow=k=>{const mine=(PROG.sk[k]||[]),eq=PROG.eq[k]||'';return `<div class="skr"><button class="sk ${eq?'':'on'}" data-k="${k}" data-s="">Normal</button>${SKINS.map(q=>mine.includes(q.id)?`<button class="sk ${eq===q.id?'on':''}" data-k="${k}" data-s="${q.id}">${q.n}${eq===q.id?' ✓':''}</button>`:`<button class="sk buy2" data-k="${k}" data-s="${q.id}" ${PROG.orbs<q.c?'disabled':''}>${q.n} · ${q.c} Orbes</button>`).join('')}</div>`};
   b.innerHTML=`<h3>Collection</h3><p>${KEYS.filter(own).length} / ${KEYS.length} gardiens débloqués · <b>${PROG.orbs} Orbe${PROG.orbs>1?'s':''}</b>. Au moins 2 gardiens par élément. Eau bat Feu, Feu bat Air, Air bat Terre, Terre bat Eau (+50 % / −50 %, neutre sinon). Les gardiens se débloquent en montant de niveau (ou quand leur Yokai apparaît). Les Orbes achètent des skins.</p><div class="bgrid">${KEYS.map(k=>{const t=T[k],o=own(k),s1=stat({t:k,lv:1}),s5=stat({t:k,lv:MAXLV});return o?`<div class="bc"><canvas width="128" height="128" data-k="${k}"></canvas><b>${t.n}</b>${elT(TEL[k])} · ${t.cost} chakra<br>${t.farm?'+'+s1.gain+' → +'+s5.gain+' chakra toutes les '+FARM.iv+' s':t.snipe?'Portée : toute la carte':'Portée '+s1.range+' → '+s5.range}${t.farm?'':t.buff?' · cadence des voisins +'+Math.round(s1.buff*100)+' → +'+Math.round(s5.buff*100)+' %':t.slow?' · ralentit '+s1.slow+' → '+s5.slow.toFixed(1)+' s':' · dégâts '+s1.dmg+' → '+s5.dmg}<br>${LORE[k]}${skRow(k)}<div class="skp">${SKINS.map(q=>`<canvas width="64" height="64" data-k="${k}" data-sk="${q.id}" title="${q.n}"></canvas>`).join('')}</div></div>`:(t.rec?`<div class="bc lock"><canvas width="128" height="128" data-k="${k}" data-l="1"></canvas><b>???</b>Un gardien mystère. Bats un boss pour le découvrir.</div>`:`<div class="bc lock"><canvas width="128" height="128" data-k="${k}" data-g="1"></canvas><b>${t.n}</b>${t.d}<br><b>Se débloque au niveau ${UNLV[k]||'?'}</b>${Object.keys(INTRO).some(y=>INTRO[y].g===k)?' (ou dès que son Yokai apparaît)':''}</div>`)}).join('')}</div><h3 style="margin-top:18px">Héros</h3><p>Chaque niveau a un héros à gagner : son boss final. Les autres boss sont des sous-boss. Vaincu, le héros s’achète ici (3 Orbes) : tu gagnes son pouvoir ⚡ et tu peux le poser, un seul exemplaire par partie. Un seul pouvoir par partie, choisi au lancement de la vague 1.</p><div class="bgrid">${HEROK.map(k=>bossOwn(k)?`<div class="bc"><canvas width="128" height="128" data-k="${k}"></canvas><b>${POW[k].n}</b>${POW[k].d}<br>Recharge : ${POWCD} s<br>${HEROK.includes(k)?'+ '+T[k].n+', héros '+elT(TEL[k])+' à poser':'Pouvoir seulement'}</div>`:(S.recruited||[]).includes(k)?`<div class="bc"><canvas width="128" height="128" data-k="${k}"></canvas><b>${POW[k].n}</b>${POW[k].d}<br>${HEROK.includes(k)?'+ '+T[k].n+', héros '+elT(TEL[k])+' à poser':'Pouvoir seulement'}<br><button class="main bbuy" data-b="${k}" ${PROG.orbs<BCOST(k)?'disabled':''}>Acheter · ${BCOST(k)} Orbes</button></div>`:`<div class="bc lock"><canvas width="128" height="128" data-k="${k}" data-l="1"></canvas><b>???</b>Bats ${RECBY[k]} pour le gagner.</div>`).join('')}</div><div class="row"><button class="main" id="mClose">Fermer</button></div>`;
@@ -1698,17 +1720,17 @@ function showModal(){
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${xpBox()}${LV<4?`<p><b>🔓 Monde ${LV+1} débloqué : ${WNAME[LV+1]} !</b></p>`:''}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row">${LV<4?'<button class="main" id="mNext">Monde suivant</button>':''}<button ${LV<4?'':'class="main" '}id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
-  if($('mNext'))$('mNext').onclick=()=>sw(LV+1);
+  b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':'La prairie est sauvée !'}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':'Le village est protégé'}, avec ${S.lives} vies restantes.</p>${(S.tro||[]).length?`<p><b>${S.tro.length>1?S.tro.length+' trophées gagnés':'Trophée gagné'} !</b></p><div style="display:flex;gap:10px;justify-content:center">${S.tro.map(d=>`<span>${trophee(d,1,52)}<br>${DIFN[d]}</span>`).join('')}</div>`:''}${xpBox()}${LV<4?`<p><b>🔓 Monde ${LV+1} débloqué : ${WNAME[LV+1]} !</b></p>`:''}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row">${LV<4?'<button class="main" id="mNext">Monde suivant</button>':''}<button ${LV<4?'':'class="main" '}id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
+  if($('mNext'))$('mNext').onclick=()=>{restart();openMenu();choixDif(LV+1)};
    $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
   $('mAgain').onclick=restart;
  }else{
   b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Un boss a atteint '+VNAME:'Les Yokai ont atteint '+VNAME}</h3>${xpBox()}<p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
   $('mAgain').onclick=restart;
  }
- if(S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{const f=S.modal==='stats'&&$('mClose');if(f)return f.onclick();S.modal=null;showModal()};b.prepend(x)}
+ if(S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{const f=S.modal==='stats'&&$('mClose');if(f)return f.onclick();S.modal=null;showModal()};b.prepend(x)}
  {const st=document.querySelector('.stage');if(st)st.style.zIndex=m.hidden?'':'11'}
- m.classList.toggle('full',S.modal==='bilan'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
+ m.classList.toggle('full',S.modal==='bilan'||S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='prof'||S.modal==='pow');b.querySelector('button')?.focus({preventScroll:true});b.scrollTop=0;
 }
 function restart(){if(S.wave>0&&!S.logged)logRun('abandon');clearRun();setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
 
@@ -1739,7 +1761,7 @@ function hud(){if(!S.modal&&!ui.menu&&S.introQ&&S.introQ.length){S.introK=S.intr
  const st=tutStep();ui.ring=st&&st.ring?S.towers.find(t=>t.lv===1):null;
  const kl=$('kills');if(kl){const t=S.towers.find(x=>x.id===ui.sel);if(t)kl.textContent=t.kills||0}
  $('hLife').textContent='Vies '+S.lives;$('hGold').textContent='Chakra '+S.money;
- $('hWave').textContent=S.wave>NW?'Vague '+S.wave+' · mode libre':'Vague '+S.wave+' / '+NW;
+ $('hWave').textContent=S.wave>NW?'Vague '+S.wave+' · mode libre':'Vague '+S.wave+' / '+NW+(DIF===2?'':' · '+DIFN[DIF]);
  const go=$('go');go.disabled=!!(S.running||S.over||(S.won&&!S.free));
  go.textContent=S.running?'Vague en cours…':'Lancer la vague '+(S.wave+1);
  $('col').textContent='Collection '+KEYS.filter(owned).length+'/'+KEYS.length;
@@ -1768,32 +1790,41 @@ function th1(){const c=$('th1').getContext('2d');c.fillStyle='#ead8b8';c.fillRec
  const c5=$('th5').getContext('2d');if(L4)c5.drawImage(bg,0,0,480,300);else{sketchVolcano(c5);if(gk('orbes2.win3')!=='1')lockT(c5)}
  const c2=$('th2').getContext('2d');if(LV!==1){sketchPrairie(c2);return}c2.drawImage(bg,0,0,480,300);c2.save();c2.scale(.5,.5);drawTower(c2,'croc',300,330,24,0,2);drawTower(c2,'fila',700,230,24,0,1);drawTower(c2,'mage',470,200,24,0,3,'feu');drawOrb(c2,180,300,'mrose',5);drawOrb(c2,400,260,'ninja',8);drawOrb(c2,600,250,'pjaune',3);c2.restore()}
 function sw(n){saveRun();try{localStorage.setItem('orbes2.lvl',String(n));localStorage.setItem('orbes2.go','1')}catch(e){}location.reload()}
+function choixDif(n){
+ for(const m of[1,2,3,4])if(m!==n&&$('w'+m+'b').dataset.ch){openMenu();break}
+ const ici=d=>n===LV&&d===DIF,enJeu=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free),cle=d=>'orbes2.run'+n+(d===2?'':'d'+d);
+ const vague=d=>{if(ici(d))return enJeu?(S.running?S.wave:S.wave+1):0;try{const o=JSON.parse(localStorage.getItem(cle(d))||'null');return o&&Array.isArray(o.towers)?o.wave+1:0}catch(e){return 0}};
+ const box=$('w'+n+'b'),got=dwin()[n]||[];box.dataset.ch=1;
+ box.innerHTML='<b style="width:100%">Choisis la difficulté</b>'+[1,2,3].map(d=>{const v=vague(d);return`<button class="main big dif" data-d="${d}" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;flex:1 0 100%">${trophee(d,got.includes(d),28)}<span>${DIFN[d]} · ${DVG[d]} vagues${v?`<br><small>Continuer à la vague ${v}</small>`:''}</span></button>${v?`<button class="recom" data-d="${d}">Recommencer en ${DIFN[d].toLowerCase()}</button>`:''}`}).join('')+'<button class="ret">Retour</button>';
+ const va=(d,neuf)=>{if(ici(d)){if(neuf||S.over||S.won&&!S.free)restart();closeMenu();return}saveRun();try{if(neuf)localStorage.removeItem(cle(d));localStorage.setItem('orbes2.dif',String(d));localStorage.setItem('orbes2.lvl',String(n));localStorage.setItem('orbes2.go','1')}catch(e){}location.reload()};
+ box.querySelectorAll('.dif').forEach(b=>b.onclick=()=>va(+b.dataset.d));
+ box.querySelectorAll('.recom').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Cette partie sera effacée';return}va(+b.dataset.d,1)});
+ box.querySelector('.ret').onclick=openMenu;box.querySelector('.dif').focus({preventScroll:true});box.scrollIntoView({block:'nearest'})}
 function openMenu(){
+ for(const m of[1,2,3,4])delete $('w'+m+'b').dataset.ch;
  ui.menu=true;ui.place=null;$('menu').hidden=false;
  const gk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ {const q=dwin(),tn=[1,2,3,4].reduce((a,n)=>a+(q[n]||[]).length,0);$('mTro').textContent='Trophées '+tn+'/12';for(const n of[1,2,3,4])$('tr'+n).innerHTML=trophees(n)}
  const r1=+(gk('orbes2.best')||0),w1=gk('orbes2.win')==='1',r2=+(gk('orbes2.best2')||0),w2=gk('orbes2.win2')==='1',r3=+(gk('orbes2.best3')||0),w3=gk('orbes2.win3')==='1',r4=+(gk('orbes2.best4')||0),w4=gk('orbes2.win4')==='1';
- $('rec4').textContent=w3||L4?(w4?'Terminé ! ':'')+'50 vagues · record : '+(r4?'vague '+r4:'aucune partie')+' · Yokai surtout '+domEl(WAVES4)+' · des bassins d’eau entre les cratères pour Ama et Plouf':'Termine la montagne (vague 40) pour débloquer le volcan.';
- $('rec1').textContent=(w1?'Terminé ! ':'')+'30 vagues · record : '+(r1?'vague '+r1:'aucune partie')+' · Yokai surtout '+domEl(WAVES1);
- $('rec3').textContent=w2||L3?(w3?'Terminé ! ':'')+'40 vagues · 3 boss · record : '+(r3?'vague '+r3:'aucune partie')+' · Yokai surtout '+domEl(WAVES3):'Termine le port (vague 40) pour débloquer la montagne.';
- $('rec2').textContent=w1||L2?(w2?'Terminé ! ':'')+'40 vagues · 3 boss · record : '+(r2?'vague '+r2:'aucune partie')+' · Yokai surtout '+domEl(WAVES2):'Termine la prairie (vague 30) pour débloquer le port.';
+ $('rec4').textContent=w3||L4?'Yokai surtout '+domEl(WAVES4)+' · des bassins d’eau entre les cratères pour Ama et Plouf':'Termine la montagne pour débloquer le volcan.';
+ $('rec1').textContent='Yokai surtout '+domEl(WAVES1);
+ $('rec3').textContent=w2||L3?'Yokai surtout '+domEl(WAVES3):'Termine le port pour débloquer la montagne.';
+ $('rec2').textContent=w1||L2?'Yokai surtout '+domEl(WAVES2):'Termine la prairie pour débloquer le port.';
  const inGame=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free);
- const here=inGame?`<button class="main big" id="wc">Continuer (vague ${S.running?S.wave:S.wave+1})</button><button id="wn">Nouvelle partie</button>`:`<button class="main big" id="wn">Jouer</button>`;
- const lb=(n,lab,u)=>{if(LV===n)return here;const q=u&&readRun(n);return u?`<button class="main big" id="go${n}">${q?'Reprendre (vague '+(q.wave+1)+')':lab}</button>`:''};
- $('w1b').innerHTML=lb(1,'Aller à la prairie',1);$('w2b').innerHTML=lb(2,'Aller au port',w1);$('w3b').innerHTML=lb(3,'Aller à la montagne',w2);$('w4b').innerHTML=lb(4,'Aller au volcan',w3);
- if(inGame)$('wc').onclick=closeMenu;
- $('wn').onclick=()=>{const b=$('wn');if(inGame&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? La partie en cours sera effacée';return}restart();closeMenu()};
- for(const n of[1,2,3,4])if($('go'+n))$('go'+n).onclick=()=>sw(n);
+ const ouvert={1:1,2:w1||L2,3:w2||L3,4:w3||L4};
+ for(const n of[1,2,3,4]){$('w'+n+'b').innerHTML=ouvert[n]?`<button class="main big" id="go${n}">Jouer</button>`:'';if(ouvert[n])$('go'+n).onclick=()=>choixDif(n)}
  $('mBest').textContent='Bestiaire '+(S.seen||[]).filter(k=>BORDER.includes(k)).length+'/'+BORDER.length;
  $('mCol').textContent='Collection '+KEYS.filter(owned).length+'/'+KEYS.length;menuProg();
- ($('wc')||$('wn')).focus({preventScroll:true});
+ $('go'+LV).focus({preventScroll:true});
 }
 function closeMenu(){ui.menu=false;$('menu').hidden=true}
 $('menuBtn').onclick=openMenu;
 $('mBest').onclick=()=>{S.modal='best';showModal()};
 $('mStats').onclick=()=>{S.modal='stats';showModal()};$('mSave').onclick=()=>{S.modal='save';showModal()};$('mProf').textContent='👤 '+profCur();$('mProf').onclick=()=>{S.modal='prof';showModal()};
+$('mTro').onclick=()=>{S.modal='tro';showModal()};
 $('mCol').onclick=()=>{S.modal='col';showModal()};
 
-$('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Niveau, Orbes, gardiens et boss recrutés seront effacés. Clique encore pour confirmer.';return}try{['orbes2.prog','orbes2.intro','orbes2.warn1','orbes2.warn2','orbes2.warn3','orbes2.best3','orbes2.win3','orbes2.pw','orbes2.rec','orbes2.karotte','orbes2.best','orbes2.win','orbes2.best2','orbes2.win2','orbes2.seen','orbes2.best4','orbes2.win4','orbes2.warn4','orbes2.run1','orbes2.run2','orbes2.run3','orbes2.run4'].forEach(k=>localStorage.removeItem(k))}catch(e){}PROG.xp=0;PROG.orbs=0;PROG.unl=[];PROG.team=[];PROG.bb=[];S.recruited=[];S.seen=[];saveProg();b.dataset.ok='';b.textContent='Progression remise à zéro ✓';restart();renderShop();openMenu()};
+$('mReset').onclick=()=>{const b=$('mReset');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Niveau, Orbes, gardiens et boss recrutés seront effacés. Clique encore pour confirmer.';return}try{['orbes2.prog','orbes2.intro','orbes2.warn1','orbes2.warn2','orbes2.warn3','orbes2.best3','orbes2.win3','orbes2.pw','orbes2.rec','orbes2.karotte','orbes2.best','orbes2.win','orbes2.best2','orbes2.win2','orbes2.seen','orbes2.best4','orbes2.win4','orbes2.warn4','orbes2.run1','orbes2.run2','orbes2.run3','orbes2.run4','orbes2.dwin','orbes2.dif',...[1,2,3,4].flatMap(n=>[1,3].flatMap(d=>['orbes2.run'+n+'d'+d,'orbes2.best'+(n>1?n:'')+'d'+d]))].forEach(k=>localStorage.removeItem(k))}catch(e){}PROG.xp=0;PROG.orbs=0;PROG.unl=[];PROG.team=[];PROG.bb=[];S.recruited=[];S.seen=[];saveProg();b.dataset.ok='';b.textContent='Progression remise à zéro ✓';restart();renderShop();openMenu()};
 function menuProg(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.round(100*(PROG.xp-a)/(z-a));const el=$('mProg');if(el)el.innerHTML=`<b>Niveau ${L}</b> · ${Math.floor(PROG.xp-a)} / ${z-a} XP · <b>${PROG.orbs} Orbe${PROG.orbs>1?'s':''}</b>${PROG.orbs?' (à dépenser dans la Collection)':''}<div class="bar"><i style="width:${pc}%"></i></div>`;const tb=$('mTeam');if(tb)tb.textContent='Mon équipe ('+teamList().length+'/6)';const mc=$('mCol');if(mc)mc.textContent='Collection '+KEYS.filter(owned).length+'/'+KEYS.length}
 function start(d){
  if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;else loadRun();
