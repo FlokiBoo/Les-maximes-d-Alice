@@ -1,5 +1,5 @@
 // Attaques spéciales : il n'y en a pas au départ, c'est une fusion qui en donne une (demandé par Maxime le 23/12/2026).
-// 5 modèles, choisis par la première arme de la fusion ; la couleur et l'effet viennent de ses éléments. Avec plusieurs fusions, elles se lancent à tour de rôle.
+// 5 modèles, choisis par la première arme de la fusion ; la couleur et l'effet viennent de ses éléments. Chaque fusion a son bouton et sa recharge (HEROS.fusion).
 // Réglages : SPECIALES et ELEMENTS_SPE. coup = force d'un coup, en parts de la force de la fusion ; elle suit donc le niveau de la fusion.
 const SPECIALES = {
   tourbillon: { nom: 'Tourbillon', de: ['epee', 'haches', 'sabre', 'poignard', 'hache', 'boucliers'], duree: 2.6, pas: 0.2, coup: 1.5, rayon: 470, n: 10 },
@@ -19,15 +19,17 @@ const Speciale = (() => {
     const [a, b] = ARMES[k].de, m = Object.keys(SPECIALES).find(q => SPECIALES[q].de.includes(a)) || 'tourbillon', e = [elementDe(b), elementDe(a)].filter((x, i, T) => T.indexOf(x) === i), F = e.filter(x => x !== 'or'), E = F.length ? F : ['or'];
     return { k, m, E, c: ELEMENTS_SPE[E[0]].c, c2: ELEMENTS_SPE[E[1] || E[0]].c, clair: ELEMENTS_SPE[E[0]].clair, nom: `${SPECIALES[m].nom} ${ELEMENTS_SPE[E[0]].nom}` };
   }
-  const prete = () => { const F = fusionnees(); return F.length ? modele(F[tour % F.length]) : null; };
+  let charges = {}, enCours = null; // recharge de chaque fusion, de 0 à 100
+  const cache = {}, liste = () => fusionnees().slice(0, 9).map(k => { const q = cache[k] ||= modele(k); q.charge = charges[k] ?? 100; return q; }), famille = () => (enCours ? ARMES[ARMES[enCours].de[0]].famille : DEPARTS[monArme].famille);
+  const charger = n => { for (const k of fusionnees()) { const v = charges[k] ?? 100; if (v < 100 && (charges[k] = Math.min(100, v + n * talent('seveVite'))) >= 100) Son.jouer('pret'); } };
   // Un coup : dégâts, puis l'effet de chaque élément
   function toucher(m, q, part) {
-    if (m.mort || m.apparition > 0) return; source = 'ultime'; blesser(m, forceArme(q.k) * SPECIALES[q.m].coup * part, q.x, q.y, { recul: q.m === 'averse' ? 60 : 240 }); if (m.mort) return; const gros = m.c.boss;
-    for (const e of q.E) { source = 'ultime'; if (e === 'feu') enflammer(m, heros.attaque * forceArme(q.k) * 0.5); else if (e === 'givre') m.gel = Math.max(m.gel || 0, gros ? 0.8 : 2.2); else if (e === 'foudre') m.etourdi = Math.max(m.etourdi, gros ? 0.15 : 0.7); else if (e === 'nature') m.pris = Math.max(m.pris || 0, gros ? 0.2 : 1.2); }
+    if (m.mort || m.apparition > 0) return; enCours = q.k; source = 'speciale'; blesser(m, forceArme(q.k) * SPECIALES[q.m].coup * part, q.x, q.y, { recul: q.m === 'averse' ? 60 : 240 }); if (m.mort) return; const gros = m.c.boss;
+    for (const e of q.E) { source = 'speciale'; if (e === 'feu') enflammer(m, heros.attaque * forceArme(q.k) * 0.5); else if (e === 'givre') m.gel = Math.max(m.gel || 0, gros ? 0.8 : 2.2); else if (e === 'foudre') m.etourdi = Math.max(m.etourdi, gros ? 0.15 : 0.7); else if (e === 'nature') m.pris = Math.max(m.pris || 0, gros ? 0.2 : 1.2); }
   }
   const zoneTouchee = (q, x, y, r, part = 1) => { let n = 0; for (const m of [...monstres]) if (H(m.x - x, (m.y - y) * PERSPECTIVE) < r + m.r * 0.6) { toucher(m, q, part); n++; } casserAutour(x, y, r); return n; };
-  function lancer() {
-    const h = heros, q = prete(); if (!q) { annoncer('Attaque spéciale fermée', 2.2, 'Fusionne deux armes de niveau 5'); Son.jouer('gland'); return; } if (h.seve < 100) return; h.seve = 0; tour++; Object.assign(q, { x: h.x, y: h.y, t: 0, tic: 0, n: 0, r: (SPECIALES[q.m].rayon || 500) * ampleur() }); h.sort = 'chene'; h.tSort = 0; h.invul = 1.2;
+  function lancer(i) {
+    const h = heros, p = liste()[i]; if (!p || p.charge < 100) return; charges[p.k] = 0; const q = { ...p }; Object.assign(q, { x: h.x, y: h.y, t: 0, tic: 0, n: 0, r: (SPECIALES[q.m].rayon || 500) * ampleur() }); h.sort = 'chene'; h.tSort = 0; h.invul = 1.2;
     const c = viser(1000); if (q.m === 'averse' && c) { q.x = c.x; q.y = c.y; }
     if (q.m === 'chute') { const C = [...monstres].filter(m => !m.mort && dist(m, h) < 900).sort((a, b) => b.vieMax - a.vieMax || dist(a, h) - dist(b, h)), S = SPECIALES.chute; q.P = Array.from({ length: S.n }, (_, i) => { const m = i ? C[Math.floor(Math.random() * C.length)] : C[0], p = m ? { x: m.x + (i ? al(-60, 60) : 0), y: m.y + 10, r: 20, vole: true } : { x: h.x + al(-420, 420), y: h.y + al(-260, 260), r: 20, vole: true }; garder(p); p.t = -i * S.ecart; return p; }); }
     L.push(q); Fx.texte(q.nom, h.x, h.y - 250, { r: 50, c: `rgb(${q.clair})`, d: 1.2 }); Son.jouer('vague'); Fx.colonne(h.x, h.y, 110, 950, q.c, 0.9); Fx.braises(h.x, h.y, 90, 36, q.clair); Fx.flash(0.35, q.clair); Fx.onde(h.x, h.y, 300, q.c2, 0.5, 34); ralenti = 0.3;
@@ -58,8 +60,54 @@ const Speciale = (() => {
       if (q.m === 'tourbillon') for (let e = 0; e < 2; e++) { const n = e ? 6 : S.n, R = (q.R || q.r * 0.45) * (e ? 0.5 : 0.88), s = e ? -1 : 1; for (let i = 0; i < n; i++) { const b = i / n * TAU + s * q.t * 7.5; for (let j = 3; j > 0; j--) { const d = b - s * j * 0.13; g.globalCompositeOperation = 'lighter'; Fx.lueur(g, q.x + Math.cos(d) * R, q.y - 50 + Math.sin(d) * R / PERSPECTIVE, 60 - j * 8, i % 2 ? q.c : q.c2, 0.45 * a); g.globalCompositeOperation = 'source-over'; } objet(D[(i + e) % 2 && ARMES[ARMES[q.k].de[1]].objet ? 1 : 0], q.x + Math.cos(b) * R, q.y - 50 + Math.sin(b) * R / PERSPECTIVE, e ? 105 : 150, b + Math.PI / 2 + s * 0.6, q.c, a); } }
       if (q.m === 'averse') for (let i = 0; i < 34; i++) { const v = i * 0.618 % 1 + q.t * 2.3, u = v % 1, n = Math.floor(v), b = i * 2.4 + n * 1.7, d = Math.sqrt((i * 0.377 + n * 0.21) % 1) * q.r, X = q.x + Math.cos(b) * d, Y = q.y + Math.sin(b) * d / PERSPECTIVE, z = (1 - Math.min(1, u / 0.6)) * 900, f = u > 0.6 ? (1 - u) / 0.4 : 1; g.globalCompositeOperation = 'lighter'; if (u < 0.6) { g.globalAlpha = 0.5 * a; g.strokeStyle = `rgb(${i % 2 ? q.c : q.c2})`; g.lineWidth = 9; g.beginPath(); g.moveTo(X + z * 0.22, Y - z); g.lineTo(X + (z + 230) * 0.22, Y - z - 230); g.stroke(); } g.globalCompositeOperation = 'source-over'; objet(D[0], X + z * 0.22, Y - z - 20, 82, D[0] === img.i_arc ? 0 : temps * 9 + i, q.c, f * a); }
       if (q.m === 'chute') { const marteau = ARMES[q.k].de.includes('marteau'), im = marteau ? img.o_marteau : img.p_chene; for (const p of q.P) if (p.t > 0) { const k = Math.min(1, p.t / S.chute), z = (1 - k ** 3) * 1300, f = p.fait ? Math.max(0, 1 - (p.t - S.chute) / 0.5) : 1, h = marteau ? 360 : 430, w = h * im.width / im.height; g.globalCompositeOperation = 'lighter'; Fx.lueur(g, p.x, p.y - z - h * 0.4, 300, q.c, 0.75 * f); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(p.x, p.y - z); if (marteau) g.rotate(Math.PI + (1 - k) * 0.7); g.globalAlpha = f; g.drawImage(im, -w / 2, marteau ? -h * 0.12 : -h * 0.95, w, h); g.restore(); g.globalAlpha = 1; } } }
-    const h = heros; if (etat === 'jeu' && !h.mort && h.seve >= 100 && prete()) touche(h.x, h.y - 235 - 7 * Math.sin(temps * 6), prete()); // la touche à presser flotte au-dessus du chat
   }
-  function touche(x, y, q) { const t = tactile ? 'U' : manette ? '◯' : 'J'; g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, 80, q.c, 0.75); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#2b1a0c'; bande(x - 27, y - 27, 54, 56, 14); g.fillStyle = '#fff6dc'; bande(x - 22, y - 23, 44, 42, 10); ecrire(t, x, y - 1, 32, '#ffd23f'); }
-  return { lancer, maj, sol, dessus, prete, modele, vider() { L = []; tour = 0; }, effacer() { L = []; }, montrer(k) { tour = fusionnees().indexOf(k); heros.seve = 100; }, dessinBouton(a) { if (a !== 'chene') return DEPARTS[monArme].dessins[a]; const q = prete(); return q ? [ARMES[q.k].img, 1.5] : null; } };
+  return { lancer, maj, sol, dessus, liste, charger, famille, modele, vider() { L = []; charges = {}; enCours = null; }, effacer() { L = []; }, montrer(k) { charges[k] = 100; } };
+})();
+
+// ================= Ultimes de classe =================
+// Prêts dès le début de la partie, touche U (J au clavier, rond à la manette). Leur force suit la meilleure arme du chat. Réglages : ULTIMES.
+const ULTIMES = {
+  maillet: { duree: 1.35, saut: 0.42, vagues: [[0.42, 400], [0.72, 580], [1.02, 760]], coup: 6, c: '255,130,40', clair: '255,225,150' },
+  arc: { n: 14, pas: 0.09, rayon: 120, portee: 1000, coup: 9, c: '110,220,255', clair: '235,250,255' },
+  baton: { duree: 2.8, pas: 0.12, coup: 1.5, portee: 880, large: 70, tour: 1.9, c: ['255,120,200', '90,235,220', '255,214,90'], clair: '255,255,255' },
+};
+const Ultime = (() => {
+  let q = null; const force = () => Math.max(...Object.keys(armes).map(forceArme)), achete = () => (typeof Boutique === 'undefined' ? null : Boutique.ultime());
+  const toucher = (m, coup, recul, etourdit) => { source = 'ultime'; blesser(m, force() * coup, heros.x, heros.y, { recul, etourdit }); };
+  const autour = (x, y, r) => [...monstres].filter(m => !m.mort && m.apparition <= 0 && H(m.x - x, (m.y - y) * PERSPECTIVE) < r + m.r * 0.6);
+  function lancer() {
+    const h = heros; if (h.seve < 100) return; h.seve = 0; if (typeof Boutique !== 'undefined' && Boutique.lancer()) return;
+    const S = ULTIMES[monArme], c = [S.c].flat()[0]; q = { a: monArme, t: 0, tic: 0, n: 0, x: h.x, y: h.y, P: [] }; h.sort = 'chene'; h.tSort = 0; h.invul = 1.5; ralenti = 0.25;
+    Fx.texte(DEPARTS[monArme].ultime.nom, h.x, h.y - 250, { r: 46, c: `rgb(${S.clair})`, d: 1.2, vx: 0 }); Son.jouer('vague'); Fx.flash(0.3, S.clair); Fx.colonne(h.x, h.y, 110, 900, c, 0.8); Fx.onde(h.x, h.y, 260, c, 0.45, 30);
+    if (monArme === 'arc') { const C = autour(h.x, h.y, S.portee).sort((a, b) => b.vieMax - a.vieMax || dist(a, h) - dist(b, h)); q.C = Array.from({ length: S.n }, (_, i) => C[i % Math.max(1, C.length)]).filter(Boolean); }
+  }
+  const MAJ = {
+    maillet(S) { // saut, puis trois ondes de choc
+      const h = heros; if (q.t < S.saut) { h.vz = 0; h.z = Math.sin(q.t / S.saut * Math.PI) * 330; h.invul = 1; } const V = S.vagues[q.n];
+      if (V && q.t >= V[0]) { if (!q.n) { h.z = 0; Fx.fissure(h.x, h.y, 420, S.c); Fx.cailloux(h.x, h.y, 26, 720); arret = 0.07; } q.n++; const r = V[1] * ampleur(); for (const m of autour(h.x, h.y, r)) toucher(m, S.coup, 900, 1.4); casserAutour(h.x, h.y, r); Fx.onde(h.x, h.y, r, S.c, 0.5, 60); Fx.onde(h.x, h.y, r * 0.8, S.clair, 0.4, 24); Fx.boule(h.x, h.y, 20, r * 0.4, S.clair, 0.22); Fx.fumee(h.x, h.y, 14, '205,180,130', 60, r); Fx.secouer(24); Son.jouer('gros'); }
+      return q.t > S.duree;
+    },
+    arc(S) { // une ombre saute d'ennemi en ennemi et les tranche
+      heros.invul = Math.max(heros.invul, 0.25);
+      while (q.tic <= 0 && q.n < q.C.length) { q.tic += S.pas; const m = q.C[q.n++], d = q.P[q.P.length - 1] || heros; if (m.mort && autour(m.x, m.y, 200).length === 0) continue; q.P.push({ x: m.x, y: m.y, t: 0, s: m.x < d.x ? -1 : 1 }); for (const o of autour(m.x, m.y, S.rayon * ampleur())) toucher(o, S.coup, 120, 0.6); casserAutour(m.x, m.y, S.rayon); for (const s of [-1, 1]) Fx.entaille(m.x, m.y, m.h * 0.4, 230, s * 0.7 + al(-0.2, 0.2), S.c, 0.26); Fx.foudre(d.x, d.y - 60, m.x, m.y - 60, S.clair, 0.16); Fx.etincelles(m.x, m.y, 50, 12, S.clair, 520); Fx.secouer(7); Son.jouer('coup'); }
+      for (const p of q.P) p.t += q.dt; return q.n >= q.C.length && q.t > q.C.length * S.pas + 0.4;
+    },
+    baton(S) { // trois rayons qui balaient tout autour
+      const h = heros, ouvre = Math.min(1, q.t / 0.3); q.angle = -Math.PI / 2 + q.t * S.tour; q.l = S.portee * ampleur() * ouvre;
+      if (q.tic <= 0) { q.tic += S.pas; for (const m of autour(h.x, h.y, q.l)) { const x = m.x - h.x, y = (m.y - h.y) * PERSPECTIVE; for (let i = 0; i < 3; i++) { const a = q.angle + i * TAU / 3, u = Math.cos(a), v = Math.sin(a); if (x * u + y * v > 0 && Math.abs(x * v - y * u) < S.large * ampleur() + m.r) { toucher(m, S.coup, 60); break; } } } for (let i = 0; i < 3; i++) { const a = q.angle + i * TAU / 3, d = al(120, q.l); Fx.braises(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d / PERSPECTIVE, 50, 3, S.c[i]); casserAutour(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d / PERSPECTIVE, 70); } if (q.n++ % 3 === 0) { Son.jouer('cristal'); Fx.secouer(5); } }
+      return q.t > S.duree;
+    },
+  };
+  function maj(dt) { if (!q) return; q.dt = dt; q.t += dt; q.tic -= dt; if (MAJ[q.a](ULTIMES[q.a])) q = null; }
+  function sol() {
+    if (!q || q.a !== 'baton' || !q.l) return; const S = ULTIMES.baton, h = heros, a = Math.min(1, q.t / 0.2, Math.max(0, S.duree - q.t) / 0.35), l = S.large * ampleur(); g.save(); g.translate(h.x, h.y); g.scale(1, 1 / PERSPECTIVE); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { g.save(); g.rotate(q.angle + i * TAU / 3); for (const [k, o, c] of [[1.5, 0.28, S.c[i]], [0.9, 0.5, S.c[i]], [0.35, 0.8, S.clair]]) { const d = g.createLinearGradient(0, 0, q.l, 0); d.addColorStop(0, `rgba(${c},${o * a})`); d.addColorStop(0.75, `rgba(${c},${o * a * 0.7})`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.moveTo(0, -l * k * 0.3); g.lineTo(q.l, -l * k); g.lineTo(q.l, l * k); g.lineTo(0, l * k * 0.3); g.fill(); } g.restore(); }
+    g.restore(); g.globalCompositeOperation = 'lighter'; Fx.lueur(g, h.x, h.y - 50, 260, '255,240,220', 0.6 * a); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  function dessus() {
+    if (!q) return; const h = heros;
+    if (q.a === 'maillet') { const S = ULTIMES.maillet, k = q.t / S.saut, im = img.i_hache, H1 = 330, w = H1 * im.width / im.height, a = k < 1 ? Math.min(1, q.t / 0.1) : Math.max(0, 1 - (q.t - S.saut) / 0.35); if (a > 0) { const y = h.y - h.z - 150 * (k < 1 ? 1 : 0.4); g.globalCompositeOperation = 'lighter'; Fx.lueur(g, h.x, y, 300, S.c, 0.7 * a); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(h.x, y); g.rotate(Math.min(1, k) * TAU * 1.5); g.globalAlpha = a; g.drawImage(im, -w / 2, -H1 / 2, w, H1); g.restore(); g.globalAlpha = 1; } }
+    if (q.a === 'arc') { const im = blanc.c_saut || img.c_saut, H1 = 190, w = H1 * im.width / im.height; for (const p of q.P) { const a = 1 - p.t / 0.45; if (a <= 0) continue; g.globalCompositeOperation = 'lighter'; Fx.lueur(g, p.x, p.y - 70, 150, ULTIMES.arc.c, 0.7 * a); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(p.x - p.s * 40, p.y); g.scale(p.s, 1); g.globalAlpha = 0.75 * a; g.drawImage(img.c_saut, -w / 2, -H1, w, H1); g.restore(); g.globalAlpha = 1; } }
+  }
+  return { lancer, maj, sol, dessus, vider() { q = null; }, effacer() { q = null; }, nom: () => (achete() || DEPARTS[monArme].ultime).nom, dessinBouton() { const a = achete(); return a ? [a.img, a.taille || 1.6] : DEPARTS[monArme].dessins.chene; } };
 })();

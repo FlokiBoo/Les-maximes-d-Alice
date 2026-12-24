@@ -15,7 +15,7 @@ const modeTactile = v => { if (v === tactile) return; tactile = v; document.body
 document.body.classList.toggle('tactile', tactile);
 
 function nouveauHeros() {
-  return { x: 0, y: 0, dos: false, vieMax: HEROS.vie, attaque: HEROS.attaque, critique: HEROS.critique, z: 0, vz: 0, vx: 0, vy: 0, dir: 1, angle: 0, allure: 1, vie: HEROS.vie, vieVue: HEROS.vie, seve: 0, r: 34,
+  return { x: 0, y: 0, dos: false, vieMax: HEROS.vie, attaque: HEROS.attaque, critique: HEROS.critique, z: 0, vz: 0, vx: 0, vy: 0, dir: 1, angle: 0, allure: 1, vie: HEROS.vie, vieVue: HEROS.vie, seve: 100, r: 34,
     roule: 0, cdRoule: 0, dr: [1, 0], invul: 0, mal: 0, marche: 0, sort: null, bouclier: false, percutes: new Set(), geste: null, tGeste: 0, pose: 'h_idle', poseT: 0, trace: 0, mort: false, cri: 0 };
 }
 
@@ -23,8 +23,10 @@ function nouveauHeros() {
 const touches = {}, voulu = {};
 let souris = null, manette = null, avantBoutons = [], stick = [0, 0], doigt = null;
 const LIENS = { KeyP: 'chene', KeyI: 'roulade', Space: 'roulade', ShiftLeft: 'roulade', ShiftRight: 'roulade', KeyJ: 'chene', KeyK: 'chene', KeyL: 'chene', KeyO: 'chene' };
-const BOUTONS = { 0: 'roulade', 2: 'chene', 3: 'chene', 1: 'chene', 5: 'chene', 6: 'roulade', 7: 'chene', 4: 'roulade' };
-const demander = a => { voulu[a] = a === 'chene' ? 0.45 : 0.18; }; // une touche pressée un peu tôt est gardée en mémoire
+const BOUTONS = { 0: 'roulade', 1: 'chene', 6: 'roulade', 2: 'fusion0', 3: 'fusion1', 5: 'fusion2', 7: 'fusion3', 4: 'fusion4', 12: 'fusion5', 15: 'fusion6', 13: 'fusion7', 14: 'fusion8' };
+const TOUCHES_FUSION = ['□', '△', 'R1', 'R2', 'L1', '↑', '→', '↓', '←']; // à la manette ; au clavier, 1 à 9
+for (let i = 0; i < 9; i++) LIENS['Digit' + (i + 1)] = LIENS['Numpad' + (i + 1)] = 'fusion' + i;
+const demander = a => { voulu[a] = a === 'roulade' ? 0.18 : 0.45; }; // une touche pressée un peu tôt est gardée en mémoire
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey) return;
   modeTactile(false);
@@ -201,7 +203,7 @@ function majHeros(dt) {
     if (dx || dy) { h.angle = Math.atan2(dy, dx); if (Math.abs(dx) > 0.15) h.dir = dx < 0 ? -1 : 1; const a = Math.floor(h.marche) % 6; h.marche += dt * 15 * H(dx, dy); const b = Math.floor(h.marche) % 6; h.pose = 'r' + (b + 1); if (a !== b && (b === 0 || b === 3)) Fx.fumee(h.x, h.y, 2, '205,190,140', 16, 50); }
     else { h.pose = h.cri > 0 ? 'a_cri' : 'h_idle'; h.marche = 0; }
   }
-  if (!h.sort && h.roule <= 0 && veut('chene')) { pris('chene'); Speciale.lancer(); }
+  if (!h.sort && h.roule <= 0) { if (veut('chene')) { pris('chene'); Ultime.lancer(); } else for (let i = 0; i < 9; i++) if (veut('fusion' + i)) { pris('fusion' + i); Speciale.lancer(i); break; } }
   if (h.tGeste > 0 && !h.sort && h.roule <= 0) h.pose = h.geste;
   h.dos = Math.sin(h.angle) < -0.3;
   h.x += vx * dt; h.y += vy * dt; garder(h);
@@ -443,36 +445,29 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 // Clavier et manette : orbes de vie et de Sève, puis la roulade et l'ultime avec leur touche
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
-  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', !Speciale.prete() ? 'Fusion' : h.seve >= 100 ? 'Prête' : resteSeve() + ' s', h.seve >= 100);
-  const S = [['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]];
-  const etroit = L < 620, c = (etroit ? 30 : 36) * u * (etroit ? 1.25 : 1), pas = c * 2 + 11 * u; let x = etroit ? L - c - 16 : L - 2 * r - 44 * u - c, y = etroit ? yb - r - c - 26 : B - c - 32 * u, n = 0;
-  for (const [a, t, m, k] of [...S].reverse()) {
-    cases.push({ a, x, y, r: c }); const pret = k <= 0; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, c + 5 * u, 0, TAU); g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = pret ? '#ffd23f' : '#8f6a35'; g.beginPath(); g.arc(x, y, c + 3.5 * u, 0, TAU); g.stroke();
-    g.save(); g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const fond = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1), T = TEINTES[a]; fond.addColorStop(0, T[0]); fond.addColorStop(1, T[1]); g.fillStyle = fond; g.fillRect(x - c, y - c, c * 2, c * 2);
-    const I = Speciale.dessinBouton(a); if (I) { const im = img[I[0]], hh = c * I[1], w = hh * im.width / im.height; g.drawImage(im, x - w / 2, y - hh / 2, w, hh); }
-    if (!pret) { g.fillStyle = 'rgba(25,15,5,.68)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
-    if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 1.9, '255,214,70', 0.4 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-    if (a === 'chene') { if (!Speciale.prete()) cadenas(x, y, c); else if (!pret) ecrire(String(resteSeve()), x, y + 1, c * 0.95); }
-    ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u);
-    n++; if (etroit && n === 2) { x = L - c - 16; y -= pas; } else x -= pas;
+  orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'Prête' : Math.ceil((100 - h.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01) + ' s', h.seve >= 100);
+  const S = [...Speciale.liste().map((q, i) => ['fusion' + i, String(i + 1), TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
+  let x = etroit ? L - 52 : L - 2 * r - 44 * u, y = etroit ? yb - r - 70 : 0;
+  for (const [a, t, m, k] of [...S].reverse()) { // de droite à gauche : l'ultime près de l'orbe, la roulade, puis une attaque par fusion
+    const c = (a[0] === 'f' ? 28 : 36) * u * (etroit ? 1.1 : 1); if (!etroit) y = B - 68 * u; else if (x - c < 180) { x = L - 52; y -= 90 * u; } x -= c;
+    boutonRond(a, null, x, y, c, k); ecrire(ph ? m : t, x, y + c + 7 * u, 17 * u); x -= c + 11 * u;
   }
 }
-// Un bouton rond : fond, dessin, recharge qui se vide en tournant
+// Un bouton rond : fond, dessin, recharge qui se vide en tournant, puis les secondes qui restent
 const TEINTES = { chene: ['#fff3a8', '#5f9c22'], roulade: ['#dff4ff', '#4c8fb0'] };
-function boutonTactile(a, lettre, x, y, c, k) {
-  const pret = k <= 0, tenu = Object.values(appuis).includes(a), I = Speciale.dessinBouton(a), im = I && img[I[0]], h = I ? c * I[1] : 0, w = I ? h * im.width / im.height : 0; if (tenu) c *= 0.93;
+function boutonRond(a, lettre, x, y, c, k) {
+  cases.push({ a, x, y, r: c }); const f = a[0] === 'f' ? Speciale.liste()[+a.slice(6)] : null, pret = k <= 0, tenu = Object.values(appuis).includes(a), I = f ? [ARMES[f.k].img, 1.5] : a === 'chene' ? Ultime.dessinBouton() : DEPARTS[monArme].dessins[a], im = I && img[I[0]], h = I ? c * I[1] : 0, w = I ? h * im.width / im.height : 0, T = f ? [`rgb(${f.clair})`, `rgb(${f.c})`] : TEINTES[a]; if (tenu) c *= 0.93;
   g.save(); g.globalAlpha = 0.92; g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, y, c + 5, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = pret ? '#ffd23f' : '#8f6a35'; g.beginPath(); g.arc(x, y, c + 3.5, 0, TAU); g.stroke();
-  g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const f = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); f.addColorStop(0, TEINTES[a][0]); f.addColorStop(1, TEINTES[a][1]); g.fillStyle = f; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = 0.6; if (im) g.drawImage(im, x - w / 2, y - h / 2, w, h); g.globalAlpha = 1;
+  g.beginPath(); g.arc(x, y, c, 0, TAU); g.clip(); const d = g.createRadialGradient(x, y - c * 0.3, 0, x, y, c * 1.1); d.addColorStop(0, T[0]); d.addColorStop(1, T[1]); g.fillStyle = d; g.fillRect(x - c, y - c, c * 2, c * 2); g.globalAlpha = lettre ? 0.6 : 1; if (im) g.drawImage(im, x - w / 2, y - h / 2, w, h); const im2 = f && img[ARMES[f.k].img2]; if (im2) { const z = c * 0.95 / Math.max(im2.width, im2.height); g.drawImage(im2, x - c * 0.85, y - c * 0.85, im2.width * z, im2.height * z); } g.globalAlpha = 1;
   if (!pret) { g.fillStyle = 'rgba(25,15,5,.66)'; g.beginPath(); g.moveTo(x, y); g.arc(x, y, c * 1.1, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, k)); g.fill(); } g.restore();
-  if (a === 'chene' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 2, '255,214,70', 0.45 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-  if (a === 'chene' && !Speciale.prete()) { cadenas(x, y, c); ecrire('Fusion', x, y + c * 0.62, c * 0.4, '#ffe9a6'); } else ecrire(a === 'chene' && !pret ? String(resteSeve()) : lettre, x, y + 1, c * 0.95, pret ? '#fff' : '#ffe9a6'); cases.push({ a, x, y, r: c });
-}
-function cadenas(x, y, c) { // pas encore d'attaque spéciale : il faut une fusion
-  const l = c * 0.62, h = c * 0.48, Y = y - c * 0.12; g.lineWidth = c * 0.12; g.strokeStyle = '#fff6dc'; g.beginPath(); g.arc(x, Y, l * 0.3, Math.PI, 0); g.stroke(); g.fillStyle = '#ffd23f'; bande(x - l / 2, Y, l, h, c * 0.1); g.fillStyle = '#5a3715'; g.beginPath(); g.arc(x, Y + h * 0.5, c * 0.08, 0, TAU); g.fill();
+  if (a !== 'roulade' && pret) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, x, y, c * 1.9, f ? f.c : '255,214,70', 0.45 + 0.3 * Math.sin(temps * 9)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  const reste = a !== 'roulade' && !pret; if (reste || lettre) ecrire(reste ? String(Math.ceil(k * (f ? HEROS.fusion : HEROS.seve) / talent('seveVite') - 0.01)) : lettre, x, y + 1, c * 0.95, pret ? '#fff' : '#ffe9a6');
 }
 function commandesTactiles(L, B) {
   const t = borne(Math.min(L, B) / 390, 0.88, 1.35), h = heros, r = 46 * t, x = L - 22 - r, y = B - 24 - r, d = 106 * t, p = 40 * t;
-  boutonTactile('roulade', 'R', x, y, r, h.cdRoule / HEROS.roulade.recharge); boutonTactile('chene', 'U', x - d, y + r - p, p, 1 - h.seve / 100);
+  // Les fusions, plus petites, en arc autour de la roulade : 3 sur le premier arc, 4 sur le deuxième, 2 au-dessus
+  Speciale.liste().forEach((q, i) => { const n = i < 3 ? 0 : i < 7 ? 1 : 2, m = i - [0, 3, 7][n], b = [[2.5, 2.02, 1.54], [2.6, 2.23, 1.86, 1.49], [1.77, 1.5]][n][m], D = (110 + 60 * n) * t; boutonRond('fusion' + i, null, x + Math.cos(b) * D, y - Math.sin(b) * D, 24 * t, 1 - q.charge / 100); });
+  boutonRond('roulade', 'R', x, y, r, h.cdRoule / HEROS.roulade.recharge); boutonRond('chene', 'U', x - d, y + r - p, p, 1 - h.seve / 100);
   // Analogue : visible au repos, il se place sous le pouce dès qu'on touche la moitié gauche
   const R = 60 * t, X = doigt ? doigt.x : 26 + R, Y = doigt ? doigt.y : B - 28 - R, n = doigt ? Math.min(1, R * 0.75 / Math.max(1, H(doigt.dx, doigt.dy))) : 0;
   g.globalAlpha = doigt ? 0.5 : 0.36; g.fillStyle = '#2b1a0c'; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill(); g.globalAlpha = doigt ? 0.95 : 0.7; g.lineWidth = 3; g.strokeStyle = '#fff6dc'; g.stroke();
@@ -509,7 +504,7 @@ function avancer(dtReel) {
   if (passage) { avancerPassage(dtReel); return; }
   if (etat !== 'jeu') { Fx.avancer(dtReel); majButins(dtReel); return; }
   if (heros.mort && (heros.tMort -= dtReel) <= 0) { finir(); return; } // compté ici et non par une minuterie : une pause ou un choix pendant la chute ne bloque plus la fin
-  const plein = heros.seve >= 100; chargerSeve(100 / HEROS.seve * dtReel); if (!plein && heros.seve >= 100) { Son.jouer('pret'); Fx.onde(heros.x, heros.y, 160); } // en vraies secondes, même entre deux manches
+  const plein = heros.seve >= 100; chargerSeve(100 / HEROS.seve * dtReel); Speciale.charger(100 / HEROS.fusion * dtReel); if (!plein && heros.seve >= 100) { Son.jouer('pret'); Fx.onde(heros.x, heros.y, 160); } // en vraies secondes, même entre deux manches
   if (arret > 0) { arret -= dtReel; Fx.avancer(dtReel * 0.25); return; } // arrêt sur image très court quand un coup porte
   let dt = dtReel; if (ralenti > 0) { ralenti -= dtReel; dt *= 0.35; }
   if (!heros.mort) chrono += dt; majArmes(dt); majProgression(dt);
