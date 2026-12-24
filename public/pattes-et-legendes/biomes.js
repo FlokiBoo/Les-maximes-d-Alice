@@ -80,12 +80,18 @@ Object.assign(MONSTRES, {
 Object.assign(MONSTRES.momie, { img: ['f_momie'], pose: 'f_momie2' });
 Object.assign(MONSTRES.sphinx, { img: ['f_sphinx'], pose: 'f_sphinx2' });
 Object.assign(NOMS, { medjed: 'Medjed', ouchebti: 'Ouchebti', ba: 'Oiseau bâ', canope: 'Vase canope', serpopard: 'Serpopard', ammit: 'Ammit' });
-// Monstres communs à toutes les cartes : même type et mêmes forces, seuls l'image et le nom changent selon le biome
-const TENUES = { desert: {
+Object.assign(MONSTRES.boss, { img: ['f_ogre'], pose: 'f_ogre2', h: 440, nom: 'Ogre de sept lieues' }); AUTRES_IMAGES.push('f_ogre', 'f_ogre2');
+// Monstres habillés selon la carte : même type et mêmes forces, seuls l'image et le nom changent selon le biome
+const TENUES = { clairiere: { // contes de France : tous les monstres de la carte gardent leur type
+  papier: { img: ['f_lutin'], pose: 'f_lutin2', h: 116, nom: 'Lutin' }, gobelet: { img: ['f_korrigan'], pose: 'f_korrigan2', h: 114, nom: 'Korrigan' }, canette: { img: ['f_follet'], pose: 'f_follet2', h: 112, nom: 'Feu follet' },
+  capsule: { img: ['f_cocadrille'], pose: 'f_cocadrille2', h: 96, nom: 'Cocadrille' },
+  pile: { img: ['f_mallet'], pose: 'f_mallet2', h: 158, nom: 'Cheval Mallet' }, panier: { img: ['f_tarasque'], pose: 'f_tarasque2', h: 152, nom: 'Tarasque' }, fantome: { img: ['f_gargouille'], pose: 'f_gargouille2', h: 172, nom: 'Gargouille' },
+  neonterne: { img: ['f_menhir'], nom: 'Menhir guérisseur' }, cartox: { img: ['f_armure'], pose: 'f_armure2', nom: 'Armure enchantée' }, ferraille: { img: ['f_geant'], pose: 'f_geant2', nom: 'Géant de Carnac' },
+}, desert: {
   capsule: { img: ['f_amulette'], pose: 'f_amulette2', nom: 'Scarabée ailé' }, neonterne: { img: ['f_stele'], nom: 'Stèle guérisseuse' },
   cartox: { img: ['f_statue'], pose: 'f_statue2', nom: 'Statue du ka' }, ferraille: { img: ['f_colosse'], pose: 'f_colosse2', nom: 'Colosse de Memnon' },
 } };
-const COMMUNS = Object.fromEntries(['capsule', 'neonterne', 'cartox', 'ferraille'].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
+const COMMUNS = Object.fromEntries([...new Set(Object.values(TENUES).flatMap(Object.keys))].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
 function habillerBiome(n) {
   const T = TENUES[ARENES[n % ARENES.length].biome] || {};
   for (const k in COMMUNS) { MONSTRES[k] = { ...COMMUNS[k], ...T[k] }; if (T[k]) NOMS[k] = T[k].nom; else if (NOMS_COMMUNS[k]) NOMS[k] = NOMS_COMMUNS[k]; else delete NOMS[k]; }
