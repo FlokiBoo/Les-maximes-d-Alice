@@ -23,7 +23,7 @@ const Decouverte = (() => {
   const BULLES = {
     bouger: { quand: () => true, fait: () => marche > 0.9, reste: 60, texte: () => ['Tes armes attaquent toutes seules.', touche('Pose ton pouce à gauche et déplace-toi.', 'Déplace-toi avec Z Q S D ou les flèches.', 'Déplace-toi avec le stick gauche.')] },
     fruit: { quand: () => heros.vie < heros.vieMax * 0.7 && butins.some(b => b.k === 'soin'), fait: () => heros.vie > heros.vieMax * 0.9, reste: 6, texte: () => ['Tu es blessé.', 'Ramasse un fruit rose pour te soigner.'] },
-    roulade: { bouton: 'roulade', quand: () => vu.bouger && zones.some(z => z.proprio && dist(z, heros) < 420), fait: () => heros.roule > 0, reste: 9, texte: () => ['Rouge au sol = danger.', `Sors de là, ou roule à travers : ${touche('R', 'I ou Espace', '✕')}.`] },
+    roulade: { bouton: 'roulade', quand: () => vu.bouger && zones.some(z => z.proprio && dist(z, heros) < 420), fait: () => heros.roule > 0, reste: 9, texte: () => ['Rouge au sol = danger.', `Sors de là, ou ${monArme === 'hibou' ? 'envole-toi' : 'roule à travers'} : ${touche('R', 'I ou Espace', '✕')}.`] },
     ultime: { bouton: 'chene', quand: () => vu.roulade && autour(520) >= 5, fait: () => heros.seve < 50, reste: 12, texte: () => [`Ton ultime est prêt : ${Ultime.nom()}.`, `Lance-le au milieu de la horde : ${touche('U', 'J ou clic', '◯')}.`] },
     chaine: { quand: () => rangChaine() > 0, fait: () => false, reste: 6, texte: () => ['La chaîne monte à chaque coup donné.', 'Tu frappes plus fort. Un gros coup reçu la casse.'] },
   };

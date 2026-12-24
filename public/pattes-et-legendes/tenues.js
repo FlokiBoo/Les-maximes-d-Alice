@@ -6,7 +6,7 @@ const POSES_TENUES = { // poses de chaque personnage ; pour un nouveau personnag
   arc: 'c_idle c1 c2 c3 c4 c5 c6 c_vise c_tir c_saut c_cri c_roll e_idle e1 e2 e3 e_vise e_tir'.split(' '),
   baton: 'f_idle f1 f2 f3 f4 f5 f6 f_vise f_tir f_saut f_cri f_roll q_idle q1 q2 q3 q_vise q_tir'.split(' '),
 };
-const COSTUMES = { clairiere: ['maillet', 'arc', 'baton'], desert: ['maillet', 'arc', 'baton'] }; // biome -> personnages qui y ont une tenue
+const COSTUMES = { clairiere: ['maillet', 'arc', 'baton'], forge: ['maillet', 'arc', 'baton'], desert: ['maillet', 'arc', 'baton'] }; // biome -> personnages qui y ont une tenue
 
 const Tenues = (() => {
   const pretes = {}, enRoute = {}; let voulu = '', mises = {}; // pretes : tenue -> pose -> [dessin, version blanche] ; mises : pose -> [avant, pendant]

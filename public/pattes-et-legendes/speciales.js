@@ -3,7 +3,7 @@
 // Réglages : SPECIALES et ELEMENTS_SPE. coup = force d'un coup, en parts de la force de la fusion ; elle suit donc le niveau de la fusion.
 const SPECIALES = {
   tourbillon: { nom: 'Tourbillon', de: ['epee', 'haches', 'sabre', 'poignard', 'hache', 'boucliers'], duree: 2.6, pas: 0.2, coup: 1.5, rayon: 470, n: 10 },
-  averse: { nom: 'Averse', de: ['arc', 'shuriken', 'boomerang', 'feuilles'], duree: 2.8, pas: 0.2, coup: 1.6, rayon: 400 },
+  averse: { nom: 'Averse', de: ['arc', 'plumes', 'shuriken', 'boomerang', 'feuilles'], duree: 2.8, pas: 0.2, coup: 1.6, rayon: 400 },
   chute: { nom: 'Chute géante', de: ['marteau', 'souche', 'racines', 'chene'], n: 5, ecart: 0.24, chute: 0.55, coup: 7, rayon: 330 },
   tempete: { nom: 'Tempête', de: ['foudre', 'eclairs', 'baguette'], duree: 2.4, pas: 0.08, coup: 4.2, portee: 1100 },
   eclosion: { nom: 'Éclosion', de: ['feu', 'glace', 'cristaux', 'eau'], vagues: [[0.4, 400], [0.95, 550], [1.5, 720]], duree: 2.1, coup: 6.5 },
@@ -70,6 +70,7 @@ const ULTIMES = {
   maillet: { duree: 1.35, saut: 0.42, vagues: [[0.42, 400], [0.72, 580], [1.02, 760]], coup: 6, c: '255,130,40', clair: '255,225,150' },
   arc: { n: 14, pas: 0.09, rayon: 120, portee: 1000, coup: 9, c: '110,220,255', clair: '235,250,255' },
   baton: { duree: 2.8, pas: 0.12, coup: 1.5, portee: 880, large: 70, tour: 1.9, c: ['255,120,200', '90,235,220', '255,214,90'], clair: '255,255,255' },
+  hibou: { duree: 2.6, pas: 0.2, coup: 1.7, rayon: 440, fin: 4, c: '90,140,255', clair: '225,238,255' },
 };
 const Ultime = (() => {
   let q = null; const force = () => Math.max(...Object.keys(armes).map(forceArme)), achete = () => (typeof Boutique === 'undefined' ? null : Boutique.ultime());
@@ -98,6 +99,7 @@ const Ultime = (() => {
       return q.t > S.duree;
     },
   };
+  MAJ.hibou = S => Hibou.tempete(S, q, toucher, autour);
   function maj(dt) { if (!q) return; q.dt = dt; q.t += dt; q.tic -= dt; if (MAJ[q.a](ULTIMES[q.a])) q = null; }
   function sol() {
     if (!q || q.a !== 'baton' || !q.l) return; const S = ULTIMES.baton, h = heros, a = Math.min(1, q.t / 0.2, Math.max(0, S.duree - q.t) / 0.35), l = S.large * ampleur(); g.save(); g.translate(h.x, h.y); g.scale(1, 1 / PERSPECTIVE); g.globalCompositeOperation = 'lighter';
@@ -106,6 +108,7 @@ const Ultime = (() => {
   }
   function dessus() {
     if (!q) return; const h = heros;
+    if (q.a === 'hibou') Hibou.dessinerTempete(ULTIMES.hibou, q);
     if (q.a === 'maillet') { const S = ULTIMES.maillet, k = q.t / S.saut, im = img.i_hache, H1 = 330, w = H1 * im.width / im.height, a = k < 1 ? Math.min(1, q.t / 0.1) : Math.max(0, 1 - (q.t - S.saut) / 0.35); if (a > 0) { const y = h.y - h.z - 150 * (k < 1 ? 1 : 0.4); g.globalCompositeOperation = 'lighter'; Fx.lueur(g, h.x, y, 300, S.c, 0.7 * a); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(h.x, y); g.rotate(Math.min(1, k) * TAU * 1.5); g.globalAlpha = a; g.drawImage(im, -w / 2, -H1 / 2, w, H1); g.restore(); g.globalAlpha = 1; } }
     if (q.a === 'arc') { const im = blanc.c_saut || img.c_saut, H1 = 190, w = H1 * im.width / im.height; for (const p of q.P) { const a = 1 - p.t / 0.45; if (a <= 0) continue; g.globalCompositeOperation = 'lighter'; Fx.lueur(g, p.x, p.y - 70, 150, ULTIMES.arc.c, 0.7 * a); g.globalCompositeOperation = 'source-over'; g.save(); g.translate(p.x - p.s * 40, p.y); g.scale(p.s, 1); g.globalAlpha = 0.75 * a; g.drawImage(img.c_saut, -w / 2, -H1, w, H1); g.restore(); g.globalAlpha = 1; } }
   }

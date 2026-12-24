@@ -284,3 +284,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #conseil{font:800 19px/1.3 Nunito,sans-serif;color:#ffe45c;background:rgba(48,28,12,.92);border:3px solid #ffd23f;border-radius:16px;padding:8px 16px;margin:0 0 14px;max-width:640px}
 #conseil[hidden]{display:none}
 @media(max-width:700px){#conseil{font-size:15.5px;padding:6px 12px;margin:0 0 8px}}
+
+/* Quatre classes : la liste défile depuis le haut si l'écran est trop petit, et l'ultime n'affiche que son nom sur téléphone */
+#armurerie{align-content:safe center}#rayonArmes .duo i{font-style:normal}
+@media(max-width:620px) and (orientation:portrait){#armurerie h2{font-size:26px}#rayonArmes .duo i{display:none}#rayonArmes .dessin{height:74px}#rayonArmes{gap:8px}}
+@media(min-width:621px) and (max-width:1240px){#rayonArmes .carte{flex-basis:0;flex-grow:1}}

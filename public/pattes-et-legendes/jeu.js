@@ -179,6 +179,7 @@ function toucherHeros(v, x, y, force = 420, qui = 'inconnu') {
   return true;
 }
 
+const esquiveClasse = () => DEPARTS[monArme].vol || HEROS.roulade; // la roulade, ou le vol du Hibou
 function majHeros(dt) {
   const h = heros, [dx, dy] = direction();
   for (const k in voulu) voulu[k] -= dt;
@@ -189,12 +190,12 @@ function majHeros(dt) {
   if (h.mort) { h.x += h.vx * dt; h.y += h.vy * dt; h.vx *= 0.92; h.vy *= 0.92; garder(h); return; }
 
   if (veut('roulade') && h.cdRoule <= 0 && !h.sort && h.roule <= 0) {
-    pris('roulade'); h.roule = HEROS.roulade.duree; h.cdRoule = HEROS.roulade.recharge / talent('roulade'); h.percutes.clear(); h.z = 0; h.vz = 0; h.invul = Math.max(h.invul, HEROS.roulade.duree + 0.06 + talent('esquive')); if (talent('trainee')) poserRonces(h.x, h.y);
+    pris('roulade'); const E = esquiveClasse(); h.roule = E.duree; h.cdRoule = E.recharge / talent('roulade'); h.percutes.clear(); h.z = 0; h.vz = 0; h.invul = Math.max(h.invul, E.duree + 0.06 + talent('esquive')); if (talent('trainee')) poserRonces(h.x, h.y);
     h.dr = dx || dy ? [dx / H(dx, dy), dy / H(dx, dy)] : [h.dir, 0]; if (h.dr[0]) h.dir = h.dr[0] < 0 ? -1 : 1; h.angle = Math.atan2(h.dr[1], h.dr[0]); Son.jouer('roulade'); Fx.fumee(h.x, h.y, 7); Fx.feuilles(h.x, h.y, 20, 6);
   }
   let vx = 0, vy = 0;
   if (h.roule > 0) {
-    h.roule -= dt; casserAutour(h.x, h.y, 46); const v = HEROS.roulade.vitesse * (0.45 + 0.55 * h.roule / HEROS.roulade.duree); vx = h.dr[0] * v; vy = h.dr[1] * v * 0.8; h.pose = 'h_roll'; h.trace -= dt;
+    const E = esquiveClasse(); h.roule -= dt; casserAutour(h.x, h.y, 46); const v = E.vitesse * (0.45 + 0.55 * h.roule / E.duree); vx = h.dr[0] * v; vy = h.dr[1] * v * 0.8; h.pose = 'h_roll'; h.trace -= dt; if (E.haut) Hibou.voler(E);
     percuter();
   } else if (h.sort) {
     h.tSort += dt; const t = h.tSort;
@@ -386,6 +387,7 @@ function dessinerHeros() {
   g.globalCompositeOperation = 'lighter'; const pl = h.seve >= 100 ? 0.75 + 0.25 * Math.sin(temps * 9) : 0.34; g.strokeStyle = '#ffd23f'; g.globalAlpha = pl; g.lineWidth = 4; g.beginPath();
   for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU + temps * 0.7, r = i % 2 ? 60 : 50; g.lineTo(h.x + Math.cos(a) * r, h.y + Math.sin(a) * r * 0.42); } g.stroke(); if (h.seve >= 100) Fx.lueur(g, h.x, h.y - 50, 150, '255,200,60', 0.35); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   let rot = 0, sx = 1, sy = 1, dir = h.dir, y = h.y - h.z, ax = p.ax / im.width;
+  if (monArme === 'hibou' && Hibou.enVol(h)) { rot = h.dr && h.roule > 0 ? h.dr[0] * dir * 0.12 : 0; sprite(im, h.x, y, w, H2, ax, dir < 0, rot, 1, 1, 0, pose); return; }
   if (h.pose === 'h_roll') { rot = (1 - h.roule / HEROS.roulade.duree) * TAU; const c = 52; g.save(); for (let i = 3; i >= 0; i--) { g.globalAlpha = i ? 0.13 : 1; const X = h.x - h.dr[0] * i * 34, Y = y - h.dr[1] * i * 28; g.save(); g.translate(X, Y - c); g.scale(dir, 1); g.rotate(rot - i * 0.5); g.drawImage(im, -w / 2, -H2 / 2, w, H2); g.restore(); } g.restore(); return; }
   if (h.pose === 'h_idle') { sy = 1 + Math.sin(temps * 3.2) * 0.013; sx = 1 - Math.sin(temps * 3.2) * 0.008; }
   if (h.pose[0] === 'r') { const k = h.marche % 3; y -= Math.sin(k / 3 * Math.PI) * 9; rot = 0.05; }
@@ -454,7 +456,7 @@ function orbe(x, y, r, k, c1, c2, texte, vif) {
 function commandesClavier(L, B, u, r, yb, ph) {
   const h = heros;
   orbe(r + 22 * u, yb, r, h.vieVue / heros.vieMax, '#ff8a6b', '#c22a2a', nombre(Math.ceil(h.vie)), h.vie / heros.vieMax < 0.3); if (montre('ultime')) orbe(L - r - 22 * u, yb, r, h.seve / 100, '#ffe27a', '#d98a12', h.seve >= 100 ? 'Prête' : Math.ceil((100 - h.seve) / 100 * HEROS.seve / talent('seveVite') - 0.01) + ' s', h.seve >= 100);
-  const S = [...Speciale.liste().map((q, i) => ['fusion' + i, String(i + 1), TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / HEROS.roulade.recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
+  const S = [...Speciale.liste().map((q, i) => ['fusion' + i, String(i + 1), TOUCHES_FUSION[i], 1 - q.charge / 100]).reverse(), ['roulade', 'I', '✕', h.cdRoule / esquiveClasse().recharge], ['chene', 'J', '◯', 1 - h.seve / 100]], etroit = L < 620;
   let x = etroit ? L - 52 : L - 2 * r - 44 * u, y = etroit ? yb - r - 70 : 0;
   for (const [a, t, m, k] of [...S].reverse()) { // de droite à gauche : l'ultime près de l'orbe, la roulade, puis une attaque par fusion
     const c = (a[0] === 'f' ? 28 : 36) * u * (etroit ? 1.1 : 1); if (!etroit) y = B - 68 * u; else if (x - c < 180) { x = L - 52; y -= 90 * u; } x -= c;
@@ -476,7 +478,7 @@ function commandesTactiles(L, B) {
   const t = borne(Math.min(L, B) / 390, 0.88, 1.35), h = heros, r = 46 * t, x = L - 22 - r, y = B - 24 - r, d = 106 * t, p = 40 * t;
   // Les fusions, plus petites, en arc autour de la roulade : 3 sur le premier arc, 4 sur le deuxième, 2 au-dessus
   Speciale.liste().forEach((q, i) => { const n = i < 3 ? 0 : i < 7 ? 1 : 2, m = i - [0, 3, 7][n], b = [[2.5, 2.02, 1.54], [2.6, 2.23, 1.86, 1.49], [1.77, 1.5]][n][m], D = (110 + 60 * n) * t; boutonRond('fusion' + i, null, x + Math.cos(b) * D, y - Math.sin(b) * D, 24 * t, 1 - q.charge / 100); });
-  boutonRond('roulade', 'R', x, y, r, h.cdRoule / HEROS.roulade.recharge); boutonRond('chene', 'U', x - d, y + r - p, p, 1 - h.seve / 100);
+  boutonRond('roulade', 'R', x, y, r, h.cdRoule / esquiveClasse().recharge); boutonRond('chene', 'U', x - d, y + r - p, p, 1 - h.seve / 100);
   // Analogue : visible au repos, il se place sous le pouce dès qu'on touche la moitié gauche
   const R = 60 * t, X = doigt ? doigt.x : 26 + R, Y = doigt ? doigt.y : B - 28 - R, n = doigt ? Math.min(1, R * 0.75 / Math.max(1, H(doigt.dx, doigt.dy))) : 0;
   g.globalAlpha = doigt ? 0.5 : 0.36; g.fillStyle = '#2b1a0c'; g.beginPath(); g.arc(X, Y, R, 0, TAU); g.fill(); g.globalAlpha = doigt ? 0.95 : 0.7; g.lineWidth = 3; g.strokeStyle = '#fff6dc'; g.stroke();

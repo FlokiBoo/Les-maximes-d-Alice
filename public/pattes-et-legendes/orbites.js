@@ -88,7 +88,7 @@ const TOUCHES = {
   souche(m) { const n = Math.max(1, H(m.x - heros.x, m.y - heros.y)); m.kx += (m.x - heros.x) / n * 380 * m.c.poids; m.ky += (m.y - heros.y) / n * 380 * m.c.poids; },
   feuilles(m) { if (Math.random() < 0.18) lancerLame(m); },
   chene(m) { if (Math.random() < 0.07) { chenes.push({ x: m.x, y: m.y, t: 0, tombe: false, petit: true, p: forceArme(source) * 0.8, src: source }); } },
-  hache(m) { TOUCHES.haches(m); }, arc(m) { TOUCHES.shuriken(m); }, baguette(m) { if (Math.random() < 0.25) { Fx.boule(m.x, m.y - m.h * 0.4, 30, 110, BLEU, 0.25); for (const o of voisins(m, 130, 4)) encore(o, 0.3); } },
+  hache(m) { TOUCHES.haches(m); }, arc(m) { TOUCHES.shuriken(m); }, plumes(m) { if (Math.random() < 0.2) Hibou.plume(m); }, baguette(m) { if (Math.random() < 0.25) { Fx.boule(m.x, m.y - m.h * 0.4, 30, 110, BLEU, 0.25); for (const o of voisins(m, 130, 4)) encore(o, 0.3); } },
 };
 function saigner(m, v) { m.sang = { t: 4, v: Math.min((m.sang ? m.sang.v : 0) + v, v * 4), s: source }; }
 function lancerPoignard(m) { const a = Math.atan2(m.y - heros.y, m.x - heros.x) + al(-0.5, 0.5); tirs.push({ k: 'feuille', dessin: 'o_poignard', src: source, seul: true, p: forceArme(source) * 0.6, x: heros.x, y: heros.y, z: 55, vx: Math.cos(a) * 1100, vy: Math.sin(a) * 1100 / PERSPECTIVE, reste: 0.7, r: 32 * ampleur(), t: 0, vus: new Set() }); }

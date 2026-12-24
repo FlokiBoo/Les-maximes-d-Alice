@@ -16,7 +16,7 @@ const BIOMES = {
   forge: {
     arene: 1, carte: 'b2', sol: '#d98a55', particularite: 'laves',
     salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1250], feux: [], eaux: [], murs: [], sol: [[994,483],[3406,483],[3783,830],[4017,1774],[3747,2044],[653,2044],[383,1774],[617,830]] },
-    fiche: { nom: 'La Forge de la casse', fond: 'fond2', ambiance: [255, 250, 242], halo: '255,232,200', brume: '255,150,70', porte: '70,225,215', poussiere: ['255,190,90', '255,235,170'], sombre: '#6a2410',
+    fiche: { nom: 'La Forge de Baba Yaga', fond: 'fond2', ambiance: [255, 250, 242], halo: '255,232,200', brume: '255,150,70', porte: '70,225,215', poussiere: ['255,190,90', '255,235,170'], sombre: '#6a2410',
       petits: ['boulon', 'allumette', 'ampoule', 'pneu'], grands: ['megot', 'fut', 'serpent'],
       decor: [['p_fourneau', 1200, 950], ['p_fourneau', 3200, 950], ['p_casse', 1150, 1600], ['p_casse', 3250, 1600]] },
   },
@@ -87,10 +87,16 @@ const TENUES = { clairiere: { // contes de France : tous les monstres de la cart
   capsule: { img: ['f_cocadrille'], pose: 'f_cocadrille2', h: 96, nom: 'Cocadrille' },
   pile: { img: ['f_mallet'], pose: 'f_mallet2', h: 158, nom: 'Cheval Mallet' }, panier: { img: ['f_tarasque'], pose: 'f_tarasque2', h: 152, nom: 'Tarasque' }, fantome: { img: ['f_gargouille'], pose: 'f_gargouille2', h: 172, nom: 'Gargouille' },
   neonterne: { img: ['f_menhir'], nom: 'Menhir guérisseur' }, cartox: { img: ['f_armure'], pose: 'f_armure2', nom: 'Armure enchantée' }, ferraille: { img: ['f_geant'], pose: 'f_geant2', nom: 'Géant de Carnac' },
+}, forge: { // contes slaves
+  allumette: { img: ['f_kikimora'], pose: 'f_kikimora2', h: 122, nom: 'Kikimora' }, boulon: { img: ['f_kolobok'], pose: 'f_kolobok2', h: 98, nom: 'Kolobok' }, ampoule: { img: ['f_domovoi'], pose: 'f_domovoi2', h: 118, nom: 'Domovoï' }, pneu: { img: ['f_bannik'], pose: 'f_bannik2', h: 116, nom: 'Bannik' },
+  capsule: { img: ['f_balai'], pose: 'f_balai2', nom: 'Balai ensorcelé' },
+  megot: { img: ['f_babayaga'], pose: 'f_babayaga2', h: 176, nom: 'Baba Yaga' }, fut: { img: ['f_isba'], pose: 'f_isba2', h: 176, nom: 'Isba à pattes de poule' }, serpent: { img: ['f_lechi'], pose: 'f_lechi2', h: 180, nom: 'Léchi' },
+  neonterne: { img: ['f_poele'], nom: 'Poêle guérisseur' }, cartox: { img: ['f_bogatyr'], pose: 'f_bogatyr2', nom: 'Bogatyr' }, ferraille: { img: ['f_sviatogor'], pose: 'f_sviatogor2', nom: 'Sviatogor' },
 }, desert: {
   capsule: { img: ['f_amulette'], pose: 'f_amulette2', nom: 'Scarabée ailé' }, neonterne: { img: ['f_stele'], nom: 'Stèle guérisseuse' },
   cartox: { img: ['f_statue'], pose: 'f_statue2', nom: 'Statue du ka' }, ferraille: { img: ['f_colosse'], pose: 'f_colosse2', nom: 'Colosse de Memnon' },
 } };
+MONSTRES.dragon.nom = 'Zmeï Gorynytch'; // ses 3 dessins gardent leurs noms : g_idle, g_up, g_souffle
 const COMMUNS = Object.fromEntries([...new Set(Object.values(TENUES).flatMap(Object.keys))].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
 function habillerBiome(n) {
   const T = TENUES[ARENES[n % ARENES.length].biome] || {};

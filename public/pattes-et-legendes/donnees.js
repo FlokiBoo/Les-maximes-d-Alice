@@ -59,13 +59,15 @@ const POSES = {
   // Avec le bâton fleuri : f = de face, q = de dos
   f1: { ax: 195 }, f2: { ax: 191 }, f3: { ax: 192 }, f4: { ax: 194 }, f5: { ax: 190 }, f6: { ax: 193 }, f_idle: { ax: 182 }, f_vise: { ax: 176 }, f_tir: { ax: 197 }, f_saut: { ax: 161 }, f_cri: { ax: 183 }, f_roll: { ax: 138 },
   q1: { ax: 165 }, q2: { ax: 146 }, q3: { ax: 155 }, q_idle: { ax: 162 }, q_tir: { ax: 167 },
+  // Le Hibou : hb = de face, hd = de dos
+  hb_idle: { ax: 151 }, hb1: { ax: 150 }, hb2: { ax: 150 }, hb3: { ax: 149 }, hb4: { ax: 148 }, hb5: { ax: 149 }, hb6: { ax: 150 }, hb_vise: { ax: 260 }, hb_tir: { ax: 205 }, hb_vol1: { ax: 149 }, hb_vol2: { ax: 202 }, hb_cri: { ax: 250 }, hb_sol: { ax: 210 }, hd_idle: { ax: 151 }, hd1: { ax: 154 }, hd2: { ax: 151 }, hd3: { ax: 151 }, hd_tir: { ax: 203 },
   a_saut: { ax: 165, e: 1.12 }, a_sol: { ax: 125, e: 1.17 }, a_cri: { ax: 193, e: 1.1 },
 };
 const AUTRES_IMAGES = ['x_sphinx','x_sphinx2','x_troll','x_troll2','x_tele','x_tele2','x_kraken','x_kraken2','x_tentacule','x_plante','x_plante2','x_levia','x_levia2','x_fumee','x_fumee2','t_frite','t_bille','t_journal','t_bouteille','t_ballon','t_mousse','m_frigo','m_cable','m_voiture','m_goudron','m_fauteuil','m_vapeur',
   'o_soin','m_pile','m_caps','m_capb','m_ghost','b_idle','b_up','b_slam','p_chene','p_cristal','p_tronc','p_colonne','n_renard','n_herisson','n_lapin','n_grenouille','titre_chat',
   'm_fut','m_araignee','m_ferraille','m_megot','m_serpent','g_idle','g_up','g_souffle','o_pot','o_caisses','t_can1','t_can2','t_pap1','t_pap2','t_gobelet','t_ampoule','t_crabe','t_pneu',
   'i_maillet0','i_maillet1','i_maillet2','i_maillet3','i_casque1','i_gants','i_bottes','i_armure0','i_armure1','i_amulette0','i_amulette1','w_ronde','w_souche','w_racines','w_foudre','w_glace','w_feu','w_feuilles','w_chene',
-  'm_neon','m_golem','m_mimic','o_coffre','s_idle','s_souffle','w_soleil','w_foret','w_orage','w_automne','p_automne','i_arc','i_maillet','p_fleche','p_pluie','p_ronces','i_baton','p_rosee','p_fleur','p_totem','p_lotus','i_hache','i_bouclier','i_sang','i_poison','i_fleche_feu','i_fleche_or','o_epee','o_marteau','o_haches','o_sabre','o_poignard','o_shuriken','o_boomerang','o_cristal','o_dragon','o_rune','i_eau','i_anneau'];
+  'm_neon','m_golem','m_mimic','o_coffre','s_idle','s_souffle','w_soleil','w_foret','w_orage','w_automne','p_automne','i_arc','i_maillet','p_fleche','p_pluie','p_ronces','i_baton','p_rosee','p_fleur','p_totem','p_lotus','i_hache','i_bouclier','i_sang','i_poison','i_fleche_feu','i_fleche_or','o_epee','o_marteau','o_haches','o_sabre','o_poignard','o_shuriken','o_boomerang','o_cristal','o_dragon','o_rune','i_eau','i_anneau','hb_plume','i_plumes'];
 const DECORS_PEINTS = ['p1','g1','g2','g3','g4','fond1','fond2']; // grandes images, sans version blanche
 
 const HEROS = {
@@ -94,6 +96,11 @@ const DEPARTS = {
   baton: { nom: 'Mage', arme: 'baguette', famille: 'magie', img: 'i_baton', style: 'Magicien', texte: 'Tes orbes suivent les monstres et éclatent sur le groupe. Fragile, 8 % d\'esquive.', esquive: 0.08, voies: ['feu', 'froid', 'foudre'], vie: 0.9, resiste: 1, allure: 1,
     ultime: { nom: 'Aurore', texte: 'Trois grands rayons de lumière tournent autour de toi.', img: 'p_lotus' },
     dessins: { chene: ['p_lotus', 1.6], roulade: ['f_roll', 1.6] } },
+  // vol = remplace la roulade (HEROS.roulade) : il passe au-dessus des monstres, plus loin mais moins souvent ; haut = hauteur en pixels
+  hibou: { nom: 'Hibou', arme: 'plumes', famille: 'distance', img: 'hb_idle', style: 'Voltigeur', texte: 'Ses plumes partent en éventail : plus il est près, plus il fait mal. Il s\'envole au-dessus de la horde. Très peu de vie.', esquive: 0.08, voies: ['tir', 'nature'], vie: 0.85, resiste: 1, allure: 1.08,
+    vol: { vitesse: 1080, duree: 0.5, recharge: 0.7, haut: 120 },
+    ultime: { nom: 'Tempête de plumes', texte: 'Des centaines de plumes tournent autour de toi et tranchent la horde.', img: 'hb_cri' },
+    dessins: { chene: ['hb_cri', 1.5], roulade: ['hb_vol1', 1.8] } },
 };
 // Totem fleuri : planté là où tu es ; il étourdit autour de lui, tire des orbes tout seul et soigne le chat resté dans son cercle (soin = part de la vie à chaque tir). max = totems en même temps
 const TOTEM = { rayon: 330, etourdit: 2, choc: 1.6, duree: 8, pas: 0.7, tirs: 2, portee: 760, puissance: 0.8, eclat: 105, soin: 0.01, max: 2 };
@@ -216,6 +223,7 @@ Object.assign(ARMES, {
   hache: { famille: 'contact', classe: 'maillet', nom: 'Hache', img: 'i_hache', texte: 'Balaie tout devant toi.', plus: 'Dégâts +50 %, elle frappe plus large.', p: 2.8, delai: 0.9, rayon: l => 235 + 16 * l, angle: 220 },
   arc: { famille: 'distance', classe: 'arc', nom: 'Arc', img: 'i_arc', texte: 'Tire sur le monstre le plus proche.', plus: 'Dégâts +50 %, une flèche de plus tous les 2 niveaux.', p: 1.1, delai: 0.62, n: l => 1 + Math.floor(l / 2) + talent('projectile'), ouv: 0.13, perce: 3 },
   baguette: { famille: 'magie', classe: 'baton', nom: 'Baguette', img: 'i_baton', texte: 'Lance un orbe qui suit sa cible et éclate.', plus: 'Dégâts +50 %, un orbe de plus tous les 2 niveaux.', p: 2, delai: 0.85, n: l => 1 + Math.floor(l / 2), eclat: 130 },
+  plumes: { famille: 'distance', classe: 'hibou', nom: 'Plumes tranchantes', img: 'i_plumes', texte: 'Lance un éventail de plumes, terrible de près.', plus: 'Dégâts +50 %, une plume de plus tous les 2 niveaux.', p: 1.1, delai: 0.68, n: l => 3 + Math.floor(l / 2) + talent('projectile'), ouv: 0.15, perce: 3 },
   foret: { nom: 'Forêt en marche', img: 'w_foret', de: ['souche', 'racines'], texte: 'Des racines jaillissent sur tout le trajet des souches et retiennent les ennemis.', plus: 'Dégâts +50 %, plus de souches.', delai: 2.3 },
   orage: { nom: 'Orage de grêle', img: 'w_orage', de: ['foudre', 'glace'], texte: 'Chaque éclair gèle sa cible et rebondit sur 3 ennemis voisins.', plus: 'Dégâts +50 %, un éclair de plus.', delai: 1.7 },
   automne: { nom: 'Grand automne', img: 'w_automne', de: ['feuilles', 'chene'], texte: 'Chaque chêne qui tombe éclate en 12 lames de feuilles.', plus: 'Dégâts +50 %, les chênes tombent plus souvent.', delai: 7.5 },
@@ -262,12 +270,12 @@ const ESQUIVE = { max: 0.5, repit: 0.35 }; // chance d'esquive la plus haute pos
 // Chaque carte appartient à une ou deux voies. En prendre une rend sa voie plus probable aux niveaux suivants ; rien n'est jamais fermé.
 const STYLES = { lames: 'Lames', tir: 'Tir', feu: 'Feu', froid: 'Glace et eau', foudre: 'Foudre', nature: 'Nature', defense: 'Défense', vitesse: 'Vitesse', chance: 'Chance' };
 const VOIES = { autres: 1, pas: 0.45, max: 8, seuil: 5, forte: 9, force: 1.4, famille: 1.5, suite: 2.2 }; // autres = cartes hors de tes voies à chaque tirage, sur 4 ; pas = poids gagné par choix, compté jusqu'à max ; seuil = choix à faire dans une voie avant sa carte forte ; forte = poids de celle-ci ; famille = arme de la famille de la classe ; suite = carte déjà prise
-const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poignard: ['lames'], sabre: ['lames', 'vitesse'], arc: ['tir'], shuriken: ['tir', 'vitesse'], boomerang: ['tir'], feuilles: ['tir', 'nature'], souche: ['nature'], racines: ['nature'], chene: ['nature'], baguette: ['feu', 'foudre'], feu: ['feu'], glace: ['froid'], cristaux: ['froid'], eau: ['froid'], foudre: ['foudre', 'nature'], eclairs: ['foudre'], marteau: ['defense', 'foudre'], boucliers: ['defense'] };
+const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poignard: ['lames'], sabre: ['lames', 'vitesse'], arc: ['tir'], plumes: ['tir', 'nature'], shuriken: ['tir', 'vitesse'], boomerang: ['tir'], feuilles: ['tir', 'nature'], souche: ['nature'], racines: ['nature'], chene: ['nature'], baguette: ['feu', 'foudre'], feu: ['feu'], glace: ['froid'], cristaux: ['froid'], eau: ['froid'], foudre: ['foudre', 'nature'], eclairs: ['foudre'], marteau: ['defense', 'foudre'], boucliers: ['defense'] };
 
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 m'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 n'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
@@ -290,7 +298,7 @@ Object.assign(ARMES, {
   eau: { famille: 'magie', nom: 'Serpent d\'eau', seul: 'Serpent', avec: 'des eaux', img: 'i_eau', dessin: 'o_dragon', texte: 'Un long serpent d\'eau nage autour de toi et repousse les monstres.', plus: 'Dégâts +50 %, un serpent de plus tous les 3 niveaux.', p: 1.15, n: l => 1 + Math.floor(l / 3) + enPlus(), rayon: 235, tours: 2.7, taille: 104, pose: 'avance', couleur: '70,205,240', large: 10 },
 });
 // Les autres armes, quand elles entrent dans une fusion
-for (const [k, seul, avec] of [['souche', 'Souche', 'de la forêt'], ['racines', 'Racines', 'aux racines'], ['foudre', 'Foudre', 'foudroyante'], ['glace', 'Grêle', 'du blizzard'], ['feuilles', 'Feuilles', 'd\'automne'], ['chene', 'Chêne', 'du grand chêne'], ['hache', 'Hache', 'de Viking'], ['arc', 'Arc', 'du Ninja'], ['baguette', 'Baguette', 'du Mage']]) Object.assign(ARMES[k], { seul, avec });
+for (const [k, seul, avec] of [['souche', 'Souche', 'de la forêt'], ['racines', 'Racines', 'aux racines'], ['foudre', 'Foudre', 'foudroyante'], ['glace', 'Grêle', 'du blizzard'], ['feuilles', 'Feuilles', 'd\'automne'], ['chene', 'Chêne', 'du grand chêne'], ['hache', 'Hache', 'de Viking'], ['arc', 'Arc', 'du Ninja'], ['baguette', 'Baguette', 'du Mage'], ['plumes', 'Plumes', 'du Hibou']]) Object.assign(ARMES[k], { seul, avec });
 ARMES.foudre.avec = 'de tonnerre';
 // Ce que chaque arme ajoute aux coups d'une fusion (l'effet lui-même est dans TOUCHES, orbites.js)
-const DITS = { epee: 'tranche deux fois', haches: 'blesse les voisins', marteau: 'assomme', boucliers: 'te protège', sabre: 'fait saigner', poignard: 'lance des poignards', shuriken: 'rebondit', boomerang: 'frappe à l\'aller et au retour', feu: 'brûle', cristaux: 'gèle', eclairs: 'électrocute les voisins', eau: 'repousse', racines: 'retient', foudre: 'attire la foudre', glace: 'gèle', souche: 'bouscule', feuilles: 'lance des feuilles', chene: 'fait tomber des chênes', hache: 'balaie les voisins', arc: 'ricoche', baguette: 'éclate' };
+const DITS = { epee: 'tranche deux fois', haches: 'blesse les voisins', marteau: 'assomme', boucliers: 'te protège', sabre: 'fait saigner', poignard: 'lance des poignards', shuriken: 'rebondit', boomerang: 'frappe à l\'aller et au retour', feu: 'brûle', cristaux: 'gèle', eclairs: 'électrocute les voisins', eau: 'repousse', racines: 'retient', foudre: 'attire la foudre', glace: 'gèle', souche: 'bouscule', feuilles: 'lance des feuilles', chene: 'fait tomber des chênes', hache: 'balaie les voisins', arc: 'ricoche', baguette: 'éclate', plumes: 'lance des plumes' };

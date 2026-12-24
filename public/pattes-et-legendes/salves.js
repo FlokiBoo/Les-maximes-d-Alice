@@ -256,7 +256,7 @@ const TIRS = {
     Son.jouer('eclair'); Son.jouer('cristal');
   },
   automne(l) { const n = chenes.length; TIRS.chene(l, partFusion('automne', 1)); const k = cadenceChene(l) / ARMES.feuilles.delai * ARMES.feuilles.n(l) / 12; for (const c of chenes.slice(n)) c.lames = partFusion('automne', 0) * k; },
-  hache: balayer, arc: tirerArc, baguette: lancerOrbe,
+  hache: balayer, arc: tirerArc, baguette: lancerOrbe, plumes: (l, p) => Hibou.lancer(l, p),
   chene(l, p, encore = talent('chenes')) { const L = proche(900); if (!L.length) return; if (encore > 0) TIRS.chene(l, p, encore - 1); let c = L[0], n = -1; for (let i = 0; i < 14; i++) { const m = L[Math.floor(Math.random() * L.length)], q = L.filter(a => dist(a, m) < 260).length; if (q > n) { n = q; c = m; } } chenes.push({ x: c.x, y: c.y, t: 0, tombe: false, petit: true, p }); },
 };
 
@@ -307,7 +307,7 @@ let monArme = 'maillet', pieges = [], pluies = [], avantArmurerie = null; try { 
 function creerArmurerie() {
   for (const k in DEPARTS) {
     const D = DEPARTS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'carte'; b.id = 'arme_' + k; b.style.setProperty('--i', Object.keys(DEPARTS).indexOf(k));
-    const e = (t, c, s) => { const x = document.createElement(t); x.className = c; if (s) x.textContent = s; b.append(x); return x; }; e('span', 'etat', D.style); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; e('strong', 'nom', D.nom); e('span', 'famille oui ' + D.famille, `Armes ${{ contact: 'de contact', distance: 'à distance', magie: 'de magie' }[D.famille]} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`); e('span', 'texte', D.texte); e('span', 'duo', `Ultime, ${D.ultime.nom} : ${D.ultime.texte}`);
+    const e = (t, c, s) => { const x = document.createElement(t); x.className = c; if (s) x.textContent = s; b.append(x); return x; }; e('span', 'etat', D.style); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; e('strong', 'nom', D.nom); e('span', 'famille oui ' + D.famille, `Armes ${{ contact: 'de contact', distance: 'à distance', magie: 'de magie' }[D.famille]} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`); e('span', 'texte', D.texte); e('span', 'duo', `Ultime, ${D.ultime.nom}`).append(Object.assign(document.createElement('i'), { textContent: ` : ${D.ultime.texte}` }));
     b.onclick = () => { if (performance.now() < verrouArbre) return; monArme = k; try { localStorage.setItem('pattes-arme', k); } catch (x) { /* choix oublié au rechargement */ } $('armurerie').hidden = true; partie(); }; $('rayonArmes').append(b);
   }
 }
@@ -350,7 +350,7 @@ function dessinerPluies() {
   }
 }
 function dessinerFleche(t) {
-  const feu = t.effets && acquis.orbefeu, im = img[feu ? 'i_fleche_feu' : t.effets && acquis.gros > 1 ? 'i_fleche_or' : 'p_fleche'], w = (t.grosse ? 205 : 118) * (t.taille || 1), h = w * im.height / im.width, c = feu ? '255,150,50' : t.effets && acquis.sang ? '255,110,110' : t.grosse ? '255,215,80' : '190,255,100', L = Math.min(1, t.t / 0.1) * (t.grosse ? 360 : 190); if (!t.grosse) ombre(t.x, t.y, 18, 0.25);
+  const feu = t.effets && acquis.orbefeu, im = img[t.dessin ? t.dessin : feu ? 'i_fleche_feu' : t.effets && acquis.gros > 1 ? 'i_fleche_or' : 'p_fleche'], w = (t.grosse ? 205 : 118) * (t.taille || 1), h = w * im.height / im.width, c = feu ? '255,150,50' : t.effets && acquis.sang ? '255,110,110' : t.grosse ? '255,215,80' : t.dessin ? '120,190,255' : '190,255,100', L = Math.min(1, t.t / 0.1) * (t.grosse ? 360 : 190); if (!t.grosse) ombre(t.x, t.y, 18, 0.25);
   g.save(); g.translate(t.x, t.y - t.z); g.rotate(t.a); g.globalCompositeOperation = 'lighter'; const d = g.createLinearGradient(-L, 0, 0, 0); d.addColorStop(0, `rgba(${c},0)`); d.addColorStop(1, `rgba(${c},.85)`); g.fillStyle = d; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, -h * 0.42); g.lineTo(0, h * 0.42); g.fill(); g.globalCompositeOperation = 'source-over'; g.drawImage(im, -w * 0.7, -h / 2, w, h); g.restore();
   g.globalCompositeOperation = 'lighter'; Fx.lueur(g, t.x + Math.cos(t.a) * w * 0.25, t.y - t.z + Math.sin(t.a) * w * 0.25, t.grosse ? 95 : 48, c, 0.7);
 }

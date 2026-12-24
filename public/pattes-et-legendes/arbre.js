@@ -7,7 +7,7 @@ const VERSION_ARBRE = 5;
 // Trois arbres séparés, un par personnage mais ouverts à tous, sur 9 paliers (le Tronc commun y a été réparti le 24/12/2026). x = milieu sur le dessin, large = colonne la plus à gauche.
 const CHEMINS = {
   viking: { nom: 'Viking', x: 575, large: 1.5, texte: 'Armes lourdes à gauche, vie et résistance à droite' },
-  archer: { nom: 'Ninja', x: 1610, large: 1.5, texte: 'Armes légères, critiques et vitesse' },
+  archer: { nom: 'Ninja', x: 1610, large: 1.5, texte: 'Armes légères, critiques et vitesse. Sert aussi au Hibou' },
   magie: { nom: 'Mage', x: 2645, large: 1.5, texte: 'Armes de magie, givre et totems' },
 };
 const PRIX = [1, 1, 2, 3, 5, 8, 12, 18, 30]; // prix d'un rang à chaque palier
@@ -145,7 +145,7 @@ async function lireMemoire() {
 }
 // ================= Écran de l'arbre =================
 // Le dessin est plus grand que l'écran : on le parcourt au doigt, à la souris, au pavé tactile, ou en passant d'une compétence à l'autre
-const cheminClasse = () => ({ maillet: 'viking', arc: 'archer', baton: 'magie' })[monArme] || 'viking'; // l'arbre du dernier personnage joué
+const cheminClasse = () => ({ maillet: 'viking', arc: 'archer', baton: 'magie', hibou: 'archer' })[monArme] || 'viking'; // l'arbre du dernier personnage joué
 let vuArbre = 'coeur', noeudVu = null, verrouArbre = 0, ensemble = false;
 const pose = (e, x, y) => { e.style.left = x / MONDE.l * 100 + '%'; e.style.top = y / MONDE.h * 100 + '%'; };
 function creerArbre() {

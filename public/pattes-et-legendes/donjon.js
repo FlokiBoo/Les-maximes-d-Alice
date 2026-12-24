@@ -8,7 +8,7 @@ const ARCHER = { h_idle: ['c_idle', 'e_idle'], r1: ['c1', 'e1'], r2: ['c2', 'e2'
 // Fleur-Bleue a les mêmes poses que l'archer, sous les lettres f (face) et q (dos) ; de dos, elle n'a pas de geste pour viser
 const poseMage = n => (n === 'e_vise' ? 'q_idle' : (n[0] === 'c' ? 'f' : 'q') + n.slice(1));
 const poseTir = h => (ARCHER[h.pose] || ARCHER.h_idle)[h.dos ? 1 : 0];
-const dessinChat = h => (monArme === 'arc' ? poseTir(h) : monArme === 'baton' ? poseMage(poseTir(h)) : h.dos ? DOS[h.pose] || h.pose : h.pose);
+const dessinChat = h => (monArme === 'hibou' ? Hibou.pose(h) : monArme === 'arc' ? poseTir(h) : monArme === 'baton' ? poseMage(poseTir(h)) : h.dos ? DOS[h.pose] || h.pose : h.pose);
 
 // ================= État du donjon =================
 let niveau = 0, donjon = ARENES[0], plan = [], combat = false, chemins = [], murs = [];
