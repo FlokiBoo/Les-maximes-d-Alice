@@ -576,7 +576,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='23/12 n°6';
+const VER='24/12 n°1';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -1535,8 +1535,10 @@ function draw(){
   ctx.fillStyle='#333';ctx.fillRect(bx,by,bw,10);ctx.fillStyle=d.tint;ctx.fillRect(bx,by,bw*Math.min(1,boss.hp/(d.hp*hpMul())),10);
  }
  if(ui.ring){const t=ui.ring,k=(performance.now()/500)%1;ctx.strokeStyle='#ffcf3f';ctx.lineWidth=4;ctx.globalAlpha=1-k*.6;ctx.beginPath();ctx.arc(t.x,t.y,24+k*14,0,7);ctx.stroke();ctx.globalAlpha=1}
- if(S.warn){ctx.save();ctx.globalAlpha=Math.min(1,S.warn.t);const l2=S.warn.txt.replace('Dans 2 manches : ','');ctx.textAlign='center';ctx.font="800 30px 'Baloo 2',sans-serif";const tw=Math.min(W-20,Math.max(ctx.measureText(l2).width,300)+60);ctx.fillStyle='#3b1d0ef0';ctx.beginPath();ctx.roundRect(W/2-tw/2,10,tw,84,20);ctx.fill();ctx.strokeStyle='#ffb300';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffb300';ctx.font="800 22px 'Baloo 2',sans-serif";ctx.fillText('⚠ Dans 2 manches ⚠',W/2,40);ctx.fillStyle='#fff3c4';ctx.font="800 30px 'Baloo 2',sans-serif";ctx.fillText(l2,W/2,78,W-50);ctx.restore()}
- if(S.banner){ctx.fillStyle='#0b150ecc';ctx.fillRect(0,H/2-40,W,80);ctx.fillStyle='#ffcf3f';ctx.textAlign='center';let fs=44;do{ctx.font="800 "+fs+"px 'Baloo 2',sans-serif";fs-=2}while(fs>18&&ctx.measureText(S.banner.txt).width>W-40);ctx.fillText(S.banner.txt,W/2,H/2+fs*.35)}
+ if(S.warn&&!S.banner){ctx.save();ctx.globalAlpha=Math.min(1,S.warn.t);const l2=S.warn.txt.replace('Dans 2 manches : ','');ctx.textAlign='center';ctx.font="800 30px 'Baloo 2',sans-serif";const tw=Math.min(W-20,Math.max(ctx.measureText(l2).width,300)+60);ctx.fillStyle='#3b1d0ef0';ctx.beginPath();ctx.roundRect(W/2-tw/2,10,tw,84,20);ctx.fill();ctx.strokeStyle='#ffb300';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffb300';ctx.font="800 22px 'Baloo 2',sans-serif";ctx.fillText('⚠ Dans 2 manches ⚠',W/2,40);ctx.fillStyle='#fff3c4';ctx.font="800 30px 'Baloo 2',sans-serif";ctx.fillText(l2,W/2,78,W-50);ctx.restore()}
+ if(S.banner){const z=W/Math.max(200,cv.clientWidth);let fs=Math.round(Math.max(20,Math.min(32,13*z)));ctx.save();ctx.textAlign='center';ctx.globalAlpha=Math.min(1,Math.max(0,S.banner.t*3));
+  do ctx.font='800 '+fs+"px 'Baloo 2',sans-serif";while(ctx.measureText(S.banner.txt).width>W-60&&--fs>14);
+  const h=Math.round(fs*1.4),w=ctx.measureText(S.banner.txt).width+fs*1.4;ctx.fillStyle='#0b150ecc';ctx.beginPath();ctx.roundRect(W/2-w/2,4,w,h,h/2);ctx.fill();ctx.fillStyle='#ffcf3f';ctx.fillText(S.banner.txt,W/2,4+h/2+fs*.34);ctx.restore()}
  if(S.paused&&!S.modal){ctx.fillStyle='#0b150e88';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font="800 48px 'Baloo 2',sans-serif";ctx.textAlign='center';ctx.fillText('Pause',W/2,H/2+16)}
 }
 
