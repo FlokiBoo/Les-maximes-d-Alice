@@ -107,7 +107,7 @@ function attaquerSylphe(m) {
   const fache = m.vie < m.vieMax / 2; if (fache) m.repos *= 0.6; m.elan = 0.45;
   if (m.att === 'aspire') { m.aspire = m.c.aspire.duree; Son.jouer('roulade'); }
   if (m.att === 'bourrasque') { Son.jouer('lancer'); Fx.secouer(12); m.elan = 0.7; for (let i = 0; i < 46; i++) { const a = m.angle + al(-0.5, 0.5) * m.zone.ouv, v = al(900, 1900); Fx.vent(m.x + Math.cos(a) * 60, m.y + Math.sin(a) * 40, al(20, 150), Math.cos(a) * v, Math.sin(a) * v / PERSPECTIVE, i % 4 === 0); } }
-  if (m.att === 'appel') { const p = pres(560); for (let i = 0; i < 6; i++) surgir('fantome', 0, { x: p.x + al(-190, 190), y: p.y + al(-120, 120) }); Son.jouer('boss'); }
+  if (m.att === 'appel') { const p = pres(560); for (let i = 0; i < 6; i++) surgir(donjon.petits[0], 0, { x: p.x + al(-190, 190), y: p.y + al(-120, 120) }); Son.jouer('boss'); }
   if (fache && !trombe) { trombe = { a: Math.atan2(m.y - CARTE.h / 2, m.x - CARTE.l / 2), x: m.x, y: m.y, t: 0 }; Son.jouer('boss'); annoncer('Une deuxième tornade !', 1.8); }
 }
 function aspirer(m, dt, d) {

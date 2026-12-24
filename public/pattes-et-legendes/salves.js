@@ -284,7 +284,7 @@ function viserBouton(dx, dy) {
 }
 
 // ================= Bilan de fin de partie =================
-const SOURCES = { niveau: ['Montées de niveau', 'i_amulette1'], explosion: ['Déchets instables', 't_can1'], epines: ['Peau de ronces', 'p_ronces'], ombre: ['Ombre insaisissable', 'c_saut'], seconde: ['Seconde vie', 'n_renard'], chute: ['Atterrissage', 'a_sol'], seisme: ['Séisme', 'i_maillet3'], belier: ['Roulade de bélier', 'h_roll'], volee: ['Volée du vent', 'i_fleche_or'], ronces: ['Traînée de ronces', 'p_ronces'], pluie: ['Pluie sans fin', 'p_pluie'], totem: ['Totem fleuri', 'p_totem'], orbes: ['Orbes de rosée', 'p_rosee'] };
+const SOURCES = { niveau: ['Montées de niveau', 'i_amulette1'], explosion: ['Esprits instables', 'f_follet'], epines: ['Peau de ronces', 'p_ronces'], ombre: ['Ombre insaisissable', 'c_saut'], seconde: ['Seconde vie', 'n_renard'], chute: ['Atterrissage', 'a_sol'], seisme: ['Séisme', 'i_maillet3'], belier: ['Roulade de bélier', 'h_roll'], volee: ['Volée du vent', 'i_fleche_or'], ronces: ['Traînée de ronces', 'p_ronces'], pluie: ['Pluie sans fin', 'p_pluie'], totem: ['Totem fleuri', 'p_totem'], orbes: ['Orbes de rosée', 'p_rosee'] };
 const nomSource = k => (k === 'ultime' ? [`Ultime : ${Ultime.nom()}`, Ultime.dessinBouton()[0]] : k === 'speciale' ? ['Attaques des fusions', 'i_anneau'] : ARMES[k] ? [ARMES[k].nom, ARMES[k].img] : SOURCES[k] || [k, 'i_gants']);
 const minutes = s => `${Math.floor(s / 60)} min ${String(Math.round(s) % 60).padStart(2, '0')}`;
 const nomEnnemi = k => { const [t] = k.split(':'); return NOMS[t] || (MONSTRES[t] && MONSTRES[t].nom) || 'Un monstre'; };
@@ -305,9 +305,9 @@ $('rejouer2').addEventListener('click', () => { if (performance.now() < verrouAr
 // ================= Arme de départ =================
 let monArme = 'maillet', pieges = [], pluies = [], avantArmurerie = null; try { const v = localStorage.getItem('pattes-arme'); if (DEPARTS[v]) monArme = v; } catch (e) { /* maillet par défaut */ }
 function creerArmurerie() {
-  for (const k in DEPARTS) {
-    const D = DEPARTS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'carte'; b.id = 'arme_' + k; b.style.setProperty('--i', Object.keys(DEPARTS).indexOf(k));
-    const e = (t, c, s) => { const x = document.createElement(t); x.className = c; if (s) x.textContent = s; b.append(x); return x; }; e('span', 'etat', D.style); const im = e('img', 'dessin'); im.src = `img/${D.img}.webp`; im.alt = ''; e('strong', 'nom', D.nom); e('span', 'famille oui ' + D.famille, `Armes ${{ contact: 'de contact', distance: 'à distance', magie: 'de magie' }[D.famille]} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`); e('span', 'texte', D.texte); e('span', 'duo', `Ultime, ${D.ultime.nom}`).append(Object.assign(document.createElement('i'), { textContent: ` : ${D.ultime.texte}` }));
+  for (const k of ORDRE_PERSOS) {
+    const D = DEPARTS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'carte'; b.id = 'arme_' + k; b.style.setProperty('--i', ORDRE_PERSOS.indexOf(k));
+    const e = (t, c, s) => { const x = document.createElement(t); x.className = c; if (s) x.textContent = s; b.append(x); return x; }; e('span', 'etat', D.style); const im = e('img', 'dessin'); im.src = `img/${D.perso}.webp`; im.alt = ''; e('strong', 'nom', D.nom); e('span', 'famille oui ' + D.famille, `Armes ${{ contact: 'de contact', distance: 'à distance', magie: 'de magie' }[D.famille]} +${Math.round((BONUS_FAMILLE - 1) * 100)}\u00a0%`); e('span', 'texte', D.texte); e('span', 'duo', `Ultime, ${D.ultime.nom}`).append(Object.assign(document.createElement('i'), { textContent: ` : ${D.ultime.texte}` }));
     b.onclick = () => { if (performance.now() < verrouArbre) return; monArme = k; try { localStorage.setItem('pattes-arme', k); } catch (x) { /* choix oublié au rechargement */ } $('armurerie').hidden = true; partie(); }; $('rayonArmes').append(b);
   }
 }

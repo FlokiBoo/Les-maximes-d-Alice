@@ -83,7 +83,7 @@ const LISTE = {
     ['seisme', 'Séisme', 'i_maillet3', 4, -0.5, 1, 'seisme', 1, 'Nouveau pouvoir : le sol explose autour de toi toutes les 7 secondes.', 20, true],
     ['bouclier', 'Bouclier de sève', 'i_bouclier', 4, 0.5, 1, 'bouclier', 1, 'Nouveau pouvoir : une bulle bloque un coup, puis revient en 16 secondes.', 20, true],
     ['esquive', 'Roulé-boulé', 'h_roll', 4, 1.5, 3, 'esquive', 0.08, 'Tu restes intouchable un peu plus longtemps après la roulade.'],
-    ['explosion', 'Déchets instables', 't_can1', 5, -1.5, 3, 'explosion', 0.05, 'Un monstre vaincu a 5 % de chances d\'exploser.'],
+    ['explosion', 'Esprits instables', 'f_follet', 5, -1.5, 3, 'explosion', 0.05, 'Un monstre vaincu a 5 % de chances d\'exploser.'],
     ['ronde2', 'Ronde de fer', 'w_ronde', 5, -0.5, 2, 'maillet', 1, 'Chaque arme qui tourne compte encore un objet de plus.'],
     ['profondes', 'Racines profondes', 'w_racines', 5, 0.5, 5, 'vie', 1.1, 'Vie maximale +10 %.'],
     ['fer', 'Bois de fer', 'i_armure0', 5, 1.5, 5, 'armure', 0.96, 'Résistance : tu subis 4 % de dégâts en moins.'],

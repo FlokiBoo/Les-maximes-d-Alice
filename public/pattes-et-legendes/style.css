@@ -289,3 +289,4 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #armurerie{align-content:safe center}#rayonArmes .duo i{font-style:normal}
 @media(max-width:620px) and (orientation:portrait){#armurerie h2{font-size:26px}#rayonArmes .duo i{display:none}#rayonArmes .dessin{height:74px}#rayonArmes{gap:8px}}
 @media(min-width:621px) and (max-width:1240px){#rayonArmes .carte{flex-basis:0;flex-grow:1}}
+@media(max-width:620px) and (orientation:portrait){#armurerie h2{margin-bottom:12px}}

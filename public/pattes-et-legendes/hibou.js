@@ -1,4 +1,4 @@
-// Le Hibou, 4e classe : plumes en éventail, vol à la place de la roulade, tempête de plumes.
+// Le Hibou, personnage à part : plumes en éventail, vol à la place de la roulade, tempête de plumes.
 // Ses réglages sont dans donnees.js (DEPARTS.hibou, ARMES.plumes) et speciales.js (ULTIMES.hibou). À charger après danger.js.
 const Hibou = (() => {
   const FACE = { h_idle: 'hb_idle', r1: 'hb1', r2: 'hb2', r3: 'hb3', r4: 'hb4', r5: 'hb5', r6: 'hb6', a_cri: 'hb_cri', a_sol: 'hb_sol' };

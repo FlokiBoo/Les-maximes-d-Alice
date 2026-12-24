@@ -5,14 +5,15 @@ const Boutique = (() => {
   // Prix selon le nombre déjà acheté dans le rayon : le joueur choisit l'ordre
   const PRIX = { ultime: [3000, 9000], skin: [5000, 15000, 40000] };
   const ULTIMES = {
-    recyclage: { nom: 'Grand Recyclage', img: 'o_portail', taille: 1.5, texte: 'Un tourbillon vert aspire la horde au même endroit, puis la fait exploser.' },
+    recyclage: { nom: 'Grand Tourbillon', img: 'o_portail', taille: 1.5, texte: 'Un tourbillon vert aspire la horde au même endroit, puis la fait exploser.' },
     sieste: { nom: 'Sieste générale', img: 'o_rune', taille: 1.5, texte: 'Tous les ennemis s\'endorment (4 s, 1 s pour les gardiens), puis prennent un grand coup au réveil.' },
   };
   // pelage = couleurs de l'ombre et de la lumière ; bleu = décalage de teinte des habits bleus, en degrés
+  // Ne jamais retirer une clé d'ici : propre() oublierait l'achat. Quand l'Ours et la Grenouille arrivent, redessiner jarl et mage pour eux.
   const SKINS = {
-    jarl: { classe: 'maillet', nom: 'Jarl des neiges', texte: 'Viking : pelage blanc, runes de givre et casque à cornes.', poses: /^([hard](_|\d)|h_)/, pelage: [[92, 110, 150], [250, 252, 255]], acc: casque },
-    ombre: { classe: 'arc', nom: 'Ombre de la nuit', texte: 'Ninja : chat noir au bandeau rouge.', poses: /^[ce](_|\d)/, pelage: [[14, 12, 26], [104, 96, 138]], acc: bandeau },
-    archimage: { classe: 'baton', nom: 'Archimage', texte: 'Mage : pelage lilas, habits pourpres et grand chapeau étoilé.', poses: /^[fq](_|\d)/, pelage: [[82, 62, 130], [228, 214, 255]], bleu: 75, acc: chapeau },
+    jarl: { classe: 'maillet', nom: 'Jarl des neiges', texte: 'Chat viking : pelage blanc, runes de givre et casque à cornes.', poses: /^([hard](_|\d)|h_)/, pelage: [[92, 110, 150], [250, 252, 255]], acc: casque },
+    ombre: { classe: 'arc', nom: 'Ombre de la nuit', texte: 'Chat ninja : chat noir au bandeau rouge.', poses: /^[ce](_|\d)/, pelage: [[14, 12, 26], [104, 96, 138]], acc: bandeau },
+    archimage: { classe: 'baton', nom: 'Archimage', texte: 'Chat mage : pelage lilas, habits pourpres et grand chapeau étoilé.', poses: /^[fq](_|\d)/, pelage: [[82, 62, 130], [228, 214, 255]], bleu: 75, acc: chapeau },
   };
   // Tête de chaque pose : [x, y du front, largeur, inclinaison en degrés], relevés sur les planches (échelle k de la planche de relevé)
   const TETES = {};
@@ -146,8 +147,8 @@ const Boutique = (() => {
       g.restore(); g.globalAlpha = 1;
     }
   };
-  Speciale.dessus = () => { // les déchets emportés par le tourbillon
-    for (const q of L) if (q.m === 'recyclage' && !q.fait) ['t_can1', 't_bouteille', 't_pap1', 't_can2', 't_gobelet', 't_pneu', 't_pap2', 't_journal'].forEach((n, i) => {
+  Speciale.dessus = () => { // feuilles, fleurs et cristaux emportés par le tourbillon
+    for (const q of L) if (q.m === 'recyclage' && !q.fait) ['w_feuilles', 'p_fleur', 'w_automne', 'o_cristal', 'w_feuilles', 'p_lotus', 'w_automne', 'o_cristal'].forEach((n, i) => {
       const im = img[n]; if (!im) return; const u = (q.t * 0.9 + i / 8) % 1, b = i * 2.4 + q.t * 7, d = q.r * 0.75 * (1 - u), h = 90 * (1 - u * 0.5), w = h * im.width / im.height; g.save(); g.translate(q.x + Math.cos(b) * d, q.y - 60 * (1 - u) + Math.sin(b) * d / PERSPECTIVE); g.rotate(q.t * 9 + i); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
     });
     orig.dessus();
@@ -157,7 +158,7 @@ const Boutique = (() => {
 
   // ================= Écran de la boutique =================
   const ecran = elt(document.body, 'section'); ecran.id = 'boutique'; ecran.hidden = true; ecran.setAttribute('aria-label', 'Boutique à Glands');
-  ecran.innerHTML = '<div class="bq-boite"><h2>Boutique à Glands</h2><p class="bq-solde" aria-live="polite"></p><h3>Ultimes</h3><p class="bq-aide">À choisir après ta classe, à la place de son ultime.</p><div class="bq-rayon" data-r="ultime"></div><h3>Skins</h3><p class="bq-aide">Ils changent le look, pas la force.</p><div class="bq-rayon bq-skins" data-r="skin"></div></div><div class="bq-pied"><button type="button" class="second bq-retour">Retour</button></div>';
+  ecran.innerHTML = '<div class="bq-boite"><h2>Boutique à Glands</h2><p class="bq-solde" aria-live="polite"></p><h3>Ultimes</h3><p class="bq-aide">À choisir après ton personnage, à la place de son ultime.</p><div class="bq-rayon" data-r="ultime"></div><h3>Skins</h3><p class="bq-aide">Ils habillent les chats et changent le look, pas la force.</p><div class="bq-rayon bq-skins" data-r="skin"></div></div><div class="bq-pied"><button type="button" class="second bq-retour">Retour</button></div>';
   let origine = null, arme = null; // origine : l'écran d'où l'on vient ; arme : achat en attente de confirmation
   const apercus = {};
   function apercu(k) { const S = SKINS[k], nom = { maillet: 'h_idle', arc: 'c_idle', baton: 'f_idle' }[S.classe]; return apercus[k] || (img[nom] ? (apercus[k] = rogner(peindre(nom, k))) : ''); }
@@ -197,7 +198,7 @@ const Boutique = (() => {
   let suite = null;
   function choisirUltime(partir) {
     suite = partir; choixEcran.hidden = false; choixEcran.scrollTop = 0; const Z = choixEcran.querySelector('.bq-rayon'); Z.textContent = '';
-    const classe = DEPARTS[monArme], base = Object.assign({ nom: `Ultime du ${classe.nom}`, texte: 'Celui de ta classe.', img: classe.img }, ultimesDeClasse[monArme]);
+    const classe = DEPARTS[monArme], base = Object.assign({ nom: `Ultime du ${classe.nom}`, texte: 'Celui de ton personnage.', img: classe.img }, ultimesDeClasse[monArme]);
     let focus = null;
     for (const [k, U] of [[null, base], ...Object.keys(ULTIMES).filter(k => D.achats.includes(k)).map(k => [k, ULTIMES[k]])]) {
       const b = elt(Z, 'button', 'bq-carte'); b.type = 'button'; b.dataset.bq = k || 'classe'; const im = elt(b, 'img'); im.alt = ''; im.src = `img/${U.img}.webp`; const t = elt(b, 'span', 'bq-texte'); elt(t, 'strong', '', U.nom); elt(t, 'span', '', U.texte);

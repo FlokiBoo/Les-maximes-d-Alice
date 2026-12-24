@@ -434,7 +434,7 @@ function affiche() {
   const L = toile.width, B = toile.height; if (L < B * 1.1) return;
   const pose = (n, x, bas, h, miroir, rot = 0) => { const im = img[n], w = h * B * im.width / im.height; sprite(im, x * L, bas * B, w, h * B, 0.5, miroir, rot); }, o = Math.sin(temps * 1.6) * 0.006;
   Fx.lueur(g, L * 0.76, B * 0.5, B * 0.75, '255,214,110', 0.55); g.globalAlpha = 1;
-  pose('g_up', 0.76, 0.86 + o, 0.86, false); pose('m_ferraille', 0.94, 0.97 - o, 0.5, false); pose('m_megot', 0.93, 0.45 + o * 3, 0.26, false); pose('m_fut', 0.565, 0.95 + o, 0.32, true);
+  pose('g_up', 0.76, 0.86 + o, 0.86, false); pose('f_geant', 0.94, 0.97 - o, 0.5, false); pose('f_babayaga', 0.93, 0.45 + o * 3, 0.26, false); pose('f_isba', 0.565, 0.95 + o, 0.32, true);
   pose('titre_chat', 0.745, 1.06, 0.82 * (1 + o), false);
 }
 
