@@ -42,9 +42,30 @@ const BIOMES = {
       petits: ['gant', 'bonnet', 'boule', 'patin'], grands: ['luge', 'canon', 'frigo'],
       decor: [['p_sapin', 1200, 900], ['p_sapin', 3200, 1690], ['p_sapin', 3330, 880], ['p_sapin', 1050, 1650], ['p_glace', 1750, 1720], ['p_glace', 2750, 800]] },
   },
+  neons: {
+    arene: 5, carte: 'b6', sol: '#b0a6dc', particularite: 'dalles',
+    salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1230], feux: [], eaux: [], murs: [], sol: [[1450, 500], [2950, 500], [3230, 640], [3560, 640], [3890, 830], [4000, 1390], [3850, 1650], [3330, 1900], [2950, 2060], [1450, 2060], [1080, 1900], [540, 1650], [400, 1390], [510, 830], [860, 640], [1170, 640]] },
+    fiche: { nom: 'La Ville de néons', fond: 'fond2', ambiance: [250, 246, 255], halo: '255,220,250', brume: '150,90,220', porte: '255,110,200', poussiere: ['255,170,220', '120,230,255'], sombre: '#241a58',
+      petits: ['souris', 'telephone', 'manette', 'casque'], grands: ['cable', 'robot', 'borne'],
+      decor: [['p_cerisier', 1200, 900], ['p_cerisier', 3200, 1690], ['p_toro', 3330, 880], ['p_toro', 1050, 1650], ['p_toro', 1750, 1720], ['p_toro', 2750, 800]] },
+  },
+  plage: {
+    arene: 6, carte: 'b7', sol: '#fad68e', particularite: 'maree', mer: { x: 2200, y: 1230, rx: 2000, ry: 900 },
+    salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1230], feux: [], eaux: [], murs: [], sol: [[1450, 500], [2950, 500], [3230, 640], [3560, 640], [3890, 830], [4000, 1390], [3850, 1650], [3330, 1900], [2950, 2060], [1450, 2060], [1080, 1900], [540, 1650], [400, 1390], [510, 830], [860, 640], [1170, 640]] },
+    fiche: { nom: 'Le Lagon de la Lusca', fond: 'fond1', ambiance: [255, 252, 244], halo: '255,250,225', brume: '90,220,235', porte: '60,220,235', poussiere: ['255,255,255', '255,226,150'], sombre: '#0f5a86',
+      petits: ['lunettes', 'seau', 'bouteille', 'crabe'], grands: ['bouee', 'transat', 'goudron'],
+      decor: [['p_parasol', 1200, 900], ['p_parasol', 3200, 1690], ['p_chateau', 3330, 880], ['p_chateau', 1050, 1650], ['p_parasol', 1750, 1720], ['p_chateau', 2750, 800]] },
+  },
+  jungle: {
+    arene: 7, carte: 'b8', sol: '#9cd4aa', particularite: 'plantes',
+    salle: { taille: { l: 4400, h: 2475 }, cadre: true, centre: [2200, 1230], feux: [], eaux: [], murs: [], sol: [[1450, 500], [2950, 500], [3230, 640], [3560, 640], [3890, 830], [4000, 1390], [3850, 1650], [3330, 1900], [2950, 2060], [1450, 2060], [1080, 1900], [540, 1650], [400, 1390], [510, 830], [860, 640], [1170, 640]] },
+    fiche: { nom: 'La Jungle de la Boiúna', fond: 'fond1', ambiance: [248, 255, 244], halo: '240,255,205', brume: '70,190,130', porte: '120,240,120', poussiere: ['200,255,140', '255,220,120'], sombre: '#0f4a3a',
+      petits: ['gantjardin', 'mousse', 'pot', 'arrosoir'], grands: ['tuyau', 'tondeuse', 'brouette'],
+      decor: [['p_piege', 1300, 900], ['p_piege', 3100, 1660], ['p_piege', 2720, 820], ['p_piege', 1680, 1740], ['p_heliconia', 3330, 960], ['p_heliconia', 1050, 1600], ['p_idole', 780, 1180], ['p_idole', 3620, 1300]] },
+  },
 };
 // h = hauteur, r = rayon de l'obstacle, v = force du balancement
-const DECORS_BIOMES = { p_piege: { h: 210, r: 0, piege: true }, p_sapin: { h: 330, r: 44, v: 0.03 }, p_glace: { h: 210, r: 66 }, p_champignon: { h: 150, r: 0, tremplin: true }, p_marguerite: { h: 300, r: 26, v: 0.07 }, p_fourneau: { h: 260, r: 62 }, p_casse: { h: 270, r: 66 }, p_moulin: { h: 270, r: 20, moulin: true }, p_arbre_ciel: { h: 330, r: 34, v: 0.05 }, p_cristal_ciel: { h: 190, r: 52, flotte: true }, p_palmier: { h: 370, r: 30, v: 0.06 }, p_obelisque: { h: 330, r: 48 }, p_chat_sable: { h: 230, r: 52 } };
+const DECORS_BIOMES = { p_heliconia: { h: 280, r: 30, v: 0.05 }, p_idole: { h: 220, r: 70 }, p_parasol: { h: 300, r: 30, v: 0.03 }, p_chateau: { h: 170, r: 66 }, p_cerisier: { h: 340, r: 32, v: 0.04 }, p_toro: { h: 200, r: 50 }, p_piege: { h: 210, r: 0, piege: true }, p_sapin: { h: 330, r: 44, v: 0.03 }, p_glace: { h: 210, r: 66 }, p_champignon: { h: 150, r: 0, tremplin: true }, p_marguerite: { h: 300, r: 26, v: 0.07 }, p_fourneau: { h: 260, r: 62 }, p_casse: { h: 270, r: 66 }, p_moulin: { h: 270, r: 20, moulin: true }, p_arbre_ciel: { h: 330, r: 34, v: 0.05 }, p_cristal_ciel: { h: 190, r: 52, flotte: true }, p_palmier: { h: 370, r: 30, v: 0.06 }, p_obelisque: { h: 330, r: 48 }, p_chat_sable: { h: 230, r: 52 } };
 // Rafales : le vent prévient, puis pousse tout le monde. pousse = pixels par seconde ; le chat garde l'avantage en courant dans le bon sens. Jamais pendant un gardien.
 const RAFALES = { premiere: 6, pause: [9, 13], annonce: 1.6, duree: 3.6, heros: 165, petit: 190, grand: 60, butin: 130 };
 // Sables mouvants : ils se déplacent ; heros, petit, grand = part de la vitesse gardée dedans (la roulade et ce qui vole passent sans ralentir). Jamais pendant un gardien.
@@ -57,7 +78,7 @@ const LAVES = { pause: [6, 9], annonce: 1.5, duree: 3.4, long: 1250, large: 130,
 // Plaques de glace : on y va plus vite (elan), mais on met du temps à tourner (inertie : plus c'est bas, plus ça glisse). Les petits monstres glissent aussi. Jamais pendant un gardien.
 const GLACE = { nombre: 4, r: [240, 330], vie: [16, 24], annonce: 0.9, elan: 1.22, inertie: 2.6, petit: 1.3 };
 // Dalles électriques : elles clignotent, puis se déchargent une fois. degats = chat ; petit, grand = part de vie perdue ; etourdi en secondes. Jamais pendant un gardien.
-const DALLES = { l: 300, h: 210, pause: [5, 7.5], annonce: 1.25, duree: 0.45, degats: 4, petit: 0.4, grand: 0.08, etourdi: 0.9 };
+const DALLES = { l: 300, h: 210, pause: [5, 7.5], annonce: 1.25, duree: 0.45, degats: 3, petit: 0.4, grand: 0.08, etourdi: 0.9 };
 const MOTIFS = [[[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [2, 0], [-2, 0], [0, 2], [0, -2]], [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]], [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]], [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-2, 2], [-1, 2], [0, 2], [1, 2], [2, 2], [-2, -2], [-1, -2], [0, -2], [1, -2], [2, -2]]]; // damier, croix, anneau, rangées : il reste toujours une dalle sûre à côté
 // Marée : le sable sec rétrécit jusqu'à min, puis revient. heros, petit, grand = part de la vitesse gardée dans l'eau. Basse pendant un gardien.
 const MAREE = { bas: 13, monte: 3, haut: 8, descend: 3, min: 0.55, heros: 0.65, petit: 0.5, grand: 0.75 };
@@ -84,7 +105,7 @@ Object.assign(MONSTRES, {
   manette: { img: ['t_manette'], h: 104, r: 31, vie: 14, vitesse: 215, degats: 6, zone: 112, portee: 260, arme: 0.55, repos: 1.3, poids: 1.5, or: 1, petit: true, saute: true },
   casque: { img: ['t_casque'], h: 104, r: 29, vie: 10, vitesse: 280, degats: 5, zone: 82, portee: 110, arme: 0.45, repos: 0.9, vole: 52, poids: 1.7, or: 1, petit: true },
   robot: { img: ['m_robot'], h: 118, r: 54, vie: 100, vitesse: 195, degats: 10, portee: 400, arme: 0.7, repos: 1.4, poids: 0.6, or: 3, animal: true, fonce: 460, large: 118 },
-  borne: { img: ['m_borne'], h: 190, r: 50, vie: 115, vitesse: 150, degats: 10, portee: 500, arme: 0.7, repos: 1.6, poids: 0.5, or: 4, animal: true, tireur: true },
+  borne: { img: ['m_borne'], h: 190, r: 50, vie: 115, vitesse: 150, degats: 8, portee: 500, arme: 0.8, repos: 1.9, poids: 0.5, or: 4, animal: true, tireur: true },
   lunettes: { img: ['t_lunettes'], h: 66, r: 28, vie: 10, vitesse: 280, degats: 5, zone: 82, portee: 110, arme: 0.45, repos: 0.9, vole: 60, poids: 1.8, or: 1, petit: true },
   seau: { img: ['t_seau'], h: 110, r: 29, vie: 16, vitesse: 200, degats: 6, zone: 112, portee: 260, arme: 0.6, repos: 1.3, poids: 1.3, or: 1, petit: true, saute: true },
   bouee: { img: ['m_bouee'], h: 138, r: 50, vie: 90, vitesse: 190, degats: 10, portee: 440, arme: 0.75, repos: 1.5, poids: 1, or: 3, animal: true, fonce: 520, large: 110, nage: true },
@@ -151,6 +172,16 @@ const TENUES = { clairiere: { // contes de France : tous les monstres de la cart
   capsule: { img: ['f_babouche'], pose: 'f_babouche2', nom: 'Babouche ailée' },
   drone: { img: ['f_manticore'], pose: 'f_manticore2', h: 156, nom: 'Manticore' }, ventilo: { img: ['f_div'], pose: 'f_div2', h: 186, nom: 'Div souffleur' }, grappe: { img: ['f_lampe'], pose: 'f_lampe2', h: 190, nom: 'Lampe aux génies' },
   neonterne: { img: ['f_fontaine'], nom: 'Fontaine guérisseuse' }, cartox: { img: ['f_karkadann'], pose: 'f_karkadann2', h: 168, nom: 'Karkadann' }, ferraille: { img: ['f_roc'], pose: 'f_roc2', nom: 'Oiseau Roc' },
+}, plage: { // légendes des Caraïbes
+  capsule: { img: ['f_coco'], pose: 'f_coco2', nom: 'Coco hanté' }, bouteille: { img: ['f_duppy'], pose: 'f_duppy2', h: 128, nom: 'Duppy' }, crabe: { img: ['f_coffre'], pose: 'f_coffre2', h: 104, nom: 'Coffre maudit' },
+  goudron: { img: ['f_massa'], pose: 'f_massa2', h: 178, nom: 'Massacooramaan' }, goutte: { img: ['f_boue'], nom: 'Goutte de vase' },
+  neonterne: { img: ['f_tambour'], nom: 'Tambour enchanté' }, cartox: { img: ['f_pirate'], pose: 'f_pirate2', nom: 'Pirate maudit' }, ferraille: { img: ['f_moko'], pose: 'f_moko2', nom: 'Moko Jumbie' },
+}, jungle: { // légendes du Brésil : les six types nés avec ce biome sont dans NEUFS
+  mousse: { img: ['f_boitata'], pose: 'f_boitata2', h: 100, nom: 'Boitatá' }, capsule: { img: ['f_guarana'], pose: 'f_guarana2', nom: 'Guarana curieux' },
+  neonterne: { img: ['f_nenuphar'], nom: 'Vitória-régia' }, cartox: { img: ['f_caipora'], pose: 'f_caipora2', nom: 'Caipora' }, ferraille: { img: ['f_anhanga'], pose: 'f_anhanga2', nom: 'Anhangá' },
+}, neons: { // esprits du Japon : les six types nés avec ce biome sont dans NEUFS
+  capsule: { img: ['f_sandale'], pose: 'f_sandale2', nom: 'Sandale hantée' }, cable: { img: ['f_miroir'], pose: 'f_miroir2', h: 180, nom: 'Miroir hanté' },
+  neonterne: { img: ['f_theiere'], nom: 'Théière tanuki' }, cartox: { img: ['f_oni'], pose: 'f_oni2', nom: 'Oni' }, ferraille: { img: ['f_gasha'], pose: 'f_gasha2', nom: 'Squelette géant' },
 }, neige: { // légendes de Norvège : les six types nés avec ce biome sont dans NEUFS
   capsule: { img: ['f_mare'], pose: 'f_mare2', nom: 'Mare des cauchemars' }, frigo: { img: ['f_trollglace'], pose: 'f_trollglace2', h: 200, nom: 'Troll des glaces' },
   neonterne: { img: ['f_chaudron'], nom: 'Chaudron d\'hydromel' }, cartox: { img: ['f_garde'], pose: 'f_garde2', nom: 'Garde du tumulus' }, ferraille: { img: ['f_jotun'], pose: 'f_jotun2', nom: 'Géant de givre' },
@@ -162,9 +193,15 @@ const TENUES = { clairiere: { // contes de France : tous les monstres de la cart
 const NEUFS = {
   gant: { img: ['f_nisse'], pose: 'f_nisse2', h: 124, nom: 'Nisse' }, bonnet: { img: ['f_trollinet'], pose: 'f_trollinet2', h: 118, nom: 'Trollinet' }, boule: { img: ['f_jokul'], pose: 'f_jokul2', h: 122, nom: 'Jokul' }, patin: { img: ['f_bouc'], pose: 'f_bouc2', h: 118, nom: 'Bouc de Yule' },
   luge: { img: ['f_draugen'], pose: 'f_draugen2', h: 170, nom: 'Draugen' }, canon: { img: ['f_nokk'], pose: 'f_nokk2', h: 182, nom: 'Nøkk' },
+  souris: { img: ['f_raiju'], pose: 'f_raiju2', h: 108, nom: 'Raijū' }, telephone: { img: ['f_lanterne'], pose: 'f_lanterne2', h: 126, nom: 'Lanterne fantôme' }, manette: { img: ['f_kasa'], pose: 'f_kasa2', h: 132, nom: 'Parapluie farceur' }, casque: { img: ['f_ittan'], pose: 'f_ittan2', h: 92, nom: 'Drap volant' },
+  robot: { img: ['f_roue'], pose: 'f_roue2', h: 160, nom: 'Roue de feu' }, borne: { img: ['f_kappa'], pose: 'f_kappa2', h: 182, nom: 'Kappa' },
+  lunettes: { img: ['f_soucouyant'], pose: 'f_soucouyant2', h: 116, nom: 'Soucouyant' }, seau: { img: ['f_baccoo'], pose: 'f_baccoo2', h: 128, nom: 'Baccoo' },
+  bouee: { img: ['f_rolling'], pose: 'f_rolling2', h: 160, nom: 'Rolling Calf' }, transat: { img: ['f_lagahou'], pose: 'f_lagahou2', h: 190, nom: 'Lagahou' },
+  gantjardin: { img: ['f_curupira'], pose: 'f_curupira2', h: 122, nom: 'Curupira' }, pot: { img: ['f_cuia'], pose: 'f_cuia2', h: 124, nom: 'Cabeça de Cuia' }, arrosoir: { img: ['f_cuca'], pose: 'f_cuca2', h: 124, nom: 'Cuca' },
+  tuyau: { img: ['f_boto'], pose: 'f_boto2', h: 184, nom: 'Boto enchanté' }, tondeuse: { img: ['f_mule'], pose: 'f_mule2', h: 168, nom: 'Mule sans tête' }, brouette: { img: ['f_mapi'], pose: 'f_mapi2', h: 184, nom: 'Mapinguari' },
 };
 for (const k in NEUFS) { Object.assign(MONSTRES[k], NEUFS[k]); NOMS[k] = NEUFS[k].nom; }
-Object.assign(MONSTRES.bigfoot, { img: ['f_roitroll'], pose: 'f_roitroll2', nom: 'Roi des trolls' }); AUTRES_IMAGES.push('f_roitroll', 'f_roitroll2');
+Object.assign(MONSTRES.bigfoot, { img: ['f_roitroll'], pose: 'f_roitroll2', nom: 'Roi des trolls' }); Object.assign(MONSTRES.kraken, { img: ['f_lusca'], pose: 'f_lusca2', nom: 'La Lusca' }); Object.assign(MONSTRES.ecrangoule, { img: ['f_masque'], pose: 'f_masque2', nom: 'Renard aux neuf queues' }); Object.assign(MONSTRES.devoreuse, { img: ['f_boiuna'], pose: 'f_boiuna2', nom: 'La Boiúna' }); AUTRES_IMAGES.push('f_boiuna', 'f_boiuna2', 'f_roitroll', 'f_roitroll2', 'f_masque', 'f_masque2', 'f_lusca', 'f_lusca2');
 MONSTRES.dragon.nom = 'Zmeï Gorynytch'; MONSTRES.sylphe.nom = 'Génie des tempêtes'; // leurs dessins gardent leurs noms : g_idle, g_up, g_souffle, s_idle, s_souffle
 const COMMUNS = Object.fromEntries([...new Set(Object.values(TENUES).flatMap(Object.keys))].map(k => [k, { ...MONSTRES[k], nom: MONSTRES[k].nom || NOMS[k] }])), NOMS_COMMUNS = Object.fromEntries(Object.keys(COMMUNS).map(k => [k, NOMS[k]]));
 function habillerBiome(n) {

@@ -378,7 +378,7 @@ addEventListener('resize', tailler);
 function ombre(x, y, r, a = 0.36) { if (r <= 0) return; g.globalAlpha = a; g.fillStyle = '#16240a'; g.beginPath(); g.ellipse(x, y, r, r * 0.36, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
 function sprite(im, x, y, w, h, ax, miroir, rot = 0, sx = 1, sy = 1, blancA = 0, cle) {
   g.save(); g.translate(x, y); if (miroir) g.scale(-1, 1); g.rotate(rot); g.scale(sx, sy); g.drawImage(im, -ax * w, -h, w, h);
-  if (blancA > 0 && blanc[cle]) { g.globalAlpha *= blancA; g.drawImage(blanc[cle], -ax * w, -h, w, h); } g.restore();
+  if (blancA > 0 && blancDe(cle)) { g.globalAlpha *= blancA; g.drawImage(blanc[cle], -ax * w, -h, w, h); } g.restore();
 }
 function dessinerHeros() {
   const h = heros, pose = dessinChat(h), p = POSES[pose], im = img[pose], e = HEROS.echelle * (p.e || 1), w = im.width * e, H2 = im.height * e;
@@ -530,12 +530,28 @@ function boucle(t) { requestAnimationFrame(boucle); if (manuel) return; const dt
   lireManette(); if (!$('arbre').hidden) return; // l'arbre couvre tout l'écran : inutile de dessiner le jeu dessous
   const pas = Math.ceil(dt / 0.034) || 1; for (let i = 0; i < pas; i++) avancer(dt / pas); dessiner(); } // image lente : le jeu garde sa vitesse, en deux ou trois petits pas
 
+// Version toute blanche d'un dessin, montrée un instant quand il est touché : faite au premier coup reçu, à demi-taille, pour ménager la mémoire du téléphone
+function blanchirImage(im, e) { const c = document.createElement('canvas'); c.width = Math.max(1, im.width * e); c.height = Math.max(1, im.height * e); const q = c.getContext('2d'); q.drawImage(im, 0, 0, c.width, c.height); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); return c; }
+const blancDe = k => blanc[k] || (img[k] && img[k].width > 1 ? blanc[k] = blanchirImage(img[k], 0.5) : null);
+
+// Les dessins qui ne servent qu'à partir de la 3e carte arrivent pendant la partie, dans l'ordre des cartes
+function imagesTardives() {
+  const de = n => { const A = ARENES[n], B = BIOMES[A.biome], T = Object.values(TENUES[A.biome] || {}), M = [...A.petits, ...A.grands, A.boss].map(k => MONSTRES[k]).filter(Boolean); return [...[...M, ...T].flatMap(c => [...c.img, c.pose]), ...(B ? [...B.fiche.decor, ...(B.objets || [])].map(d => d[0]) : [])]; };
+  const avant = new Set([...de(0), ...de(1)]), L = new Set(); for (let n = 2; n < ARENES.length; n++) for (const k of de(n)) if (AUTRES_IMAGES.includes(k) && !avant.has(k)) L.add(k); return [...L];
+}
+window.imagesPretes = false;
+async function chargerSuite(L) { // quatre à la fois ; sans réseau, on réessaie plus tard
+  const suivant = async () => { while (L.length) { const k = L.shift(), i = new Image(); i.src = `img/${k}.webp`; try { await i.decode(); img[k] = i; } catch (e) { L.push(k); await new Promise(r => setTimeout(r, 4000)); } } };
+  await Promise.all([suivant(), suivant(), suivant(), suivant()]); window.imagesPretes = true;
+}
+
 async function charger() {
   const noms = [...Object.keys(POSES), ...AUTRES_IMAGES, ...DECORS_PEINTS]; let n = 0;
   for (const O of [ARMES, BONUS]) for (const k in O) for (const c of ['img', 'img2', 'dessin']) if (O[k][c] && !noms.includes(O[k][c])) noms.push(O[k][c]); // les dessins des cartes, tous
-  await Promise.all(noms.map(async k => { const i = new Image(); i.src = `img/${k}.webp`; await i.decode(); img[k] = i; $('jouer').textContent = `Chargement ${Math.round(++n / noms.length * 100)} %`; }));
-  // Version toute blanche de chaque personnage, montrée un instant quand il est touché
-  for (const k of noms) if (!DECORS_PEINTS.includes(k)) { const c = document.createElement('canvas'); c.width = img[k].width; c.height = img[k].height; const q = c.getContext('2d'); q.drawImage(img[k], 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#fff'; q.fillRect(0, 0, c.width, c.height); blanc[k] = c; }
+  const plusTard = imagesTardives(), vite = noms.filter(k => !plusTard.includes(k));
+  await Promise.all(vite.map(async k => { const i = new Image(); i.src = `img/${k}.webp`; await i.decode(); img[k] = i; $('jouer').textContent = `Chargement ${Math.round(++n / vite.length * 100)} %`; }));
+  for (const k in POSES) blanc[k] = blanchirImage(img[k], 1);
+  const vide = document.createElement('canvas'); vide.width = vide.height = 1; for (const k of plusTard) img[k] = vide; chargerSuite([...plusTard]);
   try { await document.fonts.load('40px "Lilita One"'); } catch (e) { /* police de secours */ }
   heros = nouveauHeros(); batir(0); tailler(); cam = { x: 1500, y: 700 }; $('jouer').disabled = false; $('jouer').textContent = 'Jouer'; remplirSouvenirs(); Decouverte.titre(); $('jouer').focus(); requestAnimationFrame(boucle);
 }

@@ -63,7 +63,7 @@ const POSES = {
   hb_idle: { ax: 151 }, hb1: { ax: 150 }, hb2: { ax: 150 }, hb3: { ax: 149 }, hb4: { ax: 148 }, hb5: { ax: 149 }, hb6: { ax: 150 }, hb_vise: { ax: 260 }, hb_tir: { ax: 205 }, hb_vol1: { ax: 149 }, hb_vol2: { ax: 202 }, hb_cri: { ax: 250 }, hb_sol: { ax: 210 }, hd_idle: { ax: 151 }, hd1: { ax: 154 }, hd2: { ax: 151 }, hd3: { ax: 151 }, hd_tir: { ax: 203 },
   a_saut: { ax: 165, e: 1.12 }, a_sol: { ax: 125, e: 1.17 }, a_cri: { ax: 193, e: 1.1 },
 };
-const AUTRES_IMAGES = ['x_sphinx','x_sphinx2','x_troll','x_troll2','x_tele','x_tele2','x_kraken','x_kraken2','x_tentacule','x_plante','x_plante2','x_levia','x_levia2','x_fumee','x_fumee2','t_frite','t_bille','t_journal','t_bouteille','t_ballon','t_mousse','m_frigo','m_cable','m_voiture','m_goudron','m_fauteuil','m_vapeur',
+const AUTRES_IMAGES = ['x_sphinx','x_sphinx2','x_tentacule','x_plante','x_plante2','x_levia','x_levia2','x_fumee','x_fumee2','t_frite','t_bille','t_journal','t_bouteille','t_ballon','t_mousse','m_frigo','m_cable','m_voiture','m_goudron','m_fauteuil','m_vapeur',
   'o_soin','m_pile','m_caps','m_capb','m_ghost','b_idle','b_up','b_slam','p_chene','p_cristal','p_tronc','p_colonne','n_renard','n_herisson','n_lapin','n_grenouille','titre_chat',
   'm_fut','m_araignee','m_ferraille','m_megot','m_serpent','g_idle','g_up','g_souffle','o_pot','o_caisses','t_can1','t_can2','t_pap1','t_pap2','t_gobelet','t_ampoule','t_crabe','t_pneu',
   'i_maillet0','i_maillet1','i_maillet2','i_maillet3','i_casque1','i_gants','i_bottes','i_armure0','i_armure1','i_amulette0','i_amulette1','w_ronde','w_souche','w_racines','w_foudre','w_glace','w_feu','w_feuilles','w_chene',
@@ -275,7 +275,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 p'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-24 q'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
