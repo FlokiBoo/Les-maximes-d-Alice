@@ -52,7 +52,8 @@ h1{font-size:40px;line-height:1;font-weight:700}
 .cam.la{background:color-mix(in srgb,#fff 20%,transparent)}.cam:last-child{flex-direction:row-reverse;text-align:right}
 .sac{text-align:center;font-size:13px;color:var(--sur2);line-height:1.1}.sac b{display:block;font-size:18px;color:var(--sur)}
 #zone{flex:1;display:grid;place-items:center;container-type:size}
-#grille{width:min(100cqw,100cqh);aspect-ratio:1;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;background:var(--trait);border:3px solid var(--carte);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size;color:var(--ink)}
+#cadre{width:min(100cqw,100cqh);aspect-ratio:1;overflow:hidden;border-radius:10px;touch-action:none}
+#grille{width:100%;aspect-ratio:1;position:relative;transform-origin:0 0;transition:transform .22s ease-out;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;background:var(--trait);border:3px solid var(--carte);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size;color:var(--ink)}
 #grille>i{font-style:normal;background:var(--case);display:grid;place-items:center;position:relative;aspect-ratio:1;font-size:2.6cqw;font-weight:600;color:light-dark(#131a45b0,#ffffffc0);cursor:pointer}
 i.LD{background:var(--LD)!important}i.LT{background:var(--LT)!important}i.MD{background:var(--MD)!important}i.MT{background:var(--MT)!important;color:#fff!important}
 i.LT{color:#fff!important}
@@ -68,7 +69,9 @@ i.cur{box-shadow:inset 0 0 0 2.5px var(--neuf)}i.cur::after{content:"→";positi
 #main .j{width:100%;height:100%;font-size:24px;cursor:grab;border:0;padding:0;min-height:0;box-shadow:0 3px 0 light-dark(#0a0e2a,#a9b1de)}
 #main .j.sel{background:var(--neuf);color:#131a45;transform:translateY(-5px)}#main .j.ech{background:var(--MT);color:#fff}
 .cmd{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1.4fr;gap:5px}.cmd button{padding:6px 2px;font-size:14px}.cmd .nu{color:var(--sur)}
-.ghost{position:fixed;z-index:9;pointer-events:none;width:46px;height:46px;font-size:24px;transform:translate(-50%,-115%);box-shadow:0 8px 18px #0006}
+#vise{position:absolute;z-index:4;width:6.667%;height:6.667%;pointer-events:none;display:grid}#vise .j{inset:-22%!important;font-size:6.4cqw!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #131a45,0 6px 14px #0007}
+.pris{opacity:.3}#main .j,#grille{-webkit-touch-callout:none}
+.ghost{position:fixed;z-index:9;pointer-events:none;width:54px;height:54px;font-size:28px;transform:translate(-50%,-110%);box-shadow:0 8px 18px #0006}
 dialog{border:0;border-radius:20px;padding:20px;width:min(420px,calc(100vw - 28px));max-height:86vh;overflow:auto;background:var(--carte);color:var(--ink)}dialog::backdrop{background:#0a0f30a8}
 dialog h2{font-size:24px;line-height:1.15;margin-bottom:6px}dialog p{color:var(--ink2);margin-bottom:12px}.pile{display:grid;gap:8px}dialog button{background:var(--case)}dialog button.or{background:var(--neuf)}
 .alph{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.alph button{padding:0}
@@ -77,7 +80,7 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:6px}dialog p{color:var(-
 </style>
 <main id="jeu" hidden>
  <div class="score"><div class="cam" id="c0"></div><div class="sac"><b id="sac"></b>au sac</div><div class="cam" id="c1"></div></div>
- <div id="zone"><div id="grille" aria-label="Plateau"></div></div>
+ <div id="zone"><div id="cadre"><div id="grille" aria-label="Plateau"></div></div></div>
  <div id="info" role="status"></div>
  <div id="main"></div>
  <div class="cmd"><button class="nu" id="menu">Menu</button><button class="nu" id="mel">Mêler</button><button class="nu" id="ech">Échanger</button><button class="nu" id="pas">Passer</button><button class="or" id="val">Jouer</button></div>
@@ -153,7 +156,8 @@ function dessiner(){
   const inf=$('info'),v=$('val');inf.className='';v.disabled=occupe||p.tour===1;v.textContent='Jouer';
   if(U.ech){inf.innerHTML='<span>Touche les lettres à rendre</span>';v.textContent=U.ech.length?'Rendre '+U.ech.length:'Annuler'}
   else if(U.pose.length){const e=M.evaluer(p.b,U.pose);if(e.ok){inf.className='ok';inf.innerHTML=`<span>${e.mots.map(m=>m.mot).join(', ')}${e.prime?', 7 lettres +50':''}</span><b>${e.score} pts</b>`}else{inf.className='ko';inf.innerHTML=`<span>${esc(e.err)}</span>`;v.disabled=true}}
-  else{const h=p.hist.at(-1);inf.innerHTML=`<span>${occupe?esc(G.bot.nom)+' réfléchit…':U.msg?esc(U.msg):h?decrire(h):'À toi de jouer'}</span>${!occupe&&h?.j===1&&h.mot&&!U.msg?`<b>${h.pts} pts</b>`:''}`;v.disabled=true}
+  else{const h=p.hist.at(-1);inf.innerHTML=`<span>${occupe?esc(G.bot.nom)+' réfléchit…':U.msg?esc(U.msg):h?decrire(h):'Glisse une lettre, puis touche les suivantes'}</span>${!occupe&&h?.j===1&&h.mot&&!U.msg?`<b>${h.pts} pts</b>`:''}`;v.disabled=true}
+  zoomer();
   $('mel').textContent=U.pose.length?'Retirer':'Mêler';$('ech').textContent=U.ech?'Annuler':G.classe||U.pose.length||occupe?'Échanger':'Échanger';
   $('ech').disabled=$('pas').disabled=occupe||p.tour===1||(!!U.pose.length);if(p.sac.length<7&&!U.ech)$('ech').disabled=true;
 }
@@ -164,10 +168,28 @@ function poser(i,q){
   if(av){av.p=q}else if(l===26){demJoker(i,q);return true}else U.pose.push({i,p:q,l,j:false});
   U.sel=null;U.msg='';avancer(q);dessiner();return true;
 }
-function avancer(q){if(!U.cur||U.cur.p!==q)return;const pas=U.cur.d?15:1;let n=q;do{if(U.cur.d?n+15>224:n%15===14){U.cur=null;return}n+=pas}while(S.pg.p.b[n]||U.pose.some(x=>x.p===n));U.cur.p=n}
+// la case suivante est visée d'office : il suffit ensuite de toucher les lettres dans l'ordre
+function avancer(q){
+  const pris=n=>S.pg.p.b[n]||U.pose.some(x=>x.p===n),b=S.pg.p.b,autre=U.pose.find(x=>x.p!==q);
+  let d=U.cur&&U.cur.p===q?U.cur.d:null;
+  if(autre)d=autre.p%15===q%15?1:(autre.p/15|0)===(q/15|0)?0:d;
+  if(d===null)d=((q>14&&b[q-15])||(q<210&&b[q+15]))&&!(q%15&&b[q-1])&&!(q%15<14&&b[q+1])?1:0;
+  let n=q;do{if(d?n>209:n%15===14){U.cur=null;return}n+=d?15:1}while(pris(n));U.cur={p:n,d};
+}
+// zoom : le plateau grossit dès la première lettre posée, puis suit le mot
+const Z={on:false,x:0,y:0,k:1.6},cadre=$('cadre'),borne=v=>Math.min(0,Math.max(cadre.clientWidth*(1-Z.k),v));
+function appliquerZoom(){$('grille').style.transform=Z.on?`translate(${Z.x}px,${Z.y}px) scale(${Z.k})`:''}
+function zoomer(){
+  const veut=S.loupe!==false&&cadre.clientWidth<480&&U.pose.length>0;
+  if(!veut){if(Z.on){Z.on=false;appliquerZoom()}return}
+  const W=cadre.clientWidth,t=W/15*Z.k,q=U.cur?U.cur.p:U.pose.at(-1).p,cx=(q%15+.5)*t,cy=((q/15|0)+.5)*t;
+  if(!Z.on){Z.on=true;Z.x=borne(W/2-cx);Z.y=borne(W/2-cy)}
+  else{const m=t*1.6;if(cx+Z.x<m||cx+Z.x>W-m)Z.x=borne(W/2-cx);if(cy+Z.y<m||cy+Z.y>W-m)Z.y=borne(W/2-cy)}
+  appliquerZoom();
+}
 function demJoker(i,q){const d=boite(`<h2>Quelle lettre pour le joker ?</h2><p>Il vaut 0 point.</p><div class="alph">${Array.from({length:26},(_,l)=>`<button data-l="${l}">${L(l)}</button>`).join('')}</div>`);
   d.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;d.onclick=null;fermer();U.pose.push({i,p:q,l:+b.dataset.l,j:true});U.sel=null;avancer(q);dessiner()}}
-const retirer=i=>{const x=U.pose.find(x=>x.i===i);U.pose=U.pose.filter(y=>y!==x);if(x&&U.cur)U.cur.p=x.p;dessiner()};
+const retirer=i=>{const x=U.pose.find(x=>x.i===i);U.pose=U.pose.filter(y=>y!==x);U.cur=x&&U.pose.length?{p:x.p,d:U.cur?.d||0}:null;dessiner()};
 function toucherCase(q){
   if(U.ech)return;const n=U.pose.find(x=>x.p===q);if(n)return retirer(n.i);if(S.pg.p.b[q])return;
   if(U.sel!==null)return poser(U.sel,q);
@@ -177,27 +199,56 @@ function toucherJeton(i){
   if(U.ech){U.ech=U.ech.includes(i)?U.ech.filter(x=>x!==i):[...U.ech,i];return dessiner()}
   if(U.cur)return poser(i,U.cur.p);U.sel=U.sel===i?null:i;dessiner();
 }
-// glisser-déposer et toucher
+// glisser-déposer et toucher : la lettre s'aimante à la case libre la plus proche, affichée au-dessus du doigt
 let dr=null;
+const vise=document.createElement('b');vise.id='vise';vise.hidden=true;$('grille').append(vise);
+function cible(x,y,i){
+  const R=$('grille').getBoundingClientRect(),C=cadre.getBoundingClientRect(),t=R.width/15;
+  if(x<C.left-t*.6||x>C.right+t*.6||y<C.top-t*.6||y>C.bottom+t*.5)return null;
+  const u=(x-R.left)/t-.5,v=(y-R.top)/t-.5;let best=null,bd=1.7;
+  for(let l=Math.floor(v)-1;l<=v+2;l++)for(let c=Math.floor(u)-1;c<=u+2;c++){if(l<0||c<0||l>14||c>14)continue;const q=l*15+c;
+    if(S.pg.p.b[q]||U.pose.some(z=>z.p===q&&z.i!==i))continue;const d=Math.hypot(l-v,c-u);if(d<bd){bd=d;best=q}}
+  return best;
+}
+const fentes=x=>{const R=$('main').getBoundingClientRect();return Math.max(0,Math.min(6,Math.floor((x-R.left)/R.width*7)))};
+function suivre(){
+  if(!dr?.g)return;const h=dr.touch?46:0,q=cible(dr.cx,dr.cy-h,dr.i);dr.q=q;
+  dr.g.style.left=dr.cx+'px';dr.g.style.top=dr.cy+'px';dr.g.style.visibility=q===null?'':'hidden';
+  vise.hidden=q===null;if(q!==null){vise.style.left=q%15/15*100+'%';vise.style.top=(q/15|0)/15*100+'%'}
+}
+function defiler(){ // près d'un bord, le plateau zoomé glisse tout seul
+  if(!dr?.g)return;
+  if(Z.on&&dr.q!==null&&dr.q!==undefined){const C=cadre.getBoundingClientRect(),y=dr.cy-(dr.touch?46:0),m=34,p=5;
+    const dx=dr.cx<C.left+m?p:dr.cx>C.right-m?-p:0,dy=y<C.top+m?p:y>C.bottom-m?-p:0;
+    if(dx||dy){Z.x=borne(Z.x+dx);Z.y=borne(Z.y+dy);$('grille').style.transition='none';appliquerZoom();suivre()}}
+  requestAnimationFrame(defiler);
+}
+function lacher(){dr?.g?.remove();vise.hidden=true;$('grille').style.transition='';document.querySelectorAll('.pris').forEach(x=>x.classList.remove('pris'));dr=null}
 document.addEventListener('pointerdown',e=>{
-  if($('jeu').hidden||$('dlg').open||e.button)return;const a=e.target.closest('#main .j'),c=e.target.closest('#grille>i');if(!a&&!c)return;
-  const n=c&&U.pose.find(x=>x.p===+c.dataset.p);dr={id:e.pointerId,i:a?+a.dataset.i:n?n.i:null,c:c?+c.dataset.p:null,a:!!a,x:e.clientX,y:e.clientY,g:null};
+  if(dr||$('jeu').hidden||$('dlg').open||e.button)return;
+  const f=e.target.closest('#main>div'),a=f?.querySelector('.j'),c=e.target.closest('#grille>i');if(!a&&!c)return;
+  const n=c&&U.pose.find(x=>x.p===+c.dataset.p);
+  dr={id:e.pointerId,touch:e.pointerType!=='mouse',i:a?+a.dataset.i:n?n.i:null,el:a||(n&&c.querySelector('.j')),c:c?+c.dataset.p:null,a:!!a,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,zx:Z.x,zy:Z.y,g:null,q:null};
 });
 document.addEventListener('pointermove',e=>{
-  if(!dr||e.pointerId!==dr.id||dr.i===null||U.ech)return;
-  if(!dr.g){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<8)return;const l=S.pg.p.ch[0][dr.i];dr.g=document.createElement('div');dr.g.className='j ghost';dr.g.innerHTML=jeton(l);document.body.append(dr.g)}
-  dr.g.style.left=e.clientX+'px';dr.g.style.top=e.clientY+'px';
+  if(!dr||e.pointerId!==dr.id||U.ech)return;dr.cx=e.clientX;dr.cy=e.clientY;
+  if(!dr.g&&!dr.pan&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<6)return;
+  if(dr.i===null){if(Z.on){dr.pan=true;Z.x=borne(dr.zx+e.clientX-dr.x);Z.y=borne(dr.zy+e.clientY-dr.y);$('grille').style.transition='none';appliquerZoom()}return}
+  if(!dr.g){const x=U.pose.find(z=>z.i===dr.i),l=x?x.l:S.pg.p.ch[0][dr.i],h=jeton(l,x?.j);dr.g=document.createElement('div');dr.g.className='j ghost';dr.g.innerHTML=h;document.body.append(dr.g);
+    vise.innerHTML=`<span class="j neuf">${h}</span>`;dr.el?.classList.add('pris');requestAnimationFrame(defiler)}
+  suivre();
 });
-const cible=(x,y)=>{for(const el of document.elementsFromPoint(x,y)){const c=el.closest('#grille>i,#main>div');if(c)return c}};
 document.addEventListener('pointerup',e=>{
-  if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;
-  if(d.g){const doigt=e.pointerType==='touch'?32:20;d.g.remove();const c=cible(e.clientX,e.clientY-doigt)||cible(e.clientX,e.clientY);
-    if(c?.dataset.p){U.cur=null;poser(d.i,+c.dataset.p)}
-    else{if(!d.a)U.pose=U.pose.filter(x=>x.i!==d.i);if(c?.dataset.k!==undefined){const o=U.ordre.filter(x=>x!==d.i);o.splice(+c.dataset.k,0,d.i);U.ordre=o}dessiner()}
+  if(!dr||e.pointerId!==dr.id)return;const d=dr;if(d.g){d.cx=dr.cx=e.clientX;d.cy=dr.cy=e.clientY;suivre()}const q=d.q;lacher();
+  if(d.pan)return;
+  if(d.g){
+    if(q!==null){U.cur=null;poser(d.i,q)}
+    else{if(!d.a){U.pose=U.pose.filter(x=>x.i!==d.i);U.cur=null}
+      if(d.cy>$('main').getBoundingClientRect().top-24){const o=U.ordre.filter(x=>x!==d.i);o.splice(fentes(d.cx),0,d.i);U.ordre=o}dessiner()}
     return}
   if(d.a)toucherJeton(d.i);else if(d.c!==null)toucherCase(d.c);
 });
-document.addEventListener('pointercancel',()=>{dr?.g?.remove();dr=null});
+document.addEventListener('pointercancel',e=>{if(dr&&e.pointerId===dr.id)lacher()});
 document.addEventListener('keydown',e=>{
   if($('jeu').hidden||$('dlg').open||U.ech||e.ctrlKey||e.metaKey)return;const k=e.key.toUpperCase();
   if(e.target.matches?.('#main .j')&&(k===' '||k==='ENTER')){e.preventDefault();return toucherJeton(+e.target.dataset.i)}
@@ -216,9 +267,10 @@ function tourBot(){occupe=true;dessiner();const G=S.pg,t=Date.now();
   setTimeout(()=>{if(S.pg!==G)return;const p=G.p,r=M.jouerBot(M.parElo(G.bot.elo),p.b,p.ch[1],p.sac.length);
     setTimeout(()=>{if(S.pg!==G||p.tour!==1)return;M.jouer(p,r.type==='mot'?{type:'mot',pose:r.coup.pose}:r);occupe=false;garder();
       const pose=U.pose;U.pose=pose.filter(x=>!p.b[x.p]);dessiner();if(p.fin)finir()},Math.max(0,900-(Date.now()-t)))},60)}
-$('menu').onclick=()=>{const G=S.pg,d=boite(`<h2>Contre ${esc(G.bot.nom)}</h2><p>${G.classe?'Partie classée':'Partie amicale'}</p><ul class="coups">${G.p.hist.slice(-8).reverse().map(h=>`<li><span>${h.j?esc(G.bot.nom):'Toi'}</span>${h.passe?'passe':h.ech?'échange':h.mot}<b>${h.pts}</b></li>`).join('')}</ul><div class="pile"><button class="or" id="r">Continuer</button>${G.classe?'':'<button id="ix">Voir le meilleur coup</button>'}<button id="reg">Règles et valeurs</button><button id="ac">Retour à l’accueil, partie gardée</button><button id="ab">Abandonner</button></div>`);
+$('menu').onclick=()=>{const G=S.pg,d=boite(`<h2>Contre ${esc(G.bot.nom)}</h2><p>${G.classe?'Partie classée':'Partie amicale'}</p><ul class="coups">${G.p.hist.slice(-8).reverse().map(h=>`<li><span>${h.j?esc(G.bot.nom):'Toi'}</span>${h.passe?'passe':h.ech?'échange':h.mot}<b>${h.pts}</b></li>`).join('')}</ul><div class="pile"><button class="or" id="r">Continuer</button>${G.classe?'':'<button id="ix">Voir le meilleur coup</button>'}<button id="lp">Zoom automatique : ${S.loupe===false?'non':'oui'}</button><button id="reg">Règles et valeurs</button><button id="ac">Retour à l’accueil, partie gardée</button><button id="ab">Abandonner</button></div>`);
+  $('lp').onclick=e=>{S.loupe=S.loupe===false;garder();e.target.textContent='Zoom automatique : '+(S.loupe?'oui':'non');zoomer()};
   $('r').onclick=fermer;$('ac').onclick=()=>{fermer();U.pose=[];accueil()};
-  $('reg').onclick=()=>{boite(`<h2>Règles</h2><p>Forme des mots reliés à ceux du plateau. L2 et L3 multiplient la lettre, M2 et M3 le mot, seulement le tour où la case est couverte. Poser ses 7 lettres rapporte 50 points. La partie finit quand le sac est vide et qu’un joueur n’a plus de lettre, ou après plusieurs tours sans mot : les lettres restantes sont déduites. Les accents ne comptent pas.</p><p>${Object.entries(M.SAC).map(([l,[n,v]])=>`<b>${l}</b>&nbsp;${v}&nbsp;pt${v>1?'s':''}&nbsp;×${n}`).join(' · ')}</p><button class="or" id="r2">Fermer</button>`);$('r2').onclick=fermer};
+  $('reg').onclick=()=>{boite(`<h2>Règles</h2><p>Glisse une lettre sur le plateau, puis touche les suivantes : elles se posent toutes seules à la suite. Touche la flèche pour changer de sens, ou une lettre posée pour la reprendre.</p><p>Forme des mots reliés à ceux du plateau. L2 et L3 multiplient la lettre, M2 et M3 le mot, seulement le tour où la case est couverte. Poser ses 7 lettres rapporte 50 points. La partie finit quand le sac est vide et qu’un joueur n’a plus de lettre, ou après plusieurs tours sans mot : les lettres restantes sont déduites. Les accents ne comptent pas.</p><p>${Object.entries(M.SAC).map(([l,[n,v]])=>`<b>${l}</b>&nbsp;${v}&nbsp;pt${v>1?'s':''}&nbsp;×${n}`).join(' · ')}</p><button class="or" id="r2">Fermer</button>`);$('r2').onclick=fermer};
   if($('ix'))$('ix').onclick=()=>{fermer();if(occupe||G.p.tour)return;const m=M.meilleur(G.p.b,G.p.ch[0],G.p.sac.length);U.pose=[];U.cur=U.sel=U.ech=null;if(!m){U.msg='Aucun mot possible';return dessiner()}
     for(const x of m.pose){const i=G.p.ch[0].findIndex((l,n)=>l===(x.j?26:x.l)&&libre(n));U.pose.push({i,p:x.p,l:x.l,j:x.j})}dessiner()};
   $('ab').onclick=()=>{boite(`<h2>Abandonner ?</h2><p>${G.classe?'La partie comptera comme une défaite.':'Partie amicale : ton Elo ne bouge pas.'}</p><div class="pile"><button id="o">Abandonner</button><button class="or" id="n">Continuer</button></div>`);$('n').onclick=fermer;$('o').onclick=()=>{fermer();finir(true)}}};
