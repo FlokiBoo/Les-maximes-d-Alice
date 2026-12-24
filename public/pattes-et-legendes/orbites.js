@@ -4,8 +4,9 @@
 
 // ================= Fusions =================
 const niveauMax = k => (ARMES[k].de ? FUSION.max : ARME_MAX), forme = k => Math.min(armes[k] || 0, ARME_MAX); // forme = niveau qui compte pour le nombre et la taille des objets
-const porteuse = k => (armes[k] ? k : Object.keys(armes).find(f => ARMES[f].de && ARMES[f].de.includes(k))), niveauArme = k => { const f = porteuse(k); return f ? forme(f) : 0; };
-const forceDe = k => { const f = porteuse(k); return !f ? 0 : f === k ? forceArme(k) : partFusion(f, ARMES[f].de.indexOf(k)); }; // la part d'une arme, seule ou dans une fusion
+// Une arme peut servir dans plusieurs fusions : porteuses les donne toutes, l'arme seule comprise
+const porteuses = k => Object.keys(armes).filter(f => f === k || (ARMES[f].de && ARMES[f].de.includes(k))), niveauArme = k => Math.max(0, ...porteuses(k).map(forme));
+const forceDans = (f, k) => (f === k ? forceArme(k) : partFusion(f, ARMES[f].de.indexOf(k))), forceDe = k => Math.max(0, ...porteuses(k).map(f => forceDans(f, k))); // la part d'une arme dans une fusion ; la plus forte de ses parts
 const tourne = k => !!ARMES[k].tours, SEULE = new Set(['boucliers']); // les boucliers gardent toujours leur propre cercle
 const croisee = f => ARMES[f].de && ARMES[f].de.every(k => tourne(k) && !SEULE.has(k));
 function fusionDe2(a, b) { // renvoie la clé de la fusion des deux armes, en la créant si elle n'est pas dessinée à la main
@@ -14,7 +15,11 @@ function fusionDe2(a, b) { // renvoie la clé de la fusion des deux armes, en la
   ARMES[f] = { auto: true, de: [c, s], famille: C.famille, img: C.img, img2: S.img, nom: `${C.seul} ${S.objet && C.objet ? 'et ' + S.seul.toLowerCase() : S.avec}`, texte: `Chaque coup ${DITS[c]} et ${DITS[s]}.`, plus: 'Dégâts +50 % pour les deux armes réunies.' }; return f;
 }
 function oublierFusions() { for (const k in ARMES) if (ARMES[k].auto) delete ARMES[k]; }
-const pretes = sauf => Object.keys(armes).filter(k => k !== sauf && !ARMES[k].de && armes[k] >= niveauFusion()); // armes prêtes à fusionner
+// Ce qu'on peut réunir : les armes au niveau de fusion, et celles qui sont déjà dans une fusion, qui gardent le niveau qu'elles y avaient
+const neuves = sauf => Object.keys(armes).filter(k => k !== sauf && !ARMES[k].de && armes[k] >= niveauFusion()), fusionsFaites = () => Object.keys(armes).filter(f => ARMES[f].de);
+const servies = () => [...new Set(fusionsFaites().flatMap(f => ARMES[f].de))].filter(k => !armes[k]), dejaReunies = (a, b) => fusionsFaites().find(f => ARMES[f].de.includes(a) && ARMES[f].de.includes(b));
+const pretes = sauf => [...neuves(sauf), ...servies().filter(k => k !== sauf)], niveauPiece = k => armes[k] || Math.max(...porteuses(k).map(f => fusions[f][ARMES[f].de.indexOf(k)]));
+const possible = (a, b) => a !== b && !dejaReunies(a, b), fusionPossible = () => { if (fusionsFaites().length >= FUSION.nombre) return false; const P = pretes(); return P.some((a, i) => P.slice(i + 1).some(b => possible(a, b))); };
 
 // ================= Cercles =================
 // Un cercle = une arme qui tourne : c l'arme dessinée, s celle qui la croise dans une fusion
@@ -25,6 +30,7 @@ function cercles() {
     if (croisee(k)) { const [c, s] = A.de, C = ARMES[c], S = ARMES[s]; ajoute(c, s, Math.max(C.n(forme(k)), S.n(forme(k))) + 1, Math.max(C.rayon, S.rayon) * 1.06, Math.sign(C.tours) * Math.max(Math.abs(C.tours), Math.abs(S.tours) * 0.85)); }
     else for (const c of A.de || [k]) if (tourne(c)) ajoute(c, null, ARMES[c].n(forme(k)), ARMES[c].rayon, ARMES[c].tours);
   }
+  const vus = {}; for (const o of L) { const n = vus[o.c] = (vus[o.c] || 0) + 1; if (n > 1) { o.r *= 1 + 0.17 * (n - 1); if (n % 2 === 0) o.v *= -1; } } // la même arme dans deux fusions : un cercle plus large, en sens inverse
   if (double) { const q = L.find(o => !SEULE.has(o.c)); if (q) L.push({ ...q, r: q.r * 1.6, v: -q.v, inv: true }); }
   return L;
 }
@@ -53,7 +59,7 @@ function majOrbites() {
     for (const d of decor) if (d.vie > 0 && !d.bois && temps - (d.touche || 0) > 0.35 && H(d.x - p.x, (d.y - p.y) * PERSPECTIVE) < R + d.r) { d.touche = temps; casser(d); }
     for (const m of monstres) {
       if (m.mort || m.apparition > 0 || Math.abs(m.x - p.x) > m.r + R || H(m.x - p.x, (m.y - p.y) * PERSPECTIVE) > m.r + R) continue; m.coups = m.coups || {}; if (m.coups[cle] > 0) continue; m.coups[cle] = 0.3 / talent('frappe');
-      source = p.o.k; blesser(m, p.o.s ? forceArme(p.o.k) : forceDe(p.k), h.x, h.y, { recul: contient(p.o, 'marteau') ? 900 : contient(p.o, 'eau') ? 520 : contient(p.o, 'feu') ? 120 : 300 }); Son.jouer('touche');
+      source = p.o.k; blesser(m, p.o.s ? forceArme(p.o.k) : forceDans(p.o.k, p.k), h.x, h.y, { recul: contient(p.o, 'marteau') ? 900 : contient(p.o, 'eau') ? 520 : contient(p.o, 'feu') ? 120 : 300 }); Son.jouer('touche');
     }
   }
 }
