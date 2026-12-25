@@ -11,6 +11,13 @@ const orbite=(a,b)=>{const s=new Set();for(const [r,c] of [[a,b],[b,a]])for(cons
 const CLASSIQUE=disposer({MT:[[0,0],[0,7]],MD:[[1,1],[2,2],[3,3],[4,4],[7,7]],LT:[[1,5],[5,5]],LD:[[0,3],[2,6],[3,7],[6,6]]});
 const ANCIEN=disposer({MT:[[0,3]],MD:[[1,5],[4,4],[3,7],[7,7]],LT:[[2,2],[3,5]],LD:[[0,0],[0,6],[2,4],[5,6],[6,6]]}); // parties commencées avant les plateaux au choix
 // plateau tiré au sort : mêmes quantités que le classique (8 MT, 17 MD, 12 LT, 24 LD), symétrique, M2 et M3 jamais côte à côte, M3 loin du centre
+// bords garnis : 12 à 20 bonus sur le tour, dont au moins 4 M3 ; jamais plus de 4 cases vides d'affilée au bord ; aucun anneau ni ligne vide
+function reparti(B){
+  const vide=y=>Math.max(...B.slice(y*T,y*T+T).map(b=>b?'x':'.').join('').split('x').map(v=>v.length)); // plus long trou de la ligne
+  const an=[0,0,0,0,0,0,0,0],li=new Array(T).fill(0);let m3=0;
+  B.forEach((b,p)=>{if(!b)return;const y=p/T|0,x=p%T,a=Math.min(y,x,14-y,14-x);an[a]++;li[y]++;if(!a&&b==='MT')m3++});
+  return an[0]>=12&&an[0]<=20&&m3>=4&&an.slice(1,7).every(n=>n>=4)&&li.every(n=>n>=2)&&[0,1,2,3,4].every(y=>vide(y)<=[4,8,8,8,8][y]);
+}
 function surprise(h=Math.random){
   const tri=[];for(let a=0;a<8;a++)for(let b=a;b<8;b++)if(a<7)tri.push([a,b]);
   for(;;){
@@ -23,7 +30,7 @@ function surprise(h=Math.random){
         for(const p of o)B[p]=t;reste.splice(i--,1);k-=o.length}
       if(k){ok=false;break}
     }
-    if(ok)return B;
+    if(ok&&reparti(B))return B;
   }
 }
 let BONUS,ML,MM;
