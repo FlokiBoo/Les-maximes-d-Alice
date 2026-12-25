@@ -104,7 +104,7 @@ $('jouer').addEventListener('click', jouer); $('musique').addEventListener('clic
 function entrer(n) {
   salle = n; const S = SALLES[n]; monstres = []; tirs = []; zones = []; feux = []; haches = []; portes = []; amis = []; Fx.vider(); vague = 0; attente = 1.1; phase = 'combat';
   decor = S.decor.map(([k, x, y]) => ({ k, x: MONDE.cx + x, y: MONDE.cy + y, r: k === 'menhir' ? 40 : 30, h: k === 'menhir' ? 175 : 105, vie: k === 'menhir' ? 3 : 1, t: -1, choc: 0 }));
-  Object.assign(heros, { x: MONDE.cx, y: MONDE.cy + 380, kx: 0, ky: 0, coup: null, saut: null, roule: 0, z: 0, tour: 0, angle: -Math.PI / 2 }); cam.x = heros.x; cam.y = heros.y - 100;
+  Object.assign(heros, { x: MONDE.cx, y: MONDE.cy + (S.boss ? 250 : 380), kx: 0, ky: 0, coup: null, saut: null, roule: 0, z: 0, tour: 0, angle: -Math.PI / 2 }); cam.x = heros.x; cam.y = heros.y - 100;
   annoncer(S.nom, S.boss ? 'Le gardien de la clairière' : `Salle ${n + 1} sur ${SALLES.length}`); Son.danger(!!S.boss); if (S.boss) Son.jouer('boss');
 }
 function annoncer(t, s = '', d = 2) { banniere = { t, s, d, v: 0 }; }
@@ -405,7 +405,7 @@ function avancer(dt) { // un pas de jeu
   if (phase === 'combat') chrono += dt; if ((tCompteur -= dt) <= 0) compteur = 0;
   majHeros(dt); if (etat !== 'jeu') return; majMonstres(dtM); majZones(dtM); majTirs(dt, dtM); majSalle(dt); Fx.avancer(dt);
   // Caméra : elle suit le héros et se décale un peu vers les monstres
-  let cx = heros.x, cy = heros.y - (monstres.some(m => m.c.boss) ? 110 : 60); const L = monstres.filter(m => dist(m, heros) < 800); if (L.length) { const p = L.some(m => m.c.boss) ? 0.5 : 0.25; cx += (L.reduce((s, m) => s + m.x, 0) / L.length - heros.x) * p; cy += (L.reduce((s, m) => s + m.y, 0) / L.length - heros.y) * p; } const mx = vueL * 0.3, my = vueH * 0.28; cx = borne(cx, heros.x - mx, heros.x + mx); cy = borne(cy, heros.y - my, heros.y + my);
+  let cx = heros.x, cy = heros.y - (monstres.some(m => m.c.boss) ? 110 : 60); const L = monstres.filter(m => dist(m, heros) < 800); if (L.length) { const p = L.some(m => m.c.boss) ? 0.5 : 0.25; cx += (L.reduce((s, m) => s + m.x, 0) / L.length - heros.x) * p; cy += (L.reduce((s, m) => s + m.y, 0) / L.length - heros.y) * p; } const mx = vueL * 0.3, my = vueH * (monstres.some(m => m.c.boss) ? 0.37 : 0.28); cx = borne(cx, heros.x - mx, heros.x + mx); cy = borne(cy, heros.y - my, heros.y + my);
   cx = vueL >= MONDE.l ? MONDE.cx : borne(cx, vueL / 2, MONDE.l - vueL / 2); cy = vueH >= MONDE.h ? MONDE.h / 2 : borne(cy, vueH / 2, MONDE.h - vueH / 2); const k = 1 - Math.exp(-6 * dt); cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k;
 }
 let dernier = 0, reste = 0, manuel = false, qualite = 1, lents = 0;
