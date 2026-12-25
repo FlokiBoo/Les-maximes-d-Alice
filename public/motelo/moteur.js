@@ -2,13 +2,33 @@
 (function(g){
 const T=15,CENTRE=112,JOKER=26,PRIME=50;
 // lettre : [nombre, valeur]
-const SAC={A:[9,1],B:[2,4],C:[3,3],D:[3,3],E:[14,1],F:[2,4],G:[2,3],H:[2,5],I:[8,1],J:[1,9],K:[1,10],L:[5,2],M:[3,3],N:[6,1],O:[6,2],P:[3,3],Q:[1,8],R:[7,1],S:[6,1],T:[6,1],U:[6,2],V:[2,5],W:[1,10],X:[1,9],Y:[1,8],Z:[1,9]};
+const SAC={A:[9,1],B:[2,3],C:[2,3],D:[3,2],E:[15,1],F:[2,4],G:[2,2],H:[2,4],I:[8,1],J:[1,8],K:[1,10],L:[5,1],M:[3,2],N:[6,1],O:[6,1],P:[2,3],Q:[1,8],R:[6,1],S:[6,1],T:[6,1],U:[6,1],V:[2,4],W:[1,10],X:[1,10],Y:[1,10],Z:[1,10]};
 const VAL=Object.values(SAC).map(x=>x[1]).concat(0);
-// cases bonus, complétées par symétrie
-const BONUS=new Array(225).fill('');
-for(const [t,l] of Object.entries({MT:[[0,3]],MD:[[1,5],[4,4],[3,7],[7,7]],LT:[[2,2],[3,5]],LD:[[0,0],[0,6],[2,4],[5,6],[6,6]]}))
-  for(const [a,b] of l)for(const [r,c] of [[a,b],[b,a]])for(const y of [r,14-r])for(const x of [c,14-c])BONUS[y*T+x]=t;
-const ML=BONUS.map(b=>b==='LD'?2:b==='LT'?3:1),MM=BONUS.map(b=>b==='MD'?2:b==='MT'?3:1);
+// cases bonus : décrites dans un triangle du plateau, complétées par symétrie
+function disposer(def){const B=new Array(225).fill('');
+  for(const t in def)for(const [a,b] of def[t])for(const p of orbite(a,b))B[p]=t;return B}
+const orbite=(a,b)=>{const s=new Set();for(const [r,c] of [[a,b],[b,a]])for(const y of [r,14-r])for(const x of [c,14-c])s.add(y*T+x);return[...s]};
+const CLASSIQUE=disposer({MT:[[0,0],[0,7]],MD:[[1,1],[2,2],[3,3],[4,4],[7,7]],LT:[[1,5],[5,5]],LD:[[0,3],[2,6],[3,7],[6,6]]});
+const ANCIEN=disposer({MT:[[0,3]],MD:[[1,5],[4,4],[3,7],[7,7]],LT:[[2,2],[3,5]],LD:[[0,0],[0,6],[2,4],[5,6],[6,6]]}); // parties commencées avant les plateaux au choix
+// plateau tiré au sort : mêmes quantités que le classique (8 MT, 17 MD, 12 LT, 24 LD), symétrique, M2 et M3 jamais côte à côte, M3 loin du centre
+function surprise(h=Math.random){
+  const tri=[];for(let a=0;a<8;a++)for(let b=a;b<8;b++)if(a<7)tri.push([a,b]);
+  for(;;){
+    const B=new Array(225).fill('');B[CENTRE]='MD';const reste=melanger(tri.slice(),h);let ok=true;
+    for(const [t,n] of [['MT',8],['MD',16],['LT',12],['LD',24]]){
+      let k=n;
+      for(let i=0;i<reste.length&&k;i++){const [a,b]=reste[i],o=orbite(a,b);if(o.length>k)continue;
+        if(t==='MT'&&a>3)continue;
+        if(t[0]==='M'&&o.some(p=>[p%T?p-1:-1,p%T<14?p+1:-1,p-T,p+T].some(q=>B[q]&&B[q][0]==='M')||(t==='MT'&&b-a===1&&a<7)))continue;
+        for(const p of o)B[p]=t;reste.splice(i--,1);k-=o.length}
+      if(k){ok=false;break}
+    }
+    if(ok)return B;
+  }
+}
+let BONUS,ML,MM;
+function activer(B){if(B===BONUS)return;BONUS=B;ML=B.map(b=>b==='LD'?2:b==='LT'?3:1);MM=B.map(b=>b==='MD'?2:b==='MT'?3:1)}
+activer(CLASSIQUE);
 
 let A,CNT,PAL;
 function charger(aretes,paliers){
@@ -155,22 +175,22 @@ function valeurGarde(r,sac){
 const PROFILS=[[0,.02,.5,0],[1,.04,.55,0],[2,.07,.6,0],[3,.12,.65,0],[3,.2,.72,.2],[4,.3,.78,.4],[5,.45,.84,.6],[6,.65,.9,.8],[7,.85,.95,1],[8,1,1,1]];
 function profil(t){t=Math.max(0,Math.min(9,t));const i=Math.min(8,t|0),f=t-i,m=k=>PROFILS[i][k]*(1-f)+PROFILS[i+1][k]*f;return{palier:m(0),vue:m(1),long:m(2),garde:m(3)}}
 // Elo mesuré tous les 0,5 de t : 9 180 parties simulées, ajustement logistique, bas de l'échelle fixé à 400.
-const ELOS=[400, 537, 630, 830, 990, 1200, 1383, 1521, 1639, 1851, 1980, 2126, 2268, 2363, 2434, 2543, 2654, 2662, 2733];
+const ELOS=[400, 497, 598, 787, 1001, 1215, 1441, 1563, 1654, 1872, 2013, 2126, 2234, 2360, 2447, 2566, 2650, 2695, 2734];
 function parElo(e){let i=0;while(i<17&&ELOS[i+1]<e)i++;return profil((i+Math.max(0,Math.min(1,(e-ELOS[i])/(ELOS[i+1]-ELOS[i]))))/2)}
 const BOTS=[
- {id:'pim',nom:'Pim',elo:400,moy:190,c:['#8fa6ff','#101a4a'],o:0,b:0,h:3,mot:'Découvre les règles, joue des mots courts.'},
- {id:'lulu',nom:'Lulu',elo:600,moy:220,c:['#ff9fb6','#5c1230'],o:1,b:1,h:1,mot:'Mots de tous les jours, sans calcul.'},
- {id:'gaston',nom:'Gaston',elo:800,moy:250,c:['#ff8a5c','#4a1a08'],o:3,b:2,h:4,mot:'Joueur du dimanche, content de son mot.'},
- {id:'nine',nom:'Nine',elo:1000,moy:280,c:['#7fe0c3','#0b4a3a'],o:0,b:1,h:0,mot:'Commence à viser les cases bonus.'},
- {id:'oscar',nom:'Oscar',elo:1200,moy:320,c:['#9fd0ff','#123a6b'],o:2,b:2,h:0,mot:'Rate peu de bonnes places.'},
- {id:'zelie',nom:'Zélie',elo:1400,moy:340,c:['#d9b3ff','#3f1a6b'],o:1,b:0,h:3,mot:'Bon vocabulaire, garde ses S.'},
- {id:'basile',nom:'Basile',elo:1600,moy:360,c:['#ffb35c','#4f2a00'],o:2,b:0,h:4,mot:'Vocabulaire large, voit les mots longs.'},
- {id:'irma',nom:'Irma',elo:1800,moy:380,c:['#ff7a86','#560b18'],o:3,b:0,h:1,mot:'Connaît les petits mots rares.'},
- {id:'victor',nom:'Victor',elo:2000,moy:400,c:['#6fd3e8','#083f4c'],o:3,b:2,h:0,mot:'Soigne son chevalet, joue long.'},
- {id:'colette',nom:'Colette',elo:2200,moy:430,c:['#c9e265','#38440a'],o:2,b:1,h:1,mot:'Place ses sept lettres dès qu’elle peut.'},
- {id:'hector',nom:'Hector',elo:2400,moy:460,c:['#b7bdd8','#1d2342'],o:3,b:2,h:4,mot:'Presque tout le dictionnaire en tête.'},
- {id:'ada',nom:'Ada',elo:2600,moy:510,c:['#ffffff','#2f3fa8'],o:0,b:1,h:2,mot:'Ne rate presque rien. Bonne chance.'}];
-const DEPARTS=[['Je débute','Moins de 200 points par partie',500],['Je joue de temps en temps','Autour de 250 points',800],['Je joue souvent','Autour de 320 points',1200],['Joueur de club','Autour de 400 points',2000]];
+ {id:'pim',nom:'Pim',elo:400,moy:150,c:['#8fa6ff','#101a4a'],o:0,b:0,h:3,mot:'Découvre les règles, joue des mots courts.'},
+ {id:'lulu',nom:'Lulu',elo:600,moy:180,c:['#ff9fb6','#5c1230'],o:1,b:1,h:1,mot:'Mots de tous les jours, sans calcul.'},
+ {id:'gaston',nom:'Gaston',elo:800,moy:200,c:['#ff8a5c','#4a1a08'],o:3,b:2,h:4,mot:'Joueur du dimanche, content de son mot.'},
+ {id:'nine',nom:'Nine',elo:1000,moy:230,c:['#7fe0c3','#0b4a3a'],o:0,b:1,h:0,mot:'Commence à viser les cases bonus.'},
+ {id:'oscar',nom:'Oscar',elo:1200,moy:250,c:['#9fd0ff','#123a6b'],o:2,b:2,h:0,mot:'Rate peu de bonnes places.'},
+ {id:'zelie',nom:'Zélie',elo:1400,moy:280,c:['#d9b3ff','#3f1a6b'],o:1,b:0,h:3,mot:'Bon vocabulaire, garde ses S.'},
+ {id:'basile',nom:'Basile',elo:1600,moy:290,c:['#ffb35c','#4f2a00'],o:2,b:0,h:4,mot:'Vocabulaire large, voit les mots longs.'},
+ {id:'irma',nom:'Irma',elo:1800,moy:310,c:['#ff7a86','#560b18'],o:3,b:0,h:1,mot:'Connaît les petits mots rares.'},
+ {id:'victor',nom:'Victor',elo:2000,moy:330,c:['#6fd3e8','#083f4c'],o:3,b:2,h:0,mot:'Soigne son chevalet, joue long.'},
+ {id:'colette',nom:'Colette',elo:2200,moy:360,c:['#c9e265','#38440a'],o:2,b:1,h:1,mot:'Place ses sept lettres dès qu’elle peut.'},
+ {id:'hector',nom:'Hector',elo:2400,moy:390,c:['#b7bdd8','#1d2342'],o:3,b:2,h:4,mot:'Presque tout le dictionnaire en tête.'},
+ {id:'ada',nom:'Ada',elo:2600,moy:430,c:['#ffffff','#2f3fa8'],o:0,b:1,h:2,mot:'Ne rate presque rien. Bonne chance.'}];
+const DEPARTS=[['Je débute','Moins de 180 points par partie',500],['Je joue de temps en temps','Autour de 200 points',800],['Je joue souvent','Autour de 250 points',1200],['Joueur de club','Autour de 330 points',2000]];
 const alea=s=>{let x=7;for(let i=0;i<s.length;i++)x=Math.imul(x^s.charCodeAt(i),16777619)>>>0;return(x%997)/997};
 const connait=(bot,pal,mot)=>pal<=bot.palier||(pal<bot.palier+1&&alea(mot)<bot.palier%1);
 
@@ -194,9 +214,10 @@ function jouerBot(bot,b,ch,sac,h=Math.random){
 function meilleur(b,ch,sac){let r=null,mv=-1e9;for(const m of coups(b,ch)){if(m.pal===15)continue;const v=m.score+.8*valeurGarde(reliquat(ch,m.pose),sac);if(v>mv){mv=v;r=m}}return r}
 
 // partie à deux : j=0 ou 1
-function partie(h){const sac=sacNeuf(h);return{b:new Array(225).fill(null),sac,ch:[sac.splice(0,7),sac.splice(0,7)],pts:[0,0],tour:0,nuls:0,hist:[],fin:null}}
+function partie(h,bonus=CLASSIQUE){const sac=sacNeuf(h);activer(bonus);return{bonus,b:new Array(225).fill(null),sac,ch:[sac.splice(0,7),sac.splice(0,7)],pts:[0,0],tour:0,nuls:0,hist:[],fin:null}}
 function jouer(p,act,h=Math.random){
-  const j=p.tour,ch=p.ch[j];let ligne;
+  activer(p.bonus||ANCIEN);
+  const j=p.tour,ch=p.ch[j],main=ch.slice(),reste=p.sac.length;let ligne;
   if(act.type==='mot'){
     const e=evaluer(p.b,act.pose);if(!e.ok)return e;
     for(const x of act.pose){ch.splice(ch.indexOf(x.j?JOKER:x.l),1);p.b[x.p]={l:x.l,j:x.j}}
@@ -208,14 +229,34 @@ function jouer(p,act,h=Math.random){
     ch.push(...p.sac.splice(0,act.lettres.length));p.sac.push(...act.lettres);melanger(p.sac,h);p.nuls++;
     ligne={j,ech:act.lettres.length,pts:0,cases:[]};
   }else{p.nuls++;ligne={j,passe:true,pts:0,cases:[]}}
+  ligne.main=main;ligne.sac=reste;if(act.type==='mot')ligne.pose=act.pose;if(act.type==='echange')ligne.rendu=act.lettres;
   p.hist.push(ligne);
   const som=k=>p.ch[k].reduce((s,l)=>s+VAL[l],0);
   if(!ch.length&&!p.sac.length){const r=som(1-j);p.pts[j]+=r;p.pts[1-j]-=r;p.fin='vide'}
   else if(p.nuls>=6||(p.nuls>=4&&p.hist.slice(-4).every(x=>x.passe))){p.pts[0]-=som(0);p.pts[1]-=som(1);p.fin='bloque'}
   p.tour=1-j;return{ok:true,ligne};
 }
+// Analyse d'un coup déjà joué. Référence : le meilleur coup en mots courants (palier 3 : 25 000 formes les plus fréquentes).
+// Valeur d'un coup = points marqués + 0,8 × intérêt des lettres gardées. L'écart avec la référence donne le verdict.
+const COURANT={palier:3};
+const VERDICTS=[[4,'parfait'],[13,'bon'],[26,'moyen'],[1e9,'raté']];
+function analyser(b,ligne){
+  const g=r=>.8*valeurGarde(r,ligne.sac),C=coups(b,ligne.main).filter(m=>m.pal!==15);
+  for(const m of C)m.v=m.score+g(reliquat(ligne.main,m.pose));
+  C.sort((x,y)=>y.v-x.v);
+  const ref=C.find(m=>m.pal<=3&&connaitCroises(b,m,COURANT))||null,top=C[0]||null;
+  let moi;
+  if(ligne.mot)moi=ligne.pts+g(reliquat(ligne.main,ligne.pose));
+  else if(ligne.rendu){const r=ligne.main.slice();for(const l of ligne.rendu)r.splice(r.indexOf(l),1);moi=g(r)}
+  else moi=g(ligne.main);
+  const ecart=ref?Math.max(0,ref.v-moi):0,net=m=>m&&{pose:m.pose,mot:m.mot,score:m.score};
+  const v=VERDICTS.find(x=>ecart<=x[0])[1];
+  return{verdict:ligne.passe&&ref&&(v==='parfait'||v==='bon')?'moyen':v,ecart,precision:100*Math.exp(-ecart/30),ref:net(ref),top:top&&ref&&top.v>ref.v+3?net(top):ref?null:net(top)};
+}
+// plateau tel qu'il était avant le n-ième coup
+function avant(p,n){const b=new Array(225).fill(null);for(const h of p.hist.slice(0,n))for(const x of h.pose||[])b[x.p]={l:x.l,j:x.j};return b}
 const attendu=(a,b)=>1/(1+Math.pow(10,(b-a)/400));
 const facteurK=n=>n<10?60:n<30?32:20;
-const API={T,JOKER,VAL,SAC,BONUS,BOTS,DEPARTS,profil,parElo,PRIME,charger,rang,existe,evaluer,coups,meilleur,jouerBot,partie,jouer,melanger,attendu,facteurK,code,texte};
+const API={T,JOKER,VAL,SAC,CLASSIQUE,ANCIEN,surprise,activer,analyser,avant,BOTS,DEPARTS,profil,parElo,PRIME,charger,rang,existe,evaluer,coups,meilleur,jouerBot,partie,jouer,melanger,attendu,facteurK,code,texte};
 if(typeof module!=='undefined')module.exports=API;else g.Moteur=API;
 })(this);

@@ -11,7 +11,7 @@
 
 <style>
 @font-face{font-family:Rubik;src:url(rubik.woff2) format('woff2');font-weight:300 900;font-display:swap}
-:root{color-scheme:light dark;--fond:light-dark(#2f55e8,#101a4a);--sur:#fff;--sur2:light-dark(#dbe3ff,#a9b6ee);--carte:light-dark(#fff,#1b2766);--ink:light-dark(#131a45,#f1f3ff);--ink2:light-dark(#565d85,#a9b2dd);--trait:light-dark(#d9def2,#32407f);--case:light-dark(#eef1fb,#222f73);--jeton:light-dark(#131a45,#f4f5ff);--jl:light-dark(#fff,#131a45);--neuf:#ffcf33;--LD:light-dark(#a9dcf5,#2c6f95);--LT:light-dark(#4f9be8,#3f86da);--MD:light-dark(#ffc3cf,#8f4766);--MT:light-dark(#f4506b,#dd3f5c);--ok:light-dark(#0c7a55,#58d8a5);--ko:light-dark(#c4203f,#ff8c9f)}
+:root{color-scheme:light dark;--fond:light-dark(#2f55e8,#101a4a);--sur:#fff;--sur2:light-dark(#dbe3ff,#a9b6ee);--carte:light-dark(#fff,#1b2766);--ink:light-dark(#131a45,#f1f3ff);--ink2:light-dark(#565d85,#a9b2dd);--trait:light-dark(#d9def2,#32407f);--case:light-dark(#eef1fb,#222f73);--jeton:light-dark(#131a45,#f4f5ff);--jl:light-dark(#fff,#131a45);--neuf:#ffcf33;--LD:light-dark(#b9ecd9,#1f6a57);--LT:light-dark(#0f8468,#1fa583);--MD:light-dark(#dccdff,#57449c);--MT:light-dark(#7a3fe0,#9a6af2);--rouge:#d92f4b;--ok:light-dark(#0c7a55,#58d8a5);--ko:light-dark(#c4203f,#ff8c9f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--fond);color:var(--sur);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -40,6 +40,8 @@ h1{font-size:40px;line-height:1;font-weight:700}
  <div class="tete"><h1>Motelo</h1><div class="elo"><b id="monelo"></b><span id="statut"></span></div></div>
  <section class="duel" id="duel"></section>
  <section id="evol" hidden><p class="titre">Ta progression</p><svg id="courbe" role="img" aria-label="Courbe de ton Elo"></svg><div class="stats" id="stats"></div></section>
+ <button id="duo">2 joueurs sur cet écran</button>
+ <button id="rder" hidden>Revoir ma dernière partie</button>
  <section><p class="titre">Choisir un autre adversaire</p><div id="bots"></div></section>
  <p class="note">Pour jouer hors ligne, ajoute Motelo à ton écran d’accueil depuis le menu de ton navigateur, puis ouvre-le une fois avec du réseau. Ton Elo est gardé sur cet appareil seulement.</p>
  <p class="note">Nom provisoire. Les Elo des bots viennent de parties simulées entre eux : l’échelle est cohérente ici, mais ne correspond pas à un classement officiel. Mots : dictionnaire <a href="https://grammalecte.net">Grammalecte</a> (MPL 2.0). Fréquences : wordfreq (CC BY-SA 4.0).</p>
@@ -54,11 +56,11 @@ h1{font-size:40px;line-height:1;font-weight:700}
 #zone{flex:1;display:grid;place-items:center;container-type:size}
 #cadre{width:min(100cqw,100cqh);aspect-ratio:1;overflow:hidden;border-radius:10px;touch-action:none}
 #grille{width:100%;aspect-ratio:1;position:relative;transform-origin:0 0;transition:transform .22s ease-out;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;background:var(--trait);border:3px solid var(--carte);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;container-type:inline-size;color:var(--ink)}
-#grille>i{font-style:normal;background:var(--case);display:grid;place-items:center;position:relative;aspect-ratio:1;font-size:2.6cqw;font-weight:600;color:light-dark(#131a45b0,#ffffffc0);cursor:pointer}
+#grille>i,#mini>i{font-style:normal;background:var(--case);display:grid;place-items:center;position:relative;aspect-ratio:1;font-size:2.6cqw;font-weight:600;color:light-dark(#131a45b0,#ffffffc0);cursor:pointer}
 i.LD{background:var(--LD)!important}i.LT{background:var(--LT)!important}i.MD{background:var(--MD)!important}i.MT{background:var(--MT)!important;color:#fff!important}
 i.LT{color:#fff!important}
 .j{background:var(--jeton);color:var(--jl);border-radius:14%;display:grid;place-items:center;position:relative;font-weight:600;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none}
-#grille .j{position:absolute;inset:0;font-size:4.5cqw}.j sub{position:absolute;right:7%;bottom:6%;font-size:.46em;font-weight:500;line-height:1}
+#grille .j,#mini .j{position:absolute;inset:0;font-size:4.5cqw}.j sub{position:absolute;right:7%;bottom:6%;font-size:.46em;font-weight:500;line-height:1}
 .j.jk{color:var(--neuf)}:root .j.neuf,.ghost{background:var(--neuf)!important;color:#131a45!important}
 .j.der{box-shadow:inset 0 0 0 2px var(--neuf)}
 i.cur{box-shadow:inset 0 0 0 2.5px var(--neuf)}i.cur::after{content:"→";position:absolute;inset:0;display:grid;place-items:center;font-size:4.4cqw;color:#131a45;background:var(--neuf)}i.cur.bas::after{content:"↓"}
@@ -67,17 +69,29 @@ i.cur{box-shadow:inset 0 0 0 2.5px var(--neuf)}i.cur::after{content:"→";positi
 #main{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px;width:100%;margin:auto}
 #main>div{aspect-ratio:1;border-radius:14%;background:color-mix(in srgb,#fff 14%,transparent)}
 #main .j{width:100%;height:100%;font-size:24px;cursor:grab;border:0;padding:0;min-height:0;box-shadow:0 3px 0 light-dark(#0a0e2a,#a9b1de)}
-#main .j.sel{background:var(--neuf);color:#131a45;transform:translateY(-5px)}#main .j.ech{background:var(--MT);color:#fff}
+#main .j.sel{background:var(--neuf);color:#131a45;transform:translateY(-5px)}#main .j.ech{background:var(--rouge);color:#fff}
 .cmd{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1.4fr;gap:5px}.cmd button{padding:6px 2px;font-size:14px}.cmd .nu{color:var(--sur)}
 #vise{position:absolute;z-index:4;width:6.667%;height:6.667%;pointer-events:none;display:grid}#vise .j{inset:-22%!important;font-size:6.4cqw!important;box-shadow:0 0 0 2px #fff,0 0 0 4px #131a45,0 6px 14px #0007}
 .pris{opacity:.3}#main .j,#grille{-webkit-touch-callout:none}
 .ghost{position:fixed;z-index:9;pointer-events:none;width:54px;height:54px;font-size:28px;transform:translate(-50%,-110%);box-shadow:0 8px 18px #0006}
 dialog{border:0;border-radius:20px;padding:20px;width:min(420px,calc(100vw - 28px));max-height:86vh;overflow:auto;background:var(--carte);color:var(--ink)}dialog::backdrop{background:#0a0f30a8}
-dialog h2{font-size:24px;line-height:1.15;margin-bottom:6px}dialog p{color:var(--ink2);margin-bottom:12px}.pile{display:grid;gap:8px}dialog button{background:var(--case)}dialog button.or{background:var(--neuf)}
+dialog h2{font-size:24px;line-height:1.15;margin-bottom:6px}dialog p{color:var(--ink2);margin-bottom:12px}.pile{display:grid;gap:8px}dialog label{display:grid;gap:4px;font-weight:500}dialog input{font:16px Rubik,system-ui,sans-serif;min-height:44px;border:2px solid var(--trait);border-radius:10px;padding:8px 12px;background:var(--carte);color:var(--ink);width:100%}#main .voile{grid-column:1/-1;min-height:50px}dialog button{background:var(--case)}dialog button.or{background:var(--neuf)}
 .alph{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.alph button{padding:0}
 .gros{font-size:44px;font-weight:700;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}
 .coups{list-style:none;margin:0 0 12px;padding:0}.coups li{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--trait)}.coups span{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>
+.seg{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;font-size:15px}.seg button{background:var(--case);font-size:15px;padding:8px;font-weight:500}.seg button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--neuf);font-weight:600}
+#revue{max-width:560px;margin:auto;padding:12px 12px 40px;display:grid;gap:12px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px}.rh h2{font-size:22px;line-height:1.1}
+.bil{background:var(--carte);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:8px}.bil p{color:var(--ink2);font-size:15px}.bil .gros{margin:0;font-size:44px}
+.bar{display:grid;grid-template-columns:4.6em 1fr 1.6em;gap:10px;align-items:center;font-weight:500}.bar u{height:12px;border-radius:6px;background:var(--case);overflow:hidden;display:block}.bar u::before{content:"";display:block;height:100%;width:var(--w);background:var(--v)}.bar b{text-align:right}
+.parfait{--v:light-dark(#0c8a5c,#35c58d)}.bon{--v:light-dark(#2f6fe0,#6fa4ff)}.moyen{--v:light-dark(#d98a00,#f2b13c)}.raté{--v:light-dark(#d92f4b,#ff7088)}
+#mini{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;background:var(--trait);border:3px solid var(--carte);border-radius:10px;overflow:hidden;container-type:inline-size;color:var(--ink)}#mini>i{cursor:default}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo button{display:grid;gap:2px;font-size:15px;text-align:left;font-weight:500}.duo button b{font-size:17px;overflow-wrap:anywhere}.duo button[aria-pressed=true]{box-shadow:0 0 0 3px var(--neuf)}
+#rl{display:grid;gap:6px}#rl button{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;text-align:left;font-weight:500;padding:8px 12px}#rl button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--v)}#rl small{display:block;color:var(--ink2);font-weight:400;font-size:14px}#rl button[aria-pressed=true]{box-shadow:0 0 0 3px var(--neuf)}
+</style>
+<main id="revue" hidden></main>
 <main id="jeu" hidden>
  <div class="score"><div class="cam" id="c0"></div><div class="sac"><b id="sac"></b>au sac</div><div class="cam" id="c1"></div></div>
  <div id="zone"><div id="cadre"><div id="grille" aria-label="Plateau"></div></div></div>
@@ -106,19 +120,22 @@ const MIROIR=()=>({id:'miroir',nom:'Miroir',elo:Math.max(M.BOTS[0].elo,Math.min(
 const bot=id=>id==='miroir'?MIROIR():M.BOTS.find(b=>b.id===id);
 
 function garder(cloud){S.maj=Date.now();try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}
-  if(cloud&&nuage){const {pg,...r}=S;nuage.set({json:JSON.stringify(r)}).catch(()=>{})}}
+  if(cloud&&nuage){const {pg,der,...r}=S;nuage.set({json:JSON.stringify(r)}).catch(()=>{})}}
 
 // ---------- accueil
 function accueil(){
-  $('jeu').hidden=true;$('accueil').hidden=false;$('charge').hidden=true;
+  $('jeu').hidden=$('revue').hidden=true;$('accueil').hidden=false;$('charge').hidden=true;
   if(S.elo===null)return demarrer();
   $('monelo').textContent=Math.round(S.elo);
   $('statut').textContent=S.n<10?`Elo provisoire, ${S.n} partie${S.n>1?'s':''} sur 10`:`Elo, ${S.n} parties`;
-  if(S.pg){const b=S.pg.bot;$('duel').innerHTML=tete(b)+`<div><h2>Partie en cours contre ${esc(b.nom)}</h2><p>${S.pg.p.pts[0]} à ${S.pg.p.pts[1]}${S.pg.classe?', partie classée':', partie amicale'}</p></div><div class="act"><button class="or" id="rep">Reprendre</button></div>`;$('rep').onclick=()=>{ouvrir()}}
+  if(S.pg){const b=S.pg.bot;$('duel').innerHTML=tete(b)+`<div><h2>${S.pg.duo?`${esc(S.pg.duo[0])} contre ${esc(S.pg.duo[1])}`:`Partie en cours contre ${esc(b.nom)}`}</h2><p>${S.pg.p.pts[0]} à ${S.pg.p.pts[1]}${S.pg.duo?', partie à deux':S.pg.classe?', partie classée':', partie amicale'}</p></div><div class="act"><button class="or" id="rep">Reprendre</button></div>`;$('rep').onclick=()=>{ouvrir()}}
   else{const b=bot(choix||'miroir'),g=(x)=>Math.round(M.facteurK(S.n)*(x-M.attendu(S.elo,b.elo)));
-    $('duel').innerHTML=tete(b)+`<div><h2>${esc(b.nom)}, ${b.elo}</h2><p>${esc(b.mot)}</p><p>Victoire +${g(1)}, défaite −${Math.abs(g(0))}</p></div><div class="act"><button class="or" id="go">Partie classée</button><button class="nu" id="ami">Amicale, avec indices</button></div>`;
+    $('duel').innerHTML=tete(b)+`<div><h2>${esc(b.nom)}, ${b.elo}</h2><p>${esc(b.mot)}</p><p>Victoire +${g(1)}, défaite −${Math.abs(g(0))}</p></div><div class="act"><button class="or" id="go">Partie classée</button><button class="nu" id="ami">Amicale, avec indices</button></div><div class="seg"><span>Plateau</span>${[['surprise','Surprise'],['classique','Classique']].map(([k,n])=>`<button data-pl="${k}" aria-pressed="${(S.plateau||'surprise')===k}">${n}</button>`).join('')}</div>`;
+    $('duel').querySelectorAll('[data-pl]').forEach(x=>x.onclick=()=>{S.plateau=x.dataset.pl;garder();accueil()});
     $('go').onclick=()=>lancer(b,true);$('ami').onclick=()=>lancer(b,false)}
   $('bots').innerHTML=[MIROIR(),...M.BOTS].map(b=>`<button data-b="${b.id}" aria-pressed="${(choix||'miroir')===b.id}" ${S.pg?'disabled':''}>${tete(b)}<span><b>${esc(b.nom)}</b><small>${b.elo}${b.moy?`, ~${b.moy}&nbsp;pts`:''}</small></span></button>`).join('');
+  $('duo').hidden=!!S.pg;
+  $('rder').hidden=!revoyable(S.der);
   $('evol').hidden=!S.hist.length;if(S.hist.length)courbe();
 }
 $('bots').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled){choix=b.dataset.b;accueil();$('duel').scrollIntoView({block:'nearest',behavior:'smooth'})}};
@@ -138,33 +155,41 @@ function demarrer(){
 }
 
 // ---------- partie
-function lancer(b,classe){const p=M.partie();p.tour=Math.random()<.5?0:1;S.pg={p,bot:b,classe,ind:0};U={pose:[],ordre:p.ch[0].map((_,i)=>i),sel:null,cur:null,ech:null,msg:p.tour?'':'À toi de commencer, en passant par le centre'};garder();ouvrir(true)}
-function ouvrir(neuf){if(!neuf)U={pose:[],ordre:S.pg.p.ch[0].map((_,i)=>i),sel:null,cur:null,ech:null,msg:''};$('accueil').hidden=true;$('jeu').hidden=false;scrollTo(0,0);occupe=false;dessiner();if(S.pg.p.tour===1)tourBot()}
+// cote() : joueur qui a la main sur cet écran (toujours 0 contre un bot, chacun son tour à deux)
+const cote=()=>S.pg.duo?S.pg.p.tour:0,main=()=>S.pg.p.ch[cote()],aMoi=()=>!!S.pg.duo||S.pg.p.tour===0,nomDe=(G,j)=>G.duo?G.duo[j]:j?G.bot.nom:'Toi';
+const propre=()=>({pose:[],ordre:main().map((_,i)=>i),sel:null,cur:null,ech:null,msg:'',voile:!!S.pg.duo});
+const TETES=[{c:['#ffcf33','#131a45'],o:0,b:1},{c:['#ff9fb6','#5c1230'],o:1,b:0}];
+function lancerDuo(noms){const p=M.partie(Math.random,S.plateau==='classique'?M.CLASSIQUE:M.surprise());p.tour=Math.random()<.5?0:1;S.pg={p,duo:noms,bot:{...TETES[1],nom:noms[1]},classe:false};garder();ouvrir()}
+$('duo').onclick=()=>{const n=S.noms||['',''];boite(`<h2>2 joueurs, un seul écran</h2><p>Chacun joue à son tour. Les lettres sont cachées quand l’écran change de mains. Ça ne compte pas pour l’Elo.</p><form id="fd" class="pile"><label>Joueur 1<input id="n1" maxlength="12" autocomplete="off" value="${esc(n[0])}" placeholder="Joueur 1"></label><label>Joueur 2<input id="n2" maxlength="12" autocomplete="off" value="${esc(n[1])}" placeholder="Joueur 2"></label><button class="or">Commencer</button><button type="button" id="fx">Annuler</button></form>`);
+  $('fx').onclick=fermer;$('fd').onsubmit=e=>{e.preventDefault();const N=[$('n1').value.trim(),$('n2').value.trim()];S.noms=N;fermer();lancerDuo([N[0]||'Joueur 1',N[1]||'Joueur 2'])}};
+function lancer(b,classe){const p=M.partie(Math.random,S.plateau==='classique'?M.CLASSIQUE:M.surprise());p.tour=Math.random()<.5?0:1;S.pg={p,bot:b,classe,ind:0};U={pose:[],ordre:p.ch[0].map((_,i)=>i),sel:null,cur:null,ech:null,msg:p.tour?'':'À toi de commencer, en passant par le centre'};garder();ouvrir(true)}
+function ouvrir(neuf){if(!neuf)U=propre();$('accueil').hidden=true;$('jeu').hidden=false;$('revue').hidden=true;M.activer(S.pg.p.bonus||M.ANCIEN);scrollTo(0,0);occupe=false;dessiner();if(!aMoi())tourBot()}
 const jeton=(l,j,c='')=>`${L(l)}${j||l===26?'':`<sub>${M.VAL[l]}</sub>`}`;
 const libre=i=>!U.pose.some(x=>x.i===i);
-$('grille').innerHTML=M.BONUS.map((b,p)=>`<i data-p="${p}" class="${b}"></i>`).join('');const CASES=[...$('grille').children];
+$('grille').innerHTML=Array.from({length:225},(_,p)=>`<i data-p="${p}"></i>`).join('');const CASES=[...$('grille').children];
 const NOMS={LD:'L2',LT:'L3',MD:'M2',MT:'M3'};
 function dessiner(){
-  const G=S.pg;if(!G)return;const p=G.p,der=p.hist.at(-1)?.j===1?p.hist.at(-1).cases:[];
+  const G=S.pg;if(!G)return;const p=G.p,B=p.bonus||M.ANCIEN,der=G.duo||p.hist.at(-1)?.j===1?p.hist.at(-1)?.cases||[]:[];
   const cam=(b,n,pts)=>`${b}<div>${esc(n)}<b>${pts}</b></div>`;
-  $('c0').innerHTML=cam('', 'Toi, '+Math.round(S.elo),p.pts[0]);$('c1').innerHTML=cam(tete(G.bot),G.bot.nom+', '+G.bot.elo,p.pts[1]);
+  $('c0').innerHTML=G.duo?cam(tete(TETES[0]),G.duo[0],p.pts[0]):cam('','Toi, '+Math.round(S.elo),p.pts[0]);$('c1').innerHTML=cam(tete(G.bot),G.duo?G.duo[1]:G.bot.nom+', '+G.bot.elo,p.pts[1]);
   $('c0').classList.toggle('la',p.tour===0);$('c1').classList.toggle('la',p.tour===1);$('sac').textContent=p.sac.length;
   CASES.forEach((c,q)=>{const x=p.b[q],n=U.pose.find(y=>y.p===q),cur=U.cur&&U.cur.p===q&&!x&&!n;
-    c.className=M.BONUS[q]+(cur?' cur'+(U.cur.d?' bas':''):'');
-    c.innerHTML=x?`<span class="j${x.j?' jk':''}${der.includes(q)?' der':''}">${jeton(x.l,x.j)}</span>`:n?`<span class="j neuf">${jeton(n.l,n.j)}</span>`:q===112?'★':NOMS[M.BONUS[q]]||''});
-  const ch=p.ch[0];$('main').innerHTML=Array.from({length:7},(_,k)=>{const i=U.ordre[k];return`<div data-k="${k}">${i!==undefined&&libre(i)?`<button class="j${U.sel===i?' sel':''}${U.ech?.includes(i)?' ech':''}" data-i="${i}" aria-label="${ch[i]===26?'Joker':L(ch[i])}">${jeton(ch[i])}</button>`:''}</div>`}).join('');
-  const inf=$('info'),v=$('val');inf.className='';v.disabled=occupe||p.tour===1;v.textContent='Jouer';
+    c.className=B[q]+(cur?' cur'+(U.cur.d?' bas':''):'');
+    c.innerHTML=x?`<span class="j${x.j?' jk':''}${der.includes(q)?' der':''}">${jeton(x.l,x.j)}</span>`:n?`<span class="j neuf">${jeton(n.l,n.j)}</span>`:q===112?'★':NOMS[B[q]]||''});
+  const ch=main(),bloc=occupe||!aMoi()||!!U.voile;$('main').innerHTML=U.voile&&!p.fin?`<button class="or voile" id="voir">${esc(G.duo[p.tour])}, montre tes lettres</button>`:Array.from({length:7},(_,k)=>{const i=U.ordre[k];return`<div data-k="${k}">${i!==undefined&&libre(i)?`<button class="j${U.sel===i?' sel':''}${U.ech?.includes(i)?' ech':''}" data-i="${i}" aria-label="${ch[i]===26?'Joker':L(ch[i])}">${jeton(ch[i])}</button>`:''}</div>`}).join('');
+  if($('voir'))$('voir').onclick=()=>{U.voile=false;dessiner()};
+  const inf=$('info'),v=$('val');inf.className='';v.disabled=bloc;v.textContent='Jouer';
   if(U.ech){inf.innerHTML='<span>Touche les lettres à rendre</span>';v.textContent=U.ech.length?'Rendre '+U.ech.length:'Annuler'}
   else if(U.pose.length){const e=M.evaluer(p.b,U.pose);if(e.ok){inf.className='ok';inf.innerHTML=`<span>${e.mots.map(m=>m.mot).join(', ')}${e.prime?', 7 lettres +50':''}</span><b>${e.score} pts</b>`}else{inf.className='ko';inf.innerHTML=`<span>${esc(e.err)}</span>`;v.disabled=true}}
-  else{const h=p.hist.at(-1);inf.innerHTML=`<span>${occupe?esc(G.bot.nom)+' réfléchit…':U.msg?esc(U.msg):h?decrire(h):'Glisse une lettre, puis touche les suivantes'}</span>${!occupe&&h?.j===1&&h.mot&&!U.msg?`<b>${h.pts} pts</b>`:''}`;v.disabled=true}
+  else{const h=p.hist.at(-1);inf.innerHTML=`<span>${occupe&&!G.duo?esc(G.bot.nom)+' réfléchit…':U.msg?esc(U.msg):h?decrire(h):'Glisse une lettre, puis touche les suivantes'}</span>${!occupe&&(G.duo?h:h?.j===1)&&h.mot&&!U.msg?`<b>${h.pts} pts</b>`:''}`;v.disabled=true}
   zoomer();
   $('mel').textContent=U.pose.length?'Retirer':'Mêler';$('ech').textContent=U.ech?'Annuler':G.classe||U.pose.length||occupe?'Échanger':'Échanger';
-  $('ech').disabled=$('pas').disabled=occupe||p.tour===1||(!!U.pose.length);if(p.sac.length<7&&!U.ech)$('ech').disabled=true;
+  $('mel').disabled=bloc;$('ech').disabled=$('pas').disabled=bloc||!!U.pose.length;if(p.sac.length<7&&!U.ech)$('ech').disabled=true;
 }
-const decrire=h=>{const n=h.j?esc(S.pg.bot.nom):'Tu';return h.passe?n+(h.j?' passe':' passes'):h.ech?`${n} ${h.j?'échange':'échanges'} ${h.ech} lettre${h.ech>1?'s':''}`:`${n} ${h.j?'joue':'joues'} ${h.mot}${h.prime?' (7 lettres)':''}`};
+const decrire=h=>{const n=esc(nomDe(S.pg,h.j)).replace('Toi',S.pg.duo?'Toi':'Tu');if(S.pg.duo)h={...h,j:1};return h.passe?n+(h.j?' passe':' passes'):h.ech?`${n} ${h.j?'échange':'échanges'} ${h.ech} lettre${h.ech>1?'s':''}`:`${n} ${h.j?'joue':'joues'} ${h.mot}${h.prime?' (7 lettres)':''}`};
 function poser(i,q){
   const p=S.pg.p;if(q===undefined||p.b[q]||U.pose.some(x=>x.p===q&&x.i!==i))return false;
-  const l=p.ch[0][i],av=U.pose.find(x=>x.i===i);
+  const l=main()[i],av=U.pose.find(x=>x.i===i);
   if(av){av.p=q}else if(l===26){demJoker(i,q);return true}else U.pose.push({i,p:q,l,j:false});
   U.sel=null;U.msg='';avancer(q);dessiner();return true;
 }
@@ -191,9 +216,10 @@ function demJoker(i,q){const d=boite(`<h2>Quelle lettre pour le joker ?</h2><p>I
   d.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;d.onclick=null;fermer();U.pose.push({i,p:q,l:+b.dataset.l,j:true});U.sel=null;avancer(q);dessiner()}}
 const retirer=i=>{const x=U.pose.find(x=>x.i===i);U.pose=U.pose.filter(y=>y!==x);U.cur=x&&U.pose.length?{p:x.p,d:U.cur?.d||0}:null;dessiner()};
 function toucherCase(q){
-  if(U.ech)return;const n=U.pose.find(x=>x.p===q);if(n)return retirer(n.i);if(S.pg.p.b[q])return;
+  if(U.ech||U.voile)return;const n=U.pose.find(x=>x.p===q);if(n)return retirer(n.i);if(S.pg.p.b[q])return;
   if(U.sel!==null)return poser(U.sel,q);
-  if(U.cur?.p===q){if(U.cur.d)U.cur=null;else U.cur.d=1}else U.cur={p:q,d:U.cur?.d||0};dessiner();
+  if(U.cur?.p===q){if(U.cur.d)U.cur=null;else U.cur.d=1}else U.cur={p:q,d:U.cur?.d||0};
+  U.msg=U.cur?`Touche tes lettres : le mot s’écrit ${U.cur.d?'vers le bas':'vers la droite'}. Retouche la case pour ${U.cur.d?'enlever la flèche':'changer de sens'}.`:'';dessiner();
 }
 function toucherJeton(i){
   if(U.ech){U.ech=U.ech.includes(i)?U.ech.filter(x=>x!==i):[...U.ech,i];return dessiner()}
@@ -234,7 +260,7 @@ document.addEventListener('pointermove',e=>{
   if(!dr||e.pointerId!==dr.id||U.ech)return;dr.cx=e.clientX;dr.cy=e.clientY;
   if(!dr.g&&!dr.pan&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<6)return;
   if(dr.i===null){if(Z.on){dr.pan=true;Z.x=borne(dr.zx+e.clientX-dr.x);Z.y=borne(dr.zy+e.clientY-dr.y);$('grille').style.transition='none';appliquerZoom()}return}
-  if(!dr.g){const x=U.pose.find(z=>z.i===dr.i),l=x?x.l:S.pg.p.ch[0][dr.i],h=jeton(l,x?.j);dr.g=document.createElement('div');dr.g.className='j ghost';dr.g.innerHTML=h;document.body.append(dr.g);
+  if(!dr.g){const x=U.pose.find(z=>z.i===dr.i),l=x?x.l:main()[dr.i],h=jeton(l,x?.j);dr.g=document.createElement('div');dr.g.className='j ghost';dr.g.innerHTML=h;document.body.append(dr.g);
     vise.innerHTML=`<span class="j neuf">${h}</span>`;dr.el?.classList.add('pris');requestAnimationFrame(defiler)}
   suivre();
 });
@@ -250,37 +276,70 @@ document.addEventListener('pointerup',e=>{
 });
 document.addEventListener('pointercancel',e=>{if(dr&&e.pointerId===dr.id)lacher()});
 document.addEventListener('keydown',e=>{
-  if($('jeu').hidden||$('dlg').open||U.ech||e.ctrlKey||e.metaKey)return;const k=e.key.toUpperCase();
+  if($('jeu').hidden||$('dlg').open||U.ech||U.voile||e.ctrlKey||e.metaKey)return;const k=e.key.toUpperCase();
   if(e.target.matches?.('#main .j')&&(k===' '||k==='ENTER')){e.preventDefault();return toucherJeton(+e.target.dataset.i)}
   if(k==='BACKSPACE'){const x=U.pose.at(-1);if(x)retirer(x.i);return}
   if(k==='ENTER'&&e.target===document.body&&!$('val').disabled)return $('val').click();
-  if(U.cur&&/^[A-Z]$/.test(k)){const l=k.charCodeAt(0)-65,ch=S.pg.p.ch[0];let i=ch.findIndex((x,n)=>x===l&&libre(n));
+  if(U.cur&&/^[A-Z]$/.test(k)){const l=k.charCodeAt(0)-65,ch=main();let i=ch.findIndex((x,n)=>x===l&&libre(n));
     if(i>=0)poser(i,U.cur.p);else if((i=ch.findIndex((x,n)=>x===26&&libre(n)))>=0){const q=U.cur.p;U.pose.push({i,p:q,l,j:true});avancer(q);dessiner()}}
 });
 $('mel').onclick=()=>{if(U.pose.length){U.pose=[];U.cur=null}else M.melanger(U.ordre);U.sel=null;dessiner()};
 $('ech').onclick=()=>{U.ech=U.ech?null:[];U.sel=U.cur=null;dessiner()};
 $('pas').onclick=()=>{const d=boite('<h2>Passer ton tour ?</h2><p>Tu ne marques rien. Échanger des lettres est souvent préférable.</p><div class="pile"><button class="or" id="o">Passer</button><button id="n">Annuler</button></div>');$('o').onclick=()=>{fermer();agir({type:'passe'})};$('n').onclick=fermer};
-$('val').onclick=()=>{if(U.ech){const x=U.ech;U.ech=null;return x.length?agir({type:'echange',lettres:x.map(i=>S.pg.p.ch[0][i])}):dessiner()}agir({type:'mot',pose:U.pose.map(({p,l,j})=>({p,l,j}))})};
-function agir(a){const p=S.pg.p;if(p.tour||occupe)return;const r=M.jouer(p,a);if(!r.ok){U.msg=r.err;U.pose=[];return dessiner()}
-  U={pose:[],ordre:p.ch[0].map((_,i)=>i),sel:null,cur:null,ech:null,msg:''};garder();p.fin?finir():tourBot()}
+$('val').onclick=()=>{if(U.ech){const x=U.ech;U.ech=null;return x.length?agir({type:'echange',lettres:x.map(i=>main()[i])}):dessiner()}agir({type:'mot',pose:U.pose.map(({p,l,j})=>({p,l,j}))})};
+function agir(a){const p=S.pg.p;if(!aMoi()||occupe)return;const r=M.jouer(p,a);if(!r.ok){U.msg=r.err;U.pose=[];return dessiner()}
+  U=propre();garder();p.fin?finir():S.pg.duo?dessiner():tourBot()}
 function tourBot(){occupe=true;dessiner();const G=S.pg,t=Date.now();
   setTimeout(()=>{if(S.pg!==G)return;const p=G.p,r=M.jouerBot(M.parElo(G.bot.elo),p.b,p.ch[1],p.sac.length);
     setTimeout(()=>{if(S.pg!==G||p.tour!==1)return;M.jouer(p,r.type==='mot'?{type:'mot',pose:r.coup.pose}:r);occupe=false;garder();
       const pose=U.pose;U.pose=pose.filter(x=>!p.b[x.p]);dessiner();if(p.fin)finir()},Math.max(0,900-(Date.now()-t)))},60)}
-$('menu').onclick=()=>{const G=S.pg,d=boite(`<h2>Contre ${esc(G.bot.nom)}</h2><p>${G.classe?'Partie classée':'Partie amicale'}</p><ul class="coups">${G.p.hist.slice(-8).reverse().map(h=>`<li><span>${h.j?esc(G.bot.nom):'Toi'}</span>${h.passe?'passe':h.ech?'échange':h.mot}<b>${h.pts}</b></li>`).join('')}</ul><div class="pile"><button class="or" id="r">Continuer</button>${G.classe?'':'<button id="ix">Voir le meilleur coup</button>'}<button id="lp">Zoom automatique : ${S.loupe===false?'non':'oui'}</button><button id="reg">Règles et valeurs</button><button id="ac">Retour à l’accueil, partie gardée</button><button id="ab">Abandonner</button></div>`);
+$('menu').onclick=()=>{const G=S.pg,d=boite(`<h2>${G.duo?esc(G.duo.join(' contre ')):'Contre '+esc(G.bot.nom)}</h2><p>${G.duo?'Partie à deux':G.classe?'Partie classée':'Partie amicale'}</p><ul class="coups">${G.p.hist.slice(-8).reverse().map(h=>`<li><span>${esc(nomDe(G,h.j))}</span>${h.passe?'passe':h.ech?'échange':h.mot}<b>${h.pts}</b></li>`).join('')}</ul><div class="pile"><button class="or" id="r">Continuer</button>${G.classe||G.duo?'':'<button id="ix">Voir le meilleur coup</button>'}<button id="lp">Zoom automatique : ${S.loupe===false?'non':'oui'}</button><button id="reg">Règles et valeurs</button><button id="ac">Retour à l’accueil, partie gardée</button><button id="ab">Abandonner</button></div>`);
   $('lp').onclick=e=>{S.loupe=S.loupe===false;garder();e.target.textContent='Zoom automatique : '+(S.loupe?'oui':'non');zoomer()};
-  $('r').onclick=fermer;$('ac').onclick=()=>{fermer();U.pose=[];accueil()};
-  $('reg').onclick=()=>{boite(`<h2>Règles</h2><p>Glisse une lettre sur le plateau, puis touche les suivantes : elles se posent toutes seules à la suite. Touche la flèche pour changer de sens, ou une lettre posée pour la reprendre.</p><p>Forme des mots reliés à ceux du plateau. L2 et L3 multiplient la lettre, M2 et M3 le mot, seulement le tour où la case est couverte. Poser ses 7 lettres rapporte 50 points. La partie finit quand le sac est vide et qu’un joueur n’a plus de lettre, ou après plusieurs tours sans mot : les lettres restantes sont déduites. Les accents ne comptent pas.</p><p>${Object.entries(M.SAC).map(([l,[n,v]])=>`<b>${l}</b>&nbsp;${v}&nbsp;pt${v>1?'s':''}&nbsp;×${n}`).join(' · ')}</p><button class="or" id="r2">Fermer</button>`);$('r2').onclick=fermer};
+  $('r').onclick=fermer;$('ac').onclick=()=>{fermer();U.pose=[];zoomer();accueil()};
+  $('reg').onclick=()=>{boite(`<h2>Règles</h2><p>Glisse une lettre sur le plateau, puis touche les suivantes : elles se posent toutes seules à la suite. Touche la flèche pour changer de sens, ou une lettre posée pour la reprendre.</p><p>Forme des mots reliés à ceux du plateau. Le plateau Surprise mélange les cases bonus à chaque partie. L2 et L3 multiplient la lettre, M2 et M3 le mot, seulement le tour où la case est couverte. Poser ses 7 lettres rapporte 50 points. La partie finit quand le sac est vide et qu’un joueur n’a plus de lettre, ou après plusieurs tours sans mot : les lettres restantes sont déduites. Les accents ne comptent pas.</p><p>${Object.entries(M.SAC).map(([l,[n,v]])=>`<b>${l}</b>&nbsp;${v}&nbsp;pt${v>1?'s':''}&nbsp;×${n}`).join(' · ')}</p><button class="or" id="r2">Fermer</button>`);$('r2').onclick=fermer};
   if($('ix'))$('ix').onclick=()=>{fermer();if(occupe||G.p.tour)return;const m=M.meilleur(G.p.b,G.p.ch[0],G.p.sac.length);U.pose=[];U.cur=U.sel=U.ech=null;if(!m){U.msg='Aucun mot possible';return dessiner()}
     for(const x of m.pose){const i=G.p.ch[0].findIndex((l,n)=>l===(x.j?26:x.l)&&libre(n));U.pose.push({i,p:x.p,l:x.l,j:x.j})}dessiner()};
-  $('ab').onclick=()=>{boite(`<h2>Abandonner ?</h2><p>${G.classe?'La partie comptera comme une défaite.':'Partie amicale : ton Elo ne bouge pas.'}</p><div class="pile"><button id="o">Abandonner</button><button class="or" id="n">Continuer</button></div>`);$('n').onclick=fermer;$('o').onclick=()=>{fermer();finir(true)}}};
+  $('ab').onclick=()=>{boite(`<h2>Abandonner ?</h2><p>${G.duo?esc(G.duo[G.p.tour])+' perd la partie.':G.classe?'La partie comptera comme une défaite.':'Partie amicale : ton Elo ne bouge pas.'}</p><div class="pile"><button id="o">Abandonner</button><button class="or" id="n">Continuer</button></div>`);$('n').onclick=fermer;$('o').onclick=()=>{fermer();finir(true)}}};
 function finir(ab){
   const G=S.pg,[a,b]=G.p.pts,r=ab?0:a>b?1:a===b?.5:0,av=S.elo;let dl=0;
   if(G.classe){dl=Math.round(M.facteurK(S.n)*(r-M.attendu(S.elo,G.bot.elo)));S.elo=Math.max(100,S.elo+dl);dl=S.elo-av;S.n++;r===1?S.v++:r===0?S.d++:S.nul++;S.best=Math.max(S.best,S.elo);S.hist.push({av,ap:S.elo,b:G.bot.nom,e:G.bot.elo,moi:a,lui:b,t:Date.now()});S.hist=S.hist.slice(-200)}
-  occupe=true;dessiner();S.pg=null;garder(true);
+  occupe=true;dessiner();S.pg=null;S.der={p:G.p,bot:G.bot,duo:G.duo,ab:!!ab};garder(!G.duo);if(G.duo)return finDuo(G,ab);
   const top=G.p.hist.filter(h=>!h.j&&h.mot).sort((x,y)=>y.pts-x.pts)[0];
-  boite(`<h2>${r===1?'Gagné':r===.5?'Égalité':'Perdu'} contre ${esc(G.bot.nom)}</h2><p>${a} à ${b}${top?`. Ton meilleur coup : ${top.mot}, ${top.pts} points`:''}.</p>${G.classe?`<p class="gros" style="color:var(--${dl<0?'ko':'ok'})">${dl<0?'−':'+'}${Math.abs(dl)}</p><p>Nouvel Elo : ${Math.round(S.elo)}</p>`:'<p>Partie amicale, Elo inchangé.</p>'}<div class="pile"><button class="or" id="rv">Rejouer à mon niveau</button><button id="h">Accueil</button></div>`,false);
+  boite(`<h2>${r===1?'Gagné':r===.5?'Égalité':'Perdu'} contre ${esc(G.bot.nom)}</h2><p>${a} à ${b}${top?`. Ton meilleur coup : ${top.mot}, ${top.pts} points`:''}.</p>${G.classe?`<p class="gros" style="color:var(--${dl<0?'ko':'ok'})">${dl<0?'−':'+'}${Math.abs(dl)}</p><p>Nouvel Elo : ${Math.round(S.elo)}</p>`:'<p>Partie amicale, Elo inchangé.</p>'}<div class="pile">${revoyable(S.der)?'<button class="or" id="rvc">Revoir mes coups</button>':''}<button id="rv">Rejouer à mon niveau</button><button id="h">Accueil</button></div>`,false);
+  if($('rvc'))$('rvc').onclick=()=>{fermer();revoir()};
   $('h').onclick=()=>{fermer();accueil()};$('rv').onclick=()=>{fermer();lancer(MIROIR(),G.classe)};
+}
+
+function finDuo(G,ab){const [a,b]=G.p.pts,g=ab?1-G.p.tour:a>b?0:a<b?1:-1;
+  boite(`<h2>${g<0?'Égalité':esc(G.duo[g])+' gagne'}</h2><p>${esc(G.duo[0])} ${a}, ${esc(G.duo[1])} ${b}${ab?', par abandon':''}.</p><div class="pile">${revoyable(S.der)?'<button class="or" id="rvc">Revoir les coups</button>':''}<button id="rv">Revanche</button><button id="h">Accueil</button></div>`,false);
+  if($('rvc'))$('rvc').onclick=()=>{fermer();revoir()};$('rv').onclick=()=>{fermer();lancerDuo(G.duo)};$('h').onclick=()=>{fermer();accueil()}}
+
+// ---------- analyse d'après-partie
+const revoyable=d=>!!d&&d.p.hist.some(h=>d.duo||!h.j)&&d.p.hist.every(h=>h.main&&(!h.mot||h.pose));
+$('rder').onclick=()=>revoir();
+const pause=()=>new Promise(f=>setTimeout(f));
+async function revoir(qui=0){
+  const D=S.der,p=D.p;if(!p.hist.some(h=>h.j===qui))qui=1-qui;const Z=$('revue'),B=p.bonus||M.ANCIEN;$('jeu').hidden=$('accueil').hidden=true;Z.hidden=false;scrollTo(0,0);
+  const T=p.hist.map((h,n)=>({h,n})).filter(x=>x.h.j===qui);
+  Z.innerHTML='<p style="padding:35vh 0;text-align:center" id="rp" role="status"></p>';
+  for(const [k,x] of T.entries()){$('rp').textContent=`Analyse des coups : ${k+1} sur ${T.length}`;await pause();if(S.der!==D||Z.hidden)return;M.activer(B);x.b=M.avant(p,x.n);Object.assign(x,M.analyser(x.b,x.h))}
+  const nb=v=>T.filter(x=>x.verdict===v).length,prec=Math.round(T.reduce((s,x)=>s+x.precision,0)/T.length);
+  const pire=T.reduce((a,x)=>x.ecart>a.ecart?x:a,T[0]);let i=pire.ecart>4?T.indexOf(pire):0,vue=0;
+  const moi=h=>h.mot?`${h.mot}, ${h.pts} pts`:h.passe?'Passé':`Échange de ${h.ech}`,M1=v=>v[0].toUpperCase()+v.slice(1);
+  Z.innerHTML=`<div class="rh"><h2>${D.duo?'Les coups de '+esc(D.duo[qui]):'Tes coups contre '+esc(D.bot.nom)}</h2><button class="nu" id="rx" style="color:#fff">Accueil</button></div>${D.duo?`<div class="duo">${D.duo.map((n,k)=>`<button data-qui="${k}" aria-pressed="${k===qui}" ${p.hist.some(h=>h.j===k)?'':'disabled'}>${esc(n)}</button>`).join('')}</div>`:''}
+  <section class="bil"><p class="gros" style="color:var(--ink)">${prec} %</p><p>de précision, par rapport aux meilleurs coups en mots courants.</p>${['parfait','bon','moyen','raté'].map(v=>`<div class="bar ${v}"><span>${M1(v)}</span><u style="--w:${nb(v)/T.length*100}%"></u><b>${nb(v)}</b></div>`).join('')}</section>
+  <div id="rc" style="display:grid;gap:8px"></div><div id="mini"></div><div class="duo"><button id="ra">Précédent</button><button id="rs" style="text-align:right">Suivant</button></div><div id="rl"></div>`;
+  const montrer=()=>{const x=T[i],c=vue===0?{pose:x.h.pose||[]}:vue===1?x.ref:x.top;
+    $('rc').innerHTML=`<div class="rh"><b>Coup ${i+1} sur ${T.length} : ${x.verdict}</b><span style="font-size:15px">Lettres : ${x.h.main.map(L).join(' ')}</span></div><div class="duo"><button data-v="0" aria-pressed="${vue===0}"><span>${D.duo?'Son coup':'Ton coup'}</span><b>${moi(x.h)}</b></button>${x.ref?`<button data-v="1" aria-pressed="${vue===1}"><span>${x.verdict==='parfait'?'Référence':'Mieux'}</span><b>${x.ref.mot}, ${x.ref.score} pts</b></button>`:'<button disabled>Aucun mot courant possible</button>'}</div>${x.top?`<button data-v="2" style="font-size:15px;font-weight:500${vue===2?';box-shadow:0 0 0 3px var(--neuf)':''}">Avec tout le dictionnaire : ${x.top.mot}, ${x.top.score} pts</button>`:''}`;
+    const m=new Map(c.pose.map(z=>[z.p,z]));
+    $('mini').innerHTML=x.b.map((z,q)=>{const n=m.get(q);return `<i class="${B[q]}">${z?`<span class="j${z.j?' jk':''}">${jeton(z.l,z.j)}</span>`:n?`<span class="j neuf">${jeton(n.l,n.j)}</span>`:q===112?'★':NOMS[B[q]]||''}</i>`}).join('');
+    $('ra').disabled=i===0;$('rs').disabled=i===T.length-1;
+    $('rl').innerHTML=T.map((x,k)=>`<button class="${x.verdict}" data-k="${k}" aria-pressed="${k===i}"><span>${moi(x.h)}<small>${x.verdict==='parfait'||!x.ref?'':`Mieux : ${x.ref.mot}, ${x.ref.score} pts`}</small></span>${M1(x.verdict)}</button>`).join('')};
+  Z.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.id==='rx')return accueil();if(t.dataset.qui)return revoir(+t.dataset.qui);
+    if(t.dataset.v)vue=+t.dataset.v;else if(t.id==='ra'||t.id==='rs'){i+=t.id==='ra'?-1:1;vue=0}else if(t.dataset.k){i=+t.dataset.k;vue=0}else return;
+    montrer();if(t.dataset.k)$('rc').scrollIntoView({block:'start',behavior:'smooth'})};
+  montrer();
 }
 
 // ---------- ouverture
@@ -296,7 +355,7 @@ async function boot(hot){
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
     const doc=db.doc('data/users/'+id+'/profil'),s=await doc.get();if(!s.exists&&s.metadata?.fromCache)return;
     const r=s.exists?JSON.parse(s.data().json):null;nuage=doc;
-    if(r&&r.elo!==null&&(S.elo===null||r.n>S.n)){S={...r,pg:S.pg};if($('dlg').open&&$('jeu').hidden)fermer();garder();if($('jeu').hidden)accueil();else dessiner()}
+    if(r&&r.elo!==null&&(S.elo===null||r.n>S.n)){S={...r,pg:S.pg,der:S.der};if($('dlg').open&&$('jeu').hidden)fermer();garder();if($('jeu').hidden)accueil();else dessiner()}
     else if(S.elo!==null&&(!r||S.n>r.n))garder(true);
   }catch(e){}
 }
