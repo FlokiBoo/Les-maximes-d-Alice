@@ -90,6 +90,17 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:6px}dialog p{color:var(-
 #mini{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:1.5px;background:var(--trait);border:3px solid var(--carte);border-radius:10px;overflow:hidden;container-type:inline-size;color:var(--ink)}#mini>i{cursor:default}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duo button{display:grid;gap:2px;font-size:15px;text-align:left;font-weight:500}.duo button b{font-size:17px;overflow-wrap:anywhere}.duo button[aria-pressed=true]{box-shadow:0 0 0 3px var(--neuf)}
 #rl{display:grid;gap:6px}#rl button{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;text-align:left;font-weight:500;padding:8px 12px}#rl button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--v)}#rl small{display:block;color:var(--ink2);font-weight:400;font-size:14px}#rl button[aria-pressed=true]{box-shadow:0 0 0 3px var(--neuf)}
+/* écran large : plateau sur toute la hauteur, commandes à droite */
+@media(min-width:700px) and (max-aspect-ratio:6/5){#jeu{max-width:900px}#main{max-width:560px}}
+@media(min-width:640px) and (min-aspect-ratio:6/5){
+  #jeu{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,30vw,440px);grid-template-rows:minmax(0,1fr) repeat(4,auto) minmax(0,1fr);gap:14px 24px;padding:10px 16px;min-height:340px;max-width:calc(100vh + 480px)}
+  #jeu>*{grid-column:2}#jeu>#zone{grid-column:1;grid-row:1/-1}#jeu>.score{grid-row:2}#jeu>#info{grid-row:3}#jeu>#main{grid-row:4;max-width:none}#jeu>.cmd{grid-row:5}
+}
+@media(min-width:640px) and (min-aspect-ratio:6/5) and (max-height:519px){#jeu{grid-template-columns:minmax(0,1fr) 44vw;gap:8px 16px}.cmd button{font-size:13px}}
+@media(min-width:640px) and (min-aspect-ratio:6/5) and (min-height:520px){
+  .cmd{grid-template-columns:1fr 1fr;gap:10px}.cmd button{font-size:16px;min-height:50px}#val{order:-1;grid-column:1/-1;min-height:60px;font-size:20px}
+  #info{min-height:60px;font-size:17px}.cam{font-size:16px}.cam b{font-size:32px}.cam svg{width:46px;height:46px}
+}
 </style>
 <main id="revue" hidden></main>
 <main id="jeu" hidden>
