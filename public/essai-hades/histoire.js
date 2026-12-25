@@ -3,8 +3,8 @@
 const GENS = {
   hibou: { nom: 'Le Hibou', img: 'hb_idle', h: 178, x: 985, y: 640 },
   grenouille: { nom: 'La Grenouille', img: 'f_idle', h: 158, x: 1765, y: 640 },
-  chat: { nom: 'Le Chat', img: 'c_idle', h: 168, x: 1660, y: 985, gauche: true },
-  ours: { nom: 'L\'Ours', img: 'h_idle', h: 178, x: 1040, y: 990 },
+  chat: { nom: 'Le Chat', img: 'heros/chat_arc_h_idle', h: 176, x: 1660, y: 985 },
+  ours: { nom: 'L\'Ours', img: 'heros/ours_hache_h_idle', h: 178, x: 1040, y: 990 },
 };
 const perdu = s => s.dernier && !s.dernier.gagne;
 const UNE_FOIS = {
@@ -37,7 +37,7 @@ const UNE_FOIS = {
     { id: 'o3', si: s => s.parties >= 6, t: ['Je viens du Nord. J\'ai suivi des traces de pas espacées de sept lieues. J\'ai mis trois ans.'] },
   ],
   chat: [
-    { id: 'c0', si: s => s.parties === 0, t: ['Frappe avec Attaque, roule quand le sol devient rouge. Le reste, c\'est du style. Moi, j\'ai du style.'] },
+    { id: 'c0', si: s => s.parties === 0, t: ['Frappe vite, charge ton attaque forte, et esquive quand le sol devient rouge. Le reste, c\'est du style. Moi, j\'ai du style.'] },
     { id: 'c_v1', si: s => s.victoires >= 1, t: ['Tu l\'as eu ? Et les bottes ? Disparues ? Bien sûr. Non, rien. Oublie.'] },
     { id: 'c1', si: s => s.parties >= 1, t: ['Pousse-les contre les menhirs. Un monstre qui prend un rocher dans le dos réfléchit beaucoup moins.'] },
     { id: 'c_champi', si: s => s.parties >= 2, t: ['Les gros champignons rouges explosent quand on les tape. Tape, puis cours. Dans cet ordre.'] },
@@ -49,10 +49,10 @@ const UNE_FOIS = {
 // Réactions à la dernière partie, selon ce qui l'a arrêtée. Elles peuvent revenir.
 const TUEURS = {
   'Korrigan': [['hibou', 'Un Korrigan ? Il se ramasse avant de bondir. Roule à ce moment-là, puis frappe-le quand il retombe.'], ['chat', 'Battu par un Korrigan. Il t\'arrive au genou. Je ne dirai rien à personne.']],
-  'Lutin': [['hibou', 'Les Lutins visent de loin. Un coup de hache au bon moment, et leur boule repart d\'où elle vient.'], ['grenouille', 'Une boule de Lutin dans la figure ? J\'ai une crème pour cela. Elle pique aussi.']],
+  'Lutin': [['hibou', 'Les Lutins visent de loin. Un coup bien placé au bon moment, et leur boule repart d\'où elle vient.'], ['grenouille', 'Une boule de Lutin dans la figure ? J\'ai une crème pour cela. Elle pique aussi.']],
   'Feu follet': [['hibou', 'Ne poursuis jamais un Feu follet. Laisse-le s\'allumer près des autres, et recule.'], ['chat', 'Tu sens le brûlé. Le Feu follet explose, au cas où tu n\'aurais pas remarqué.']],
   'Cheval Mallet': [['hibou', 'Le Cheval Mallet charge tout droit. Place-toi devant un menhir, et décale-toi au dernier moment.'], ['grenouille', 'Un sabot sur le front ! Tiens, un peu de vase fraîche. Non, ne la mange pas.']],
-  'Armure enchantée': [['hibou', 'Le bouclier de l\'Armure pare devant elle. Le troisième coup ou le Spécial brisent sa garde.'], ['chat', 'L\'Armure ? Passe derrière. Toujours derrière. C\'est presque trop facile.']],
+  'Armure enchantée': [['hibou', 'Le bouclier de l\'Armure pare devant elle. Le troisième coup ou l\'attaque forte brisent sa garde.'], ['chat', 'L\'Armure ? Passe derrière. Toujours derrière. C\'est presque trop facile.']],
   'Gargouille': [['hibou', 'Quand la Gargouille s\'envole, son ombre te dit où elle va tomber. Sors du rond, puis frappe-la au sol.'], ['chat', 'Aplati par une Gargouille. Au moins, tu n\'as rien vu venir. Ah si, il y avait un grand rond rouge.']],
   'Géant de Carnac': [['hibou', 'Le Géant est lent. Un coup, deux coups, une roulade. Ne sois jamais gourmand avec lui.'], ['grenouille', 'Le Géant de Carnac t\'a pris pour un caillou. Ma recette du Cœur d\'ours aide à tenir debout.']],
   'L\'Ogre de sept lieues': [['hibou', 'L\'Ogre devient furieux à la moitié de sa vie. Garde ton Ultime pour ce moment-là.'], ['chat', 'Si près des bottes... Je veux dire, si près de la victoire. Recommence.'], ['grenouille', 'L\'Ogre t\'a renvoyé ici d\'un coup de pied ? Sept lieues d\'un coup, quel voyage !']],

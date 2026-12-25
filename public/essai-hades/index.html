@@ -11,35 +11,39 @@
 <body>
 <canvas id="jeu" aria-label="Zone de combat"></canvas>
 <div id="doigts" aria-hidden="true">
-  <button data-a="attaque" class="grand">Attaque</button><button data-a="special">Spécial</button><button data-a="roulade">Roulade</button><button data-a="ultime">Ultime</button>
+  <button data-a="attaque" class="grand">Rapide</button><button data-a="special">Spéciale</button><button data-a="forte">Forte</button><button data-a="roulade">Esquive</button><button data-a="ultime">Ultime</button>
 </div>
 <button id="bPause" type="button" aria-label="Pause">II</button>
 <section id="ecran">
   <div class="boite">
     <h1 id="gros">L'Ogre de sept lieues</h1>
-    <p id="texte">Pars du camp, traverse 5 salles, affronte le gardien. Si tu tombes, tu reviens au camp avec tes glands, et tu repars plus fort.</p>
+    <p id="texte">Choisis ton héros et ton arme, traverse 5 salles, affronte le gardien. Si tu tombes, tu reviens au camp avec tes glands, et tu repars plus fort.</p>
     <button id="jouer" type="button" disabled>Chargement…</button>
     <button id="musique" class="second" type="button">Musique : oui</button><button id="autre" class="second" type="button" hidden></button>
     <table class="touches">
       <thead><tr><th>Action</th><th>Clavier</th><th>Manette</th></tr></thead>
       <tbody>
         <tr><td>Se déplacer</td><td><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches</td><td>Stick gauche</td></tr>
-        <tr><td>Attaque, à garder enfoncée</td><td><kbd>J</kbd> ou clic</td><td>□</td></tr>
-        <tr><td>Spécial</td><td><kbd>K</kbd> ou clic droit</td><td>△</td></tr>
-        <tr><td>Roulade</td><td><kbd>I</kbd> ou Espace</td><td>✕</td></tr>
-        <tr><td>Ultime, quand la jauge est pleine</td><td><kbd>U</kbd></td><td>◯</td></tr>
+        <tr><td>Attaque rapide : garde-la enfoncée</td><td><kbd>J</kbd> ou clic</td><td>□</td></tr>
+        <tr><td>Attaque spéciale</td><td><kbd>K</kbd> ou clic droit</td><td>△</td></tr>
+        <tr><td>Attaque forte : garde, puis lâche</td><td><kbd>L</kbd></td><td>◯</td></tr>
+        <tr><td>Esquive</td><td><kbd>I</kbd> ou Espace</td><td>✕</td></tr>
+        <tr><td>Ultime, quand la jauge est pleine</td><td><kbd>U</kbd></td><td>R1 ou R2</td></tr>
       </tbody>
     </table>
-    <p class="doigtsAide">Pouce gauche pour bouger, boutons à droite pour frapper. Garde Attaque enfoncée pour enchaîner.</p>
+    <p class="doigtsAide">Pouce gauche pour bouger, boutons à droite pour frapper. Garde Rapide enfoncée pour enchaîner, garde Forte puis lâche pour frapper fort.</p>
   </div>
 </section>
 <section id="choix" hidden aria-label="Choix d'un bonus"><h2 id="titreChoix"></h2><div id="cartes"></div><button id="fermer" class="second" type="button" hidden>Fermer</button></section>
 <section id="dialogue" hidden aria-live="polite"><div class="bulle"><img id="dPortrait" alt=""><div><strong id="dNom"></strong><p id="dTexte"></p><span id="dSuite"></span></div></div></section>
 <script src="regles.js"></script>
+<script src="armes.js"></script>
+<script src="ancres.js"></script>
 <script src="histoire.js"></script>
 <script src="camp.js"></script>
 <script src="son.js"></script>
 <script src="effets.js"></script>
+<script src="pouvoirs.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

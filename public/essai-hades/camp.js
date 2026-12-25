@@ -1,7 +1,7 @@
 'use strict';
 // Le camp : on y revient après chaque partie. Sauvegarde, personnages, recettes, animaux libérés.
-const IMAGES_CAMP = ['hb_idle', 'f_idle', 'c_idle', 'p_chene', 'p_cerisier', 'p_fourneau', 'p_totem', 'o_brasero', 'o_caisses', 'p_tronc', 'p_mortier', 'p_moulin', 'p_marguerite'];
-const LUMIERE_CAMP = '255,232,190', CLE_SAUVEGARDE = 'pattes-hades-1', VIE_DEPART = HEROS.vie;
+const IMAGES_CAMP = ['hb_idle', 'f_idle', 'heros/ours_hache_h_idle', 'heros/chat_arc_h_idle', 'p_chene', 'p_cerisier', 'p_fourneau', 'p_totem', 'o_brasero', 'o_caisses', 'p_tronc', 'p_mortier', 'p_moulin', 'p_marguerite'];
+const LUMIERE_CAMP = '255,232,190', CLE_SAUVEGARDE = 'pattes-hades-1';
 const NEUVE = () => ({ glands: 0, parties: 0, victoires: 0, meilleure: 0, liberes: 0, record: 0, ameliorations: {}, vus: {}, dernier: null, heros: 'ours', arme: 'hache' });
 let save = NEUVE(), dernierCoup = null, parle = {}, proche = null, gens = [], bestioles = [], enCours = null, confirme = 0;
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(CLE_SAUVEGARDE)) || {}); } catch (e) { /* sauvegarde refusée ou abîmée : on repart d'un camp neuf */ }
@@ -11,25 +11,41 @@ const niveau = k => save.ameliorations[k] || 0;
 // ================= Lieux du camp =================
 const PORTAIL = { x: 1350, y: 372 };
 const LIEUX = {
-  portail: { x: PORTAIL.x, y: PORTAIL.y, r: 70, rayon: 175, nom: 'Le grand portail', mot: 'Partir', faire: () => partirDuCamp() },
+  portail: { x: PORTAIL.x, y: PORTAIL.y, r: 70, rayon: 175, nom: 'Le grand portail', mot: 'Partir', faire: () => choisirHeros(true) },
   fourneau: { x: 1935, y: 610, r: 72, rayon: 215, nom: 'Le fourneau', mot: 'Recettes', faire: () => recettes(), img: 'p_fourneau', h: 250 },
   carnet: { x: 800, y: 590, r: 74, rayon: 215, nom: 'Le grand chêne', mot: 'Carnet', faire: () => carnet(), img: 'p_chene', h: 430 },
+  ratelier: { x: 1895, y: 990, r: 62, rayon: 200, nom: 'Le râtelier d\'armes', mot: 'Héros et arme', faire: () => choisirHeros(false), img: 'o_caisses', h: 130, armes: true },
 };
 const DECOR_CAMP = [
   { img: 'o_brasero', x: 1350, y: 770, r: 46, h: 150, feu: true }, { tente: '225,86,60', x: 1090, y: 470, r: 78, h: 190 }, { tente: '70,130,215', x: 1625, y: 455, r: 78, h: 190 }, { tente: '235,170,50', x: 640, y: 830, r: 78, h: 190 },
-  { img: 'p_cerisier', x: 2090, y: 860, r: 40, h: 330 }, { img: 'o_caisses', x: 1840, y: 985, r: 62, h: 140 }, { img: 'p_tronc', x: 1160, y: 835, r: 48, h: 92 }, { img: 'p_tronc', x: 1545, y: 830, r: 48, h: 92, miroir: true },
+  { img: 'p_cerisier', x: 2090, y: 860, r: 40, h: 330 }, { img: 'p_tronc', x: 1160, y: 835, r: 48, h: 92 }, { img: 'p_tronc', x: 1545, y: 830, r: 48, h: 92, miroir: true },
   { img: 'p_totem', x: 1205, y: 385, r: 26, h: 175 }, { img: 'p_totem', x: 1495, y: 385, r: 26, h: 175 }, { img: 'p_mortier', x: 1660, y: 600, r: 32, h: 100 }, { img: 'p_moulin', x: 930, y: 1105, r: 14, h: 120 }, { img: 'p_moulin', x: 1980, y: 1090, r: 14, h: 120 },
   { img: 'p_marguerite', x: 700, y: 1010, r: 12, h: 90 }, { img: 'p_marguerite', x: 1230, y: 1160, r: 12, h: 80 }, { img: 'p_marguerite', x: 1560, y: 1150, r: 12, h: 90 },
 ];
 function entrerCamp() {
-  etat = 'jeu'; phase = 'camp'; salle = 0; HEROS.vie = VIE_DEPART + 15 * niveau('coeur'); bonus = {}; monstres = []; tirs = []; zones = []; feux = []; haches = []; portes = []; amis = []; glands = []; banniere = null; lent = ralenti = arret = 0; proche = null; parle = {}; Fx.vider();
+  etat = 'jeu'; phase = 'camp'; salle = 0; HEROS.vie = vieMax(); bonus = {}; monstres = []; tirs = []; zones = []; feux = []; haches = []; portes = []; amis = []; glands = []; elem = {}; viderPouvoirs(); banniere = null; lent = ralenti = arret = 0; proche = null; parle = {}; Fx.vider();
   heros = nouveauHeros(); heros.y = 940; stats = { tues: 0, degats: 0, recus: {}, parfaites: 0 };
-  gens = Object.entries(GENS).filter(([k]) => k !== save.heros).map(([k, q]) => ({ k, ...q, r: 34 }));
-  decor = [...DECOR_CAMP, ...Object.values(LIEUX), ...gens].map(d => ({ ...d, k: 'camp', qui: d.k, vie: 1, t: -1, choc: 0 }));
+  placerGens();
   const n = Math.min(16, 2 + Math.floor(save.liberes / 10)); bestioles = Array.from({ length: n }, (_, i) => ({ n: ['n_lapin', 'n_herisson', 'n_renard', 'n_grenouille'][i % 4], x: al(700, 2000), y: al(560, 1120), bx: 0, by: 0, attend: al(0, 3), t: 0, d: 1 }));
   cam.x = heros.x; cam.y = heros.y - 130; $('ecran').hidden = true; $('dialogue').hidden = true; jeuVisible(true); Son.danger(false); Son.fond('titre');
   annoncer('Le camp', save.dernier ? save.dernier.gagne ? 'Tout le monde t\'acclame' : 'Tu es de retour, et tu gardes tout' : 'Approche-toi des personnages pour leur parler', 2.4);
 }
+function placerGens() { // le héros joué n'est pas au camp : c'est toi
+  gens = Object.entries(GENS).filter(([k]) => k !== save.heros).map(([k, q]) => ({ k, ...q, r: 34 }));
+  decor = [...DECOR_CAMP, ...Object.values(LIEUX), ...gens].map(d => ({ ...d, k: 'camp', qui: d.k, vie: 1, t: -1, choc: 0 }));
+}
+// Avant de partir : le héros, puis l'arme. Le dernier choix est déjà en surbrillance, deux appuis suffisent.
+function choisirHeros(depart) {
+  const K = Object.keys(PERSOS); montrerCartes('Choisis ton héros', K.map(k => ({ k, grand: true, image: portraitDe(k, 'hache'), petit: `${PERSOS[k].petit}, ${PERSOS[k].vie} de vie`, nom: PERSOS[k].nom, texte: PERSOS[k].texte, c: PERSOS[k].c })), q => choisirArme(q.k, depart), () => {}, Math.max(0, K.indexOf(clePerso)));
+}
+async function choisirArme(h, depart) {
+  if (occupe) return; occupe = true; const K = Object.keys(ARMES); try { await Promise.all(K.map(w => img[portraitDe(h, w)] || charger(portraitDe(h, w)))); } catch (e) { occupe = false; return erreurReseau(); } occupe = false; if (etat !== 'choix') return;
+  montrerCartes(`Quelle arme pour ${PERSOS[h].nom.replace(/^L/, 'l')} ?`, K.map(w => ({ w, grand: true, image: portraitDe(h, w), petit: ARMES[w].petit, nom: ARMES[w].nom, texte: ARMES[w].texte, c: ARMES[w].c })), async q => {
+    if (occupe) return; occupe = true; try { if (h !== clePerso || q.w !== cleArme) await equiper(h, q.w); } catch (e) { return erreurReseau(); } finally { occupe = false; }
+    garderSauvegarde(); const { x, y } = heros; heros = nouveauHeros(); heros.x = x; heros.y = y; placerGens(); cacherCartes(); Fx.colonne(x, y, 110, 520, PERSO.c, 0.7); Fx.onde(x, y, 220, ARME.c, 0.5, 28); if (depart) partirDuCamp(); else { Son.jouer('victoire'); annoncer(`${PERSO.nom} et ${ARME.nom.replace(/^L/, 'l')}`, 'Essaie tes attaques ici, puis pars par le grand portail', 2.6); }
+  }, () => choisirHeros(depart), Math.max(0, K.indexOf(cleArme)));
+}
+function erreurReseau() { cacherCartes(); annoncer('Les dessins ne sont pas arrivés', 'Vérifie ta connexion, puis réessaie', 3); }
 function partirDuCamp() { if (passage) return; Son.jouer('lancer'); passage = { t: 0, fait: false, vers: partie }; }
 function noterFin(gagne) {
   save.dernier = { gagne, salle: salle + 1, tueur: gagne ? null : dernierCoup }; if (gagne) { save.victoires++; if (!save.record || chrono < save.record) save.record = Math.round(chrono); }
@@ -70,7 +86,7 @@ function suiteDialogue() {
 function carnet() { const s = save, m = s.record ? `${Math.floor(s.record / 60)} min ${String(s.record % 60).padStart(2, '0')}` : null; dialogue(GENS.hibou.nom && save.heros !== 'hibou' ? { ...GENS.hibou, nom: 'Le carnet du Hibou' } : { nom: 'Le carnet', img: 'p_chene' }, [`Parties : ${s.parties}. Victoires sur l'Ogre : ${s.victoires}. Animaux libérés : ${s.liberes}. ${m ? `Combat le plus rapide : ${m}.` : s.meilleure ? `Salle la plus lointaine gagnée : ${s.meilleure} sur 6.` : 'Le reste de la page est encore vide.'}`]); }
 function recettes(garde = 0) {
   const L = Object.entries(RECETTES).map(([k, R]) => { const n = niveau(k), fini = n >= R.prix.length, p = R.prix[n]; return { k, p, fini, image: R.image, nom: R.nom + (R.prix.length > 1 ? ` ${Math.min(n + 1, R.prix.length)}` : ''), c: R.c, petit: fini ? 'Appris' : `${p} glands`, texte: R.texte(fini ? n - 1 : n), ferme: fini || p > save.glands }; });
-  montrerCartes(`Recettes. Tu as ${save.glands} gland${save.glands > 1 ? 's' : ''}`, L, (c, i) => { if (c.ferme) { Son.jouer('mal'); return; } save.glands -= c.p; save.ameliorations[c.k] = niveau(c.k) + 1; HEROS.vie = VIE_DEPART + 15 * niveau('coeur'); heros.vie = HEROS.vie; heros.chance = 1 + niveau('chance'); garderSauvegarde(); Son.jouer('victoire'); recettes(i); }, () => Fx.onde(heros.x, heros.y, 160, '255,220,120', 0.4, 18), garde);
+  montrerCartes(`Recettes. Tu as ${save.glands} gland${save.glands > 1 ? 's' : ''}`, L, (c, i) => { if (c.ferme) { Son.jouer('mal'); return; } save.glands -= c.p; save.ameliorations[c.k] = niveau(c.k) + 1; HEROS.vie = vieMax(); heros.vie = HEROS.vie; heros.chance = 1 + niveau('chance'); garderSauvegarde(); Son.jouer('victoire'); recettes(i); }, () => Fx.onde(heros.x, heros.y, 160, '255,220,120', 0.4, 18), garde);
 }
 // Bouton de la pause : quitter la partie, ou tout effacer au camp (deux appuis)
 function preparerAutre() { confirme = 0; $('autre').hidden = false; $('autre').textContent = phase === 'camp' ? 'Recommencer à zéro' : 'Abandonner et rentrer au camp'; }
@@ -87,6 +103,7 @@ function solCamp() { // la lueur du feu sur l'herbe
 function dessinerCamp(d) {
   if (d.tente) { ombre(d.x, d.y, 120); return tenteDessin(d); } const h = heros, cache = h.y < d.y && d.y - h.y < d.h * 0.8 && Math.abs(d.x - h.x) < d.h * 0.45 && d.h > 200; ombre(d.x, d.y, d.r * 1.35); g.globalAlpha = cache ? 0.55 : 1;
   const gens1 = d.qui && GENS[d.qui], sy = gens1 ? 1 + Math.sin(temps * 2.6 + d.x) * 0.014 : 1; const versG = gens1 ? h.x < d.x : d.miroir; sprite(d.img, d.x, d.y + 8, d.h, 0.5, versG, 0, 1, sy); g.globalAlpha = 1;
+  if (d.armes) [['arme_hache', -52, 96, -0.2], ['arme_eventail', 44, 74, 0.1], ['arme_arc', 2, 116, 0.35]].forEach(([n, x, h2, q], i) => sprite(n, d.x + x, d.y - (i === 2 ? 92 : 44), h2, 0.5, false, q));
   if (d.feu) { g.globalCompositeOperation = 'lighter'; Fx.lueur(g, d.x, d.y - 110, 120 + 12 * Math.sin(temps * 11), '255,150,40', 0.7); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
 }
 function dessusCamp() {

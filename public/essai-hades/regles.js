@@ -24,7 +24,7 @@ const MONSTRES = {
   follet: { nom: 'Feu follet', img: 'f_follet', h: 112, r: 32, vie: 60, v: 330, portee: 135, arme: 0.55, repos: [0.2, 0.5], degats: 18, leger: false, att: 'boum', rayon: 165, vole: 12 },
   mallet: { nom: 'Cheval Mallet', img: 'f_mallet', h: 172, r: 48, vie: 330, v: 190, portee: 640, loin: 260, arme: 0.75, repos: [0.8, 1.4], degats: 20, att: 'charge', long: 760, large: 120 },
   armure: { nom: 'Armure enchantée', img: 'f_armure', h: 176, r: 42, vie: 300, v: 165, portee: 185, arme: 0.6, repos: [0.9, 1.5], degats: 18, att: 'epee', rayon: 235, ouv: 1.7, bouclier: true },
-  gargouille: { nom: 'Gargouille', img: 'f_gargouille', h: 176, r: 46, vie: 270, v: 170, portee: 700, arme: 1.25, repos: [1.2, 1.9], degats: 14, att: 'pique', rayon: 125 },
+  gargouille: { nom: 'Gargouille', img: 'f_gargouille', h: 176, r: 46, vie: 270, v: 170, portee: 700, arme: 1.25, repos: [1.5, 2.3], degats: 11, att: 'pique', rayon: 125 },
   geant: { nom: 'Géant de Carnac', img: 'f_geant', h: 300, r: 74, vie: 1150, v: 125, portee: 330, arme: 0.8, repos: [0.6, 1.0], degats: 22, att: 'poing', rayon: 175, lourd: true },
   ogre: { nom: 'L\'Ogre de sept lieues', img: 'f_ogre', h: 350, r: 82, vie: 5200, v: 190, portee: 900, arme: 0.8, repos: [0.45, 0.8], degats: 20, att: 'ogre', lourd: true, boss: true },
 };
