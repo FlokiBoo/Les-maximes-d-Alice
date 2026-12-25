@@ -415,7 +415,7 @@ function dessinerMonstre(m) {
   if (m.elan > 0 && !c.boss) { const q = m.elan / 0.35; sy *= 1 + q * 0.16; sx *= 1 - q * 0.08; }
   if (m.saut > 0) y -= Math.sin(m.saut / m.sautD * Math.PI) * (c.boss ? 420 : 120);
   if (m.secoue > 0) x += Math.sin(temps * 95) * 9 * m.secoue / 0.18; if (m.apparition > 0) { sy *= app; sx *= 1.3 - 0.3 * app; }
-  sprite(im, x, y, w, H2, 0.5, m.dir > 0, rot, sx, sy, m.flash > 0 ? (c.boss || c.elite ? 0.3 : 0.7) : k > 0.8 ? 0.35 : m.gel > 0 ? 0.3 : 0, cle); voileElement(m); if (c.pose) dessinerBulle(m);
+  sprite(im, x, y, w, H2, 0.5, m.dir > 0, rot, sx, sy, m.flash > 0 ? (c.boss || c.elite ? 0.3 : 0.7) : k > 0.8 ? 0.35 : m.gel > 0 ? 0.3 : 0, cle); voileElement(m);
   if (m.etourdi > 0) for (let i = 0; i < 3; i++) { const a = temps * 5 + i * TAU / 3; g.fillStyle = '#ffe14d'; g.strokeStyle = '#7a4a08'; g.lineWidth = 3; etoile5(m.x + Math.cos(a) * m.r * 0.8, m.y - m.z - m.h - 8 + Math.sin(a) * 9, 10); }
   if (m.vu > 0 && !c.boss) { const L = Math.max(54, m.r * 1.7), yy = m.y - m.z - m.h - 24; g.globalAlpha = Math.min(1, m.vu * 2); g.fillStyle = '#2b1a0c'; bande(m.x - L / 2 - 3, yy - 3, L + 6, 13, 6); g.fillStyle = '#ff7a3c'; bande(m.x - L / 2, yy, Math.max(4, L * Math.max(0, m.vie / m.vieMax)), 7, 3.5); g.globalAlpha = 1; }
 }
@@ -500,7 +500,7 @@ function interfaceJeu() {
   dessinerArmes(L, B, u);
   dessinerFusionner(L, B, u, ph);
   dessinerMesures(L, B, u);
-  rappelEnigme(L, B, u); Decouverte.dessiner(L, B, u);
+  Decouverte.dessiner(L, B, u);
   if (banniere && banniere.ruban) ruban(L, B, u); else if (banniere) { const b = banniere, k = Math.min(1, b.t / 0.18), a = borne((b.d - b.t) / 0.35, 0, 1); g.globalAlpha = a; g.font = `${66 * u}px "Lilita One", sans-serif`; const q = Math.min(1, L * 0.92 / g.measureText(b.s).width); ecrire(b.s, L / 2, B * 0.27, 66 * u * q * (1.6 - 0.6 * k), '#fff'); if (b.sous) lignesDe(b.sous, 25 * u, L * 0.9).forEach((s, i) => ecrire(s, L / 2, B * 0.27 + (52 + 31 * i) * u, 25 * u, '#ffc9bd')); g.globalAlpha = 1; }
 }
 

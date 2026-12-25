@@ -1,11 +1,11 @@
 // Les sept gardiens des manches 20 à 50, et les gardiens qui reviennent. Le Totem de papier est dans jeu.js, le Dragon et le Sylphe dans donjon.js.
-// Chaque gardien a une attaque à lui, à apprendre : énigme, bonds, faisceaux qui tournent, tentacules, graines, murs d'eau, et la Grande Fumée mélange tout.
+// Chaque gardien a une attaque à lui, à apprendre : bonds, faisceaux qui tournent, tentacules, graines, murs d'eau, et la Grande Fumée mélange tout.
 
 const fache = m => m.vie < m.vieMax / 2, versHeros = m => Math.atan2((heros.y - m.y) * PERSPECTIVE, heros.x - m.x);
 let tentacules = [];
 
 // ================= Zones à part =================
-// faisceau : un rayon qui tourne autour du gardien. mur : une vague qui traverse la carte, avec un trou. enigme : un seul cercle est sûr.
+// faisceau : un rayon qui tourne autour du gardien. mur : une vague qui traverse la carte, avec un trou.
 const ZONES = {
   faisceau: {
     maj(z, dt) {
@@ -37,30 +37,7 @@ const ZONES = {
       g.restore(); g.globalAlpha = 1;
     },
   },
-  enigme: {
-    maj(z) {
-      if (z.proprio.mort) { z.fini = true; return; } if (z.t < z.d) { if (Math.random() < 0.3) { const c = z.cercles[z.bon]; Fx.braises(c.x, c.y, z.r * 0.7, 1, '90,240,255'); } return; } z.fini = true; Son.jouer('enorme'); Fx.secouer(26); Fx.flash(0.5, '90,240,255');
-      for (const [i, c] of z.cercles.entries()) { if (i === z.bon) { Fx.onde(c.x, c.y, z.r * 1.3, '120,255,140', 0.6, 30); continue; } Fx.colonne(c.x, c.y, 90, 700, '255,170,60', 0.8); Fx.fissure(c.x, c.y, 200, '255,120,50'); }
-      for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, r = al(260, 620); Fx.colonne(heros.x + Math.cos(a) * r, heros.y + Math.sin(a) * r * 0.6, 60, 480, '255,190,80', 0.7); }
-      if (dist(heros, z.cercles[z.bon]) > z.r + 14) toucherHeros(z.degats, z.proprio.x, z.proprio.y, 500, z.qui); else Fx.texte('Bonne réponse !', heros.x, heros.y - 180, { r: 42, c: '#9dff5a', d: 1.2, vx: 0 });
-    },
-    dessin(z) {
-      const k = borne(z.t / z.d, 0, 1); z.cercles.forEach((c, i) => {
-        g.globalAlpha = 0.5; g.fillStyle = '#20407a'; g.beginPath(); g.ellipse(c.x, c.y, z.r, z.r / PERSPECTIVE, 0, 0, TAU); g.fill(); g.globalAlpha = 0.95; g.strokeStyle = k > 0.75 && Math.floor(temps * 12) % 2 ? '#ff5a4a' : '#ffe27a'; g.lineWidth = 7; g.stroke(); g.lineWidth = 9; g.strokeStyle = '#7df6ff'; g.beginPath(); g.ellipse(c.x, c.y, z.r + 14, (z.r + 14) / PERSPECTIVE, 0, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); g.stroke();
-        g.globalAlpha = 1; symbole(c.s, c.x, c.y - 4, 50);
-      });
-    },
-  },
 };
-const SYMBOLES = 4;
-function symbole(n, x, y, r) { // soleil, lune, goutte, triangle : reconnaissables sans la couleur
-  g.save(); g.translate(x, y); g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#2b1a0c'; g.fillStyle = ['#ffd23f', '#e6ecff', '#5fd4ff', '#ff8a5a'][n]; g.beginPath();
-  if (n === 0) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, q = i % 2 ? r * 0.62 : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
-  if (n === 1) { g.arc(0, 0, r * 0.9, 0.6, TAU - 0.6); g.quadraticCurveTo(-r * 0.35, 0, Math.cos(0.6) * r * 0.9, Math.sin(0.6) * r * 0.9); }
-  if (n === 2) { g.moveTo(0, -r); g.bezierCurveTo(r * 0.3, -r * 0.4, r * 0.75, 0, r * 0.75, r * 0.3); g.arc(0, r * 0.3, r * 0.75, 0, Math.PI); g.bezierCurveTo(-r * 0.75, 0, -r * 0.3, -r * 0.4, 0, -r); }
-  if (n === 3) { g.moveTo(0, -r * 0.95); g.lineTo(r * 0.95, r * 0.7); g.lineTo(-r * 0.95, r * 0.7); }
-  g.closePath(); g.stroke(); g.fill(); g.restore();
-}
 // Ce qui sort du sol quand une zone éclate
 const POUSSES = {
   tentacule(z) { tentacules.push({ x: z.x, y: z.y, t: 0, m: Math.random() < 0.5, h: z.r * 2.5 }); Fx.etincelles(z.x, z.y, 30, 8, '170,90,255', 420); },
@@ -90,14 +67,10 @@ const suite = (m, L) => { let a = L[m.n++ % L.length]; if (a === 'appel' && mons
 const GARDIENS = {
   sphinx: {
     armer(m) {
-      m.att = suite(m, ['enigme', 'rayons', 'pattes', 'enigme', 'sable', 'appel']); m.arme = m.armeMax = fache(m) ? 0.8 : 1;
-      if (m.att === 'rayons') { const n = fache(m) ? 7 : 5, a = versHeros(m); COUPS.rayons(m, n, { angle: a }); COUPS.rayons(m, n, { angle: a + Math.PI / n, z: { attend: m.arme * 0.8 } }); }
-      if (m.att === 'enigme') {
-        const n = fache(m) ? 4 : 3, a = al(0, TAU), S = [0, 1, 2, 3].sort(() => Math.random() - 0.5), C = []; for (let i = 0; i < n; i++) { const b = a + i / n * TAU, p = { x: heros.x + Math.cos(b) * 330, y: heros.y + Math.sin(b) * 330 / PERSPECTIVE, r: 20, vole: true, poly: m.poly, s: S[i] }; garder(p); C.push(p); }
-        const bon = Math.floor(Math.random() * n); m.enigme = S[bon]; m.zoneEnigme = zone({ k: 'enigme', proprio: m, x: m.x, y: m.y, cercles: C, bon, r: 105, d: 3.1, degats: 22 }); annoncer('Énigme !', 2.6, 'Cours dans le cercle qui porte ce symbole'); Son.jouer('boss');
-      }
+      m.att = suite(m, ['rayons', 'pattes', 'sable', 'appel']); m.arme = m.armeMax = fache(m) ? 0.8 : 1;
+      if (m.att === 'rayons') { const n = fache(m) ? 6 : 5, a = versHeros(m); COUPS.rayons(m, n, { angle: a }); COUPS.rayons(m, n, { angle: a + Math.PI / n, z: { attend: m.arme * 0.8 } }); }
     },
-    attaquer(m) { if (m.att === 'enigme') m.occupe = 2.1; if (m.att === 'pattes') COUPS.poings(m, fache(m) ? 5 : 3, 0.42, 150); if (m.att === 'sable') COUPS.anneaux(m, fache(m) ? 3 : 2, 0.7, '255,196,80'); if (m.att === 'appel') COUPS.appel(m); },
+    attaquer(m) { m.occupe = 1.5; /* il souffle entre deux attaques */ if (m.att === 'pattes') COUPS.poings(m, fache(m) ? 4 : 3, 0.46, 150); if (m.att === 'sable') COUPS.anneaux(m, 2, 0.8, '255,196,80'); if (m.att === 'appel') COUPS.appel(m); },
   },
   bigfoot: {
     armer(m) {
@@ -174,15 +147,9 @@ const GARDIENS = {
     attaquer(m) { if (m.att === 'faisceaux') COUPS.faisceaux(m, fache(m) ? 4 : 3, '255,120,50', 3.6); if (m.att === 'mains') COUPS.poings(m, fache(m) ? 7 : 5, 0.36, 165, { c: '215,110,255' }); if (m.att === 'murs') { COUPS.murs(m, fache(m) ? 3 : 2, true); m.occupe = 2.4; } if (m.att === 'anneaux') COUPS.anneaux(m, fache(m) ? 4 : 3, 0.55, '225,110,255'); if (m.att === 'appel') COUPS.appel(m); },
   },
 };
-// Dessin : la pose d'attaque quand il s'élance, et le symbole de l'énigme au-dessus de la tête du Sphinx
+// Dessin : la pose d'attaque quand il s'élance
 const poseGardien = m => m.c.pose && (m.arme > 0 || m.elan > 0 || m.occupe > 0 || m.bonds) ? m.c.pose : m.image;
-function dessinerBulle(m) {
-  if (!m.zoneEnigme || m.zoneEnigme.fini) return; const y = m.y - m.h - 78 + 6 * Math.sin(temps * 4); g.fillStyle = '#fff6dc'; g.strokeStyle = '#2b1a0c'; g.lineWidth = 6; g.beginPath(); g.moveTo(m.x - 16, y + 54); g.lineTo(m.x, y + 86); g.lineTo(m.x + 16, y + 54); g.stroke(); g.fill(); g.beginPath(); g.arc(m.x, y, 62, 0, TAU); g.stroke(); g.fill(); symbole(m.enigme, m.x, y, 42);
-}
 
-function rappelEnigme(L, B, u) { // le symbole aussi au milieu de l'écran : le Sphinx peut être caché en haut
-  const m = monstres.find(q => q.zoneEnigme && !q.zoneEnigme.fini && !q.mort); if (!m) return; const y = B * 0.27 + 108 * u; g.fillStyle = '#fff6dc'; g.strokeStyle = '#2b1a0c'; g.lineWidth = 5 * u; g.beginPath(); g.arc(L / 2, y, 44 * u, 0, TAU); g.stroke(); g.fill(); g.save(); g.translate(L / 2, y); g.scale(u, u); symbole(m.enigme, 0, 0, 30); g.restore();
-}
 
 // ================= Les anciens gardiens reviennent =================
 // À partir de RETOURS.manche, n'importe quand dans une manche sans gardien. Un seul à la fois ; la manche attend qu'il soit vaincu.

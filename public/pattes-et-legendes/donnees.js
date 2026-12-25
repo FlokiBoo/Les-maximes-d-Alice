@@ -31,7 +31,7 @@ const ARENES = [
     decor: [['o_caisses',900,820],['o_pot',1010,900],['o_caisses',3900,820],['o_pot',3780,900],['o_caisses',600,1800],['o_pot',720,1850],['o_caisses',4200,1800],['o_pot',4080,1850],['p_colonne',1500,1300],['p_colonne',3300,1300],['o_pot',2400,900]] },
   { id: 'g3', nom: 'Le Cercle des racines', fond: 'fond1', ambiance: [240,244,240], halo: '255,226,176', brume: '40,130,140', porte: '90,240,225', poussiere: ['190,255,140', '120,250,235'], sombre: '#061d22', boss: 'sylphe', petits: ['journal', 'capsule', 'ballon', 'gobelet'], grands: ['fantome', 'araignee', 'pile'],
     decor: [['p_cristal',1300,980],['p_cristal',3500,980],['p_cristal',1500,1620],['p_cristal',3300,1620],['o_pot',2350,640],['o_pot',2480,660],['o_caisses',800,1250],['o_caisses',4000,1250]] },
-  { id: 'g4', nom: 'Le Temple des énigmes', fond: 'fond2', ambiance: [255,240,206], halo: '255,226,150', brume: '200,140,50', porte: '255,206,80', poussiere: ['255,220,110', '90,240,255'], sombre: '#2a1a08', boss: 'sphinx', petits: ['bille', 'bouteille', 'crabe', 'pneu'], grands: ['voiture', 'serpent', 'vapeur'],
+  { id: 'g4', nom: 'Le Temple des dunes', fond: 'fond2', ambiance: [255,240,206], halo: '255,226,150', brume: '200,140,50', porte: '255,206,80', poussiere: ['255,220,110', '90,240,255'], sombre: '#2a1a08', boss: 'sphinx', petits: ['bille', 'bouteille', 'crabe', 'pneu'], grands: ['voiture', 'serpent', 'vapeur'],
     decor: [['o_pot',1300,980],['o_caisses',3500,980],['p_colonne',1250,1560],['p_colonne',3550,1560],['o_pot',2380,900],['o_pot',2480,880],['o_caisses',700,1330],['o_caisses',4100,1330]] },
   { id: 'g1', nom: 'Le Bois du géant', fond: 'fond1', ambiance: [240,250,226], halo: '226,255,170', brume: '70,130,50', porte: '190,255,90', poussiere: ['190,255,110', '255,226,130'], sombre: '#12240a', boss: 'bigfoot', petits: ['mousse', 'papier', 'frite', 'canette'], grands: ['fauteuil', 'megot', 'araignee'],
     decor: [['o_pot',900,1000],['o_pot',980,950],['o_pot',3900,1010],['o_caisses',1500,800],['o_caisses',3330,800],['p_colonne',1450,1230],['p_colonne',3350,1230],['o_caisses',2050,1800],['o_pot',2750,1850],['o_pot',2380,700],['o_pot',3700,1480]] },
@@ -277,7 +277,7 @@ const STYLES_ARMES = { hache: ['lames'], epee: ['lames'], haches: ['lames'], poi
 const EFFETS = { autres: 0.5, pause: 0.25, sang: 0.22, feu: 0.16, poison: 0.13, glace: 0.08, foudre: 0.5 }; // part des dégâts de l'attaque, par niveau : chaque demi-seconde pour les trois premiers, par rebond pour la foudre autres = part de l'effet posée par les armes qui ne sont pas celle de départ, pause = secondes entre deux de leurs éclairs
 
 // ================= Bilan =================
-const VERSION = '2026-12-24 u'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
+const VERSION = '2026-12-25 v'; // notée dans chaque fiche de partie, à changer quand l'équilibre change
 // Noms affichés dans le bilan pour les monstres de la horde (les autres ont leur nom dans MONSTRES)
 const NOMS = { canette: 'Canette', papier: 'Boule de papier', gobelet: 'Gobelet', ampoule: 'Ampoule', crabe: 'Crabe', pneu: 'Pneu', capsule: 'Capsulette', pile: 'Pile', fantome: 'Sac fantôme', fut: 'Fût toxique', araignee: 'Araignée', megot: 'Mégot', serpent: 'Serpent', frite: 'Fromage-frites', bille: 'Bille', journal: 'Oiseau de papier', bouteille: 'Bouteille', ballon: 'Ballon', mousse: 'Polystyrène', goutte: 'Goutte de goudron', frigo: 'Frigo', cable: 'Serpent de câbles', voiture: 'Voiture', goudron: 'Goudron', fauteuil: 'Fauteuil', vapeur: 'Robot à vapeur' };
 
