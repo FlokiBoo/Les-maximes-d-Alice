@@ -32,14 +32,59 @@ const MONSTRES = {
 const COLERE = { coups: { leger: 3, lourd: 6 }, duree: 1.5 };
 const ATTAQUANTS = [2, 2, 3, 3, 3, 4]; // au plus tant de monstres attaquent en même temps, salle par salle
 
-const SALLES = [
-  { nom: 'L\'orée', lumiere: '255,250,200', vagues: [['korrigan', 'korrigan', 'korrigan'], ['korrigan', 'korrigan', 'lutin', 'lutin']], decor: [['menhir', -430, -90], ['menhir', 430, 120], ['champi', 330, -190], ['champi', -340, 210]] },
-  { nom: 'Le sentier des lutins', lumiere: '255,235,170', vagues: [['lutin', 'lutin', 'korrigan', 'korrigan'], ['mallet', 'korrigan', 'korrigan'], ['mallet', 'lutin', 'lutin']], decor: [['menhir', -300, -180], ['menhir', 300, -180], ['menhir', 0, 230], ['champi', -480, 120], ['champi', 480, 120]] },
-  { nom: 'Les feux follets', lumiere: '190,240,255', vagues: [['follet', 'follet', 'follet', 'korrigan'], ['armure', 'lutin', 'lutin'], ['armure', 'follet', 'follet', 'korrigan']], decor: [['menhir', 0, -210], ['champi', -260, 60], ['champi', 260, 60], ['champi', 520, -120], ['menhir', -560, 40]] },
-  { nom: 'Le nid des gargouilles', lumiere: '255,215,190', vagues: [['gargouille', 'korrigan', 'korrigan', 'korrigan'], ['mallet', 'mallet', 'lutin'], ['gargouille', 'gargouille', 'lutin']], decor: [['menhir', -380, 100], ['menhir', 380, 100], ['menhir', -180, -220], ['menhir', 180, -220], ['champi', 0, 250]] },
-  { nom: 'Le géant de pierre', lumiere: '225,215,255', vagues: [['armure', 'gargouille', 'follet', 'follet'], ['geant', 'lutin', 'korrigan']], decor: [['menhir', -520, -60], ['menhir', 520, -60], ['champi', -300, 200], ['champi', 300, 200], ['champi', 0, -230]] },
-  { nom: 'L\'Ogre de sept lieues', lumiere: '255,205,140', vagues: [['ogre']], boss: true, decor: [['menhir', -520, 150], ['menhir', 520, 150], ['champi', -430, -190], ['champi', 430, -190]] },
+// Une partie = 5 salles tirées au sort dans ces réserves (une par étape), puis le gardien. Le décor est tiré à part.
+const RESERVE = [
+  [
+    { nom: 'L\'orée', lumiere: '255,250,200', vagues: [['korrigan', 'korrigan', 'korrigan'], ['korrigan', 'korrigan', 'lutin', 'lutin']] },
+    { nom: 'Le champ de trèfles', lumiere: '235,255,205', vagues: [['korrigan', 'korrigan', 'lutin'], ['korrigan', 'korrigan', 'korrigan', 'korrigan']] },
+    { nom: 'Le ruisseau', lumiere: '215,245,255', vagues: [['lutin', 'lutin', 'korrigan'], ['korrigan', 'korrigan', 'korrigan', 'lutin']] },
+  ], [
+    { nom: 'Le sentier des lutins', lumiere: '255,235,170', vagues: [['lutin', 'lutin', 'korrigan', 'korrigan'], ['mallet', 'korrigan', 'korrigan'], ['mallet', 'lutin', 'lutin']] },
+    { nom: 'Le pré du Cheval Mallet', lumiere: '255,240,190', vagues: [['mallet', 'korrigan'], ['korrigan', 'korrigan', 'korrigan', 'lutin'], ['mallet', 'mallet']] },
+    { nom: 'La ronde des Korrigans', lumiere: '240,225,255', vagues: [['korrigan', 'korrigan', 'korrigan', 'korrigan'], ['follet', 'follet', 'lutin'], ['mallet', 'korrigan', 'korrigan', 'follet']] },
+  ], [
+    { nom: 'Les feux follets', lumiere: '190,240,255', vagues: [['follet', 'follet', 'follet', 'korrigan'], ['armure', 'lutin', 'lutin'], ['armure', 'follet', 'follet', 'korrigan']] },
+    { nom: 'La salle d\'armes', lumiere: '225,230,255', vagues: [['armure', 'korrigan', 'korrigan'], ['lutin', 'lutin', 'lutin', 'follet'], ['armure', 'armure', 'lutin']] },
+    { nom: 'Le bois aux lucioles', lumiere: '220,255,190', vagues: [['lutin', 'lutin', 'follet', 'follet'], ['armure', 'korrigan', 'korrigan', 'korrigan'], ['mallet', 'armure', 'follet']] },
+  ], [
+    { nom: 'Le nid des gargouilles', lumiere: '255,215,190', vagues: [['gargouille', 'korrigan', 'korrigan', 'korrigan'], ['mallet', 'mallet', 'lutin'], ['gargouille', 'gargouille', 'lutin']] },
+    { nom: 'Le vieux cloître', lumiere: '255,225,205', vagues: [['armure', 'lutin', 'lutin', 'korrigan'], ['gargouille', 'follet', 'follet', 'follet'], ['gargouille', 'armure', 'korrigan']] },
+    { nom: 'La grande chasse', lumiere: '255,235,175', vagues: [['mallet', 'korrigan', 'korrigan', 'lutin'], ['mallet', 'mallet', 'follet', 'follet'], ['gargouille', 'mallet', 'lutin']] },
+  ], [
+    { nom: 'Le géant de pierre', lumiere: '225,215,255', vagues: [['armure', 'gargouille', 'follet', 'follet'], ['geant', 'lutin', 'korrigan']] },
+    { nom: 'L\'allée des menhirs', lumiere: '215,235,255', vagues: [['gargouille', 'mallet', 'lutin', 'lutin'], ['geant', 'follet', 'follet']] },
+    { nom: 'Les gardes du château', lumiere: '255,220,215', vagues: [['armure', 'armure', 'lutin', 'lutin'], ['gargouille', 'gargouille', 'mallet'], ['armure', 'armure', 'gargouille']] },
+  ],
 ];
+const GARDIEN = { nom: 'L\'Ogre de sept lieues', lumiere: '255,205,140', vagues: [['ogre']], boss: true, decor: [['menhir', -520, 150], ['menhir', 520, 150], ['champi', -430, -190], ['champi', 430, -190]] };
+const DECORS = [
+  [['menhir', -430, -90], ['menhir', 430, 120], ['champi', 330, -190], ['champi', -340, 210]],
+  [['menhir', -300, -180], ['menhir', 300, -180], ['menhir', 0, 230], ['champi', -480, 120], ['champi', 480, 120]],
+  [['menhir', 0, -210], ['champi', -260, 60], ['champi', 260, 60], ['champi', 520, -120], ['menhir', -560, 40]],
+  [['menhir', -380, 100], ['menhir', 380, 100], ['menhir', -180, -220], ['menhir', 180, -220], ['champi', 0, 250]],
+  [['menhir', -520, -60], ['menhir', 520, -60], ['champi', -300, 200], ['champi', 300, 200], ['champi', 0, -230]],
+  [['menhir', -220, 0], ['menhir', 220, 0], ['champi', -560, -130], ['champi', 560, 150]],
+  [['champi', -200, -170], ['champi', 0, 60], ['champi', 200, -170], ['menhir', -520, 170], ['menhir', 520, 170]],
+  [['menhir', -470, -170], ['menhir', -470, 90], ['menhir', 470, -40], ['champi', 60, 220], ['champi', 250, -210]],
+];
+const SALLES = []; // remplie par tirerSalles() au début de chaque partie
+let dernieresSalles = [];
+function tirerSalles() { // jamais deux fois de suite la même salle à la même étape
+  const D = [...DECORS].sort(() => Math.random() - 0.5); SALLES.length = 0;
+  RESERVE.forEach((R, i) => { const L = R.filter(r => r.nom !== dernieresSalles[i]), r = L[Math.floor(Math.random() * L.length)], miroir = Math.random() < 0.5 ? -1 : 1; SALLES.push({ ...r, decor: D[i].map(([k, x, y]) => [k, x * miroir, y]) }); });
+  SALLES.push(GARDIEN); dernieresSalles = SALLES.map(s => s.nom);
+}
+
+// ================= Le camp : ce que l'on garde pour toujours =================
+const GLANDS = { petit: 1, gros: 2, geant: 6, ogre: 30, salle: 3 };
+const RECETTES = { // prix : un par niveau
+  coeur: { nom: 'Cœur d\'ours', image: 'o_soin', c: '255,110,150', prix: [20, 40, 80], texte: n => `Tu as ${15 * (n + 1)} points de vie de plus.` },
+  roulades: { nom: 'Double roulade', image: 'i_bottes', c: '130,230,90', prix: [50], texte: () => 'Tu peux rouler deux fois de suite, sans attendre.' },
+  rage: { nom: 'Soupe qui pique', image: 'i_sang', c: '255,140,60', prix: [30, 60], texte: n => `Ta jauge d'ultime est remplie à ${25 * (n + 1)} % au moins en entrant dans chaque salle.` },
+  festin: { nom: 'Panier-repas', image: 'i_gants', c: '255,205,60', prix: [30, 60], texte: n => `Chaque salle gagnée te rend ${6 + 4 * (n + 1)} % de ta vie, au lieu de ${6 + 4 * n} %.` },
+  depart: { nom: 'Pouvoir du matin', image: 'o_rune', c: '190,130,255', prix: [80], texte: () => 'Tu choisis un premier pouvoir dès le début de chaque partie.' },
+  chance: { nom: 'Vieille amitié', image: 'i_bouclier', c: '90,190,255', prix: [120], texte: () => 'Tu as deux secondes chances par partie au lieu d\'une.' },
+};
 
 // ================= Les bonus : chacun change une touche, aucun n'ajoute seulement un pourcentage =================
 const TOUCHES = {

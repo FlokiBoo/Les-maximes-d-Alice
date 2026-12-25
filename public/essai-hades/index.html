@@ -17,9 +17,9 @@
 <section id="ecran">
   <div class="boite">
     <h1 id="gros">L'Ogre de sept lieues</h1>
-    <p id="texte">Essai de combat : 5 salles et un gardien, environ 5 minutes. Ici, c'est toi qui frappes.</p>
+    <p id="texte">Pars du camp, traverse 5 salles, affronte le gardien. Si tu tombes, tu reviens au camp avec tes glands, et tu repars plus fort.</p>
     <button id="jouer" type="button" disabled>Chargement…</button>
-    <button id="musique" class="second" type="button">Musique : oui</button>
+    <button id="musique" class="second" type="button">Musique : oui</button><button id="autre" class="second" type="button" hidden></button>
     <table class="touches">
       <thead><tr><th>Action</th><th>Clavier</th><th>Manette</th></tr></thead>
       <tbody>
@@ -33,8 +33,11 @@
     <p class="doigtsAide">Pouce gauche pour bouger, boutons à droite pour frapper. Garde Attaque enfoncée pour enchaîner.</p>
   </div>
 </section>
-<section id="choix" hidden aria-label="Choix d'un bonus"><h2 id="titreChoix"></h2><div id="cartes"></div></section>
+<section id="choix" hidden aria-label="Choix d'un bonus"><h2 id="titreChoix"></h2><div id="cartes"></div><button id="fermer" class="second" type="button" hidden>Fermer</button></section>
+<section id="dialogue" hidden aria-live="polite"><div class="bulle"><img id="dPortrait" alt=""><div><strong id="dNom"></strong><p id="dTexte"></p><span id="dSuite"></span></div></div></section>
 <script src="regles.js"></script>
+<script src="histoire.js"></script>
+<script src="camp.js"></script>
 <script src="son.js"></script>
 <script src="effets.js"></script>
 <script src="jeu.js"></script>

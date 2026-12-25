@@ -21,7 +21,7 @@ kbd{display:inline-block;min-width:25px;text-align:center;margin-right:3px;paddi
 #bPause.la{display:block;position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;font-size:16px;padding:10px 13px;opacity:.85}
 .tactile #doigts.la{display:block}
 #doigts button{position:fixed;width:74px;height:74px;padding:0;border-radius:50%;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;border:3px solid rgba(255,255,255,.75);box-shadow:none;touch-action:none;background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(60,140,200,.72) 0)}
-#doigts .grand{width:104px;height:104px;font-size:17px;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));background:rgba(225,90,40,.78)}
+#doigts .grand{overflow:hidden;width:104px;height:104px;font-size:17px;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));background:rgba(225,90,40,.78)}
 #doigts [data-a=special]{right:136px;bottom:calc(26px + env(safe-area-inset-bottom))}
 #doigts [data-a=roulade]{right:118px;bottom:calc(112px + env(safe-area-inset-bottom));background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(70,160,60,.78) 0)}
 #doigts [data-a=ultime]{right:26px;bottom:calc(150px + env(safe-area-inset-bottom));background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(230,160,20,.9) 0)}
@@ -36,3 +36,17 @@ kbd{display:inline-block;min-width:25px;text-align:center;margin-right:3px;paddi
 @media(max-width:700px){.carte{width:100%;max-width:400px;display:grid;grid-template-columns:78px 1fr;text-align:left;column-gap:14px;padding:12px 14px;font-size:15px;align-items:center}.carte img{height:66px;grid-row:1/4;margin:0;max-width:78px}.carte small{justify-self:start}.carte strong{font-size:21px;margin:4px 0}.second{margin:12px 0 0}#cartes{gap:12px}}
 @media(max-height:520px){.boite table{display:none}h1{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.carte{transition:none}}
+#choix{justify-content:safe center}
+#choix #fermer{margin:0;flex:none}
+.carte{flex:none}
+.grille .carte{width:300px;display:grid;grid-template-columns:70px 1fr;text-align:left;column-gap:14px;padding:12px 14px;font-size:15px;align-items:center}
+.grille .carte img{height:62px;max-width:70px;grid-row:1/4;margin:0}
+.grille .carte small{justify-self:start}.grille .carte strong{font-size:21px;margin:4px 0}
+.carte.ferme{background:#e6dcc0;filter:saturate(.45)}
+#dialogue{justify-content:flex-end;background:linear-gradient(rgba(16,44,26,0) 55%,rgba(16,44,26,.55));cursor:pointer;touch-action:manipulation}
+.bulle{display:flex;gap:18px;align-items:center;width:min(820px,100%);background:#fff6dd;color:var(--encre);border:6px solid var(--or);border-radius:24px;padding:16px 24px;box-shadow:0 10px 0 rgba(0,0,0,.28)}
+.bulle img{height:150px;max-width:130px;object-fit:contain;margin-top:-54px;flex:none}
+.bulle strong{font:400 26px/1.1 "Lilita One",Nunito,sans-serif;color:#a4501a}
+.bulle p{margin:6px 0 8px;font-size:20px;line-height:1.35}
+#dSuite{font-weight:800;font-size:14px;color:#9a7a4a}
+@media(max-width:700px){.bulle{padding:12px 14px;gap:12px}.bulle img{height:104px;max-width:84px;margin-top:-30px}.bulle p{font-size:17px}.grille .carte{width:100%}}
