@@ -1,0 +1,38 @@
+:root{--or:#ffc83d;--encre:#3a2008}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#4c9a34;font:600 17px/1.45 Nunito,system-ui,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+section{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y}
+#ecran{background:linear-gradient(rgba(18,60,28,.25),rgba(18,50,28,.72))}
+.boite{width:min(620px,100%);text-align:center;margin:auto}
+h1,h2{font:400 clamp(38px,7vw,68px)/1 "Lilita One",Nunito,sans-serif;margin:0 0 12px;text-shadow:0 4px 0 #8a4b12,0 8px 24px rgba(0,0,0,.45)}
+h2{font-size:clamp(28px,4.4vw,46px);text-align:center}
+#texte{white-space:pre-line;margin:0 auto 18px;max-width:52ch;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+button{font:400 24px/1 "Lilita One",Nunito,sans-serif;color:var(--encre);background:var(--or);border:0;border-radius:16px;padding:16px 34px;box-shadow:0 6px 0 #b87a12,0 12px 26px rgba(0,0,0,.35);cursor:pointer}
+button:disabled{filter:grayscale(.6)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.second{font-size:17px;padding:12px 20px;background:#fff2cf;box-shadow:0 4px 0 #c9a86a;margin-left:10px}
+table{margin:22px auto 0;border-collapse:collapse;font-size:16px;background:rgba(14,40,22,.62);border-radius:14px;text-align:left}
+th,td{padding:7px 14px}th{color:#ffe27a}
+kbd{display:inline-block;min-width:25px;text-align:center;margin-right:3px;padding:1px 6px;border-radius:6px;background:#fff2cf;color:var(--encre);font:800 14px/1.5 Nunito,sans-serif}
+.doigtsAide,#doigts,#bPause{display:none}
+.tactile .doigtsAide{display:block}.tactile .touches{display:none}
+#bPause.la{display:block;position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;font-size:16px;padding:10px 13px;opacity:.85}
+.tactile #doigts.la{display:block}
+#doigts button{position:fixed;width:74px;height:74px;padding:0;border-radius:50%;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;border:3px solid rgba(255,255,255,.75);box-shadow:none;touch-action:none;background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(60,140,200,.72) 0)}
+#doigts .grand{width:104px;height:104px;font-size:17px;right:22px;bottom:calc(30px + env(safe-area-inset-bottom));background:rgba(225,90,40,.78)}
+#doigts [data-a=special]{right:136px;bottom:calc(26px + env(safe-area-inset-bottom))}
+#doigts [data-a=roulade]{right:118px;bottom:calc(112px + env(safe-area-inset-bottom));background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(70,160,60,.78) 0)}
+#doigts [data-a=ultime]{right:26px;bottom:calc(150px + env(safe-area-inset-bottom));background:conic-gradient(rgba(20,40,30,.72) var(--v,0%),rgba(230,160,20,.9) 0)}
+#doigts .appui{transform:scale(.92);filter:brightness(1.3)}
+#choix{background:rgba(16,44,26,.62)}
+#cartes{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;max-width:1050px}
+.carte{width:300px;padding:20px 18px 22px;border-radius:20px;background:#fff6dd;color:var(--encre);text-align:center;border:6px solid rgb(var(--c));box-shadow:0 10px 0 rgba(0,0,0,.28);font:600 17px/1.35 Nunito,sans-serif;transition:transform .12s}
+.carte img{height:92px;max-width:130px;object-fit:contain;display:block;margin:0 auto 8px}
+.carte small{display:inline-block;padding:3px 12px;border-radius:20px;background:rgb(var(--c));color:#2b1705;font-weight:800;font-size:14px}
+.carte strong{display:block;font:400 25px/1.1 "Lilita One",Nunito,sans-serif;margin:8px 0}
+.carte.vise{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 5px #fff,0 18px 26px rgba(0,0,0,.4)}
+@media(max-width:700px){.carte{width:100%;max-width:400px;display:grid;grid-template-columns:78px 1fr;text-align:left;column-gap:14px;padding:12px 14px;font-size:15px;align-items:center}.carte img{height:66px;grid-row:1/4;margin:0;max-width:78px}.carte small{justify-self:start}.carte strong{font-size:21px;margin:4px 0}.second{margin:12px 0 0}#cartes{gap:12px}}
+@media(max-height:520px){.boite table{display:none}h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.carte{transition:none}}

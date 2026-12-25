@@ -4,7 +4,7 @@ const nextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
-      ...['jeu', 'pattes-et-legendes', 'motelo'].map((n) => ({ source: `/${n}`, destination: `/${n}/index.html`, permanent: false })),
+      ...['jeu', 'pattes-et-legendes', 'motelo', 'essai-hades'].map((n) => ({ source: `/${n}`, destination: `/${n}/index.html`, permanent: false })),
       { source: '/anglais/:suite*', destination: '/', permanent: false }, // partie retirée : les anciens liens mènent à l'accueil
     ]
   },
