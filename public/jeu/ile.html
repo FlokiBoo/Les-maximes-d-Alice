@@ -158,6 +158,7 @@ aside .row{gap:6px}aside .row label{min-height:36px;font-size:14px}
 }
 @media (orientation:landscape) and (max-height:560px){.card b{white-space:normal!important;overflow:visible!important;font-size:12px!important;line-height:1.15}}
 #inv{width:100%;height:auto;min-height:42px!important;display:block;padding:5px 8px!important;background:#c62828!important;color:#fff!important;font:800 17px/1.2 'Baloo 2',system-ui,sans-serif!important;border:2px solid #ffcf3f;border-radius:10px;animation:inv 1s ease-in-out infinite alternate}#inv[hidden]{display:none}#invW{order:-1}#invW:has([hidden]){display:none}@media (max-height:560px){#invC{height:64px!important;width:64px!important}}@media (max-width:620px),(max-height:560px){#inv{font-size:14px!important}}@keyframes inv{to{background:#ef5350}}.card.yumi{opacity:1!important;border-color:#c62828!important;animation:yumi .55s ease-in-out infinite alternate}@keyframes yumi{to{background:#ffcf3f;box-shadow:0 0 0 4px #c62828}}@media (prefers-reduced-motion:reduce){#inv{animation:none}.card.yumi{animation:none;box-shadow:0 0 0 4px #c62828}}
+html,body{overscroll-behavior-x:none}
 </style>
 <style>
 #tourne{display:none}
@@ -203,7 +204,7 @@ html.vert #autoL{left:138px;display:flex!important;align-items:center;justify-co
 html.vert #autoL::after{content:"Auto";font-size:12px}
 html.vert #autoL input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
 html.vert #autoL.on{background:#ffcf3f!important;color:#2a2000!important}
-html.vert aside .son,html.vert #best,html.vert #col,html.vert aside>h2{display:none!important}
+html.vert aside .son,html.vert aside .mus,html.vert #best,html.vert #col,html.vert aside>h2{display:none!important}
 html.vert #pdesc{display:block;position:fixed;z-index:4;left:8px;right:8px;bottom:calc(94px + env(safe-area-inset-bottom));min-height:0;pointer-events:none;background:#16231aee;color:#eef3e6;border:2px solid #ffcf3f;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.3}
 html.vert #pdesc:empty{display:none}
 html.vert #sel{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(94px + env(safe-area-inset-bottom));max-height:48%;overflow:auto;background:#16231af5;color:#eef3e6;border:2px solid #ffcf3f;border-radius:14px;padding:10px;min-height:0!important}
@@ -249,7 +250,7 @@ html.vert #tourne[hidden]{display:none}
 <li>En difficile, la fureur des Yokai monte quand tu les arrêtes loin du refuge. Elle retombe dès qu’ils passent.</li>
 <li>Bestiaire : touche B. Collection : touche C. Clavier : 1 à 9 pour choisir, Maj+clic pour en poser plusieurs, Espace pour lancer, Échap pour annuler, M pour couper ou remettre le son.</li>
 </ul></details></div>
-<div class="xpb" id="mProg"></div><div class="row"><button id="mProf">Profil</button><button id="mSave">Code de sauvegarde</button><button id="mStats">Copier mes stats</button><button id="mReset">Recommencer ma progression à zéro</button></div><div class="row"><button class="big" id="mBest">Bestiaire</button><button class="big" id="mCol">Collection</button><button class="big" id="mTro">Trophées</button><button class="big son" data-l="1"></button></div>
+<div class="xpb" id="mProg"></div><div class="row"><button id="mProf">Profil</button><button id="mSave">Code de sauvegarde</button><button id="mStats">Copier mes stats</button><button id="mReset">Recommencer ma progression à zéro</button></div><div class="row"><button class="big" id="mBest">Bestiaire</button><button class="big" id="mCol">Collection</button><button class="big" id="mTro">Trophées</button><button class="big son" data-l="1"></button><button class="big mus" data-l="1"></button></div>
 </div></div>
 
 <div id="tourne" hidden><b>Remets ton téléphone debout</b><span>Le jeu t’attend, il est en pause.</span></div>
@@ -263,7 +264,7 @@ html.vert #tourne[hidden]{display:none}
 </section>
 <aside>
 <div id="invW"><button id="inv" hidden></button></div>
-<div class="row"><button id="go">Lancer la vague 1</button><button id="spd" aria-label="Vitesse">x1</button><button id="pause">Pause</button><label id="autoL"><input type="checkbox" id="auto"> Enchaîner les vagues</label><button id="menuBtn">Menu</button><button class="son"></button><button id="best">Bestiaire</button><button id="col">Collection</button><button id="feuille"></button><button id="pow" hidden></button></div>
+<div class="row"><button id="go">Lancer la vague 1</button><button id="spd" aria-label="Vitesse">x1</button><button id="pause">Pause</button><label id="autoL"><input type="checkbox" id="auto"> Enchaîner les vagues</label><button id="menuBtn">Menu</button><button class="son"></button><button class="mus"></button><button id="best">Bestiaire</button><button id="col">Collection</button><button id="feuille"></button><button id="pow" hidden></button></div>
 <h2>Gardiens</h2>
 <div id="shop"></div>
 <p id="pdesc"></p>
@@ -857,7 +858,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('ile.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('ile.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('ile.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='île 25/12 n°8';
+const VER='île 26/12 n°9';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();migHer();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -3075,9 +3076,40 @@ function start(d){
  if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;else loadRun();
  if(!Array.isArray(S.recruited))S.recruited=loadRec();if(!S.seen)S.seen=loadSeen();
  try{if(localStorage.getItem('ile.bilcop'))bilanFerme()}catch(e){}bilanVerif();
- renderSel();th1();openMenu();try{if(localStorage.getItem('ile.go')==='1'){localStorage.removeItem('ile.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
+ renderShop();renderSel();th1();openMenu();try{if(localStorage.getItem('ile.go')==='1'){localStorage.removeItem('ile.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
-window.__orbes={costOf,PRIX,doitChoisir,efficace,voie,sceneVoie,VOIES,prendVoie,stat,sbOwn,bilanHTML,useFeuille,feuillePrete,theierable,FEUILLE,valid,isWater,ui,PHASES,hpM,LEN,owned,vaincus,statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
+/* ---------- Musique : morceaux en MP3 dans musique/<monde>/, chargés au premier geste ----------
+   MUSIQUE.lance({base,etat,muet}) : etat() renvoie 'calme', 'combat' ou 'boss' ; muet() renvoie true si tout le son est coupé.
+   Calme et combat jouent ensemble, à la même mesure : on passe de l'un à l'autre en fondu, sans coupure. */
+const MUSIQUE=(()=>{
+ const MARGE=.1,DUREE={calme:90,combat:90,boss:51.2},NIV={calme:.5,combat:.42,boss:.42},CLE='og.musique';
+ let c=null,gen=null,on=true,o=null,cur=null,vu=0,charge={},pistes={},paire=0;
+ try{on=localStorage.getItem(CLE)!=='0'}catch(e){}
+ const actif=()=>on&&!document.hidden&&!(o&&o.muet&&o.muet());
+ const decode=b=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,f=x=>new Promise((r,j)=>{const p=x.decodeAudioData(b.slice(0),r,j);if(p&&p.catch)p.catch(j)});let x=null;try{x=new O(2,1,32000)}catch(e){}return x?f(x).catch(()=>f(c)):f(c)};
+ const prend=n=>charge[n]||(charge[n]=fetch(o.base+n+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(decode).catch(e=>{setTimeout(()=>{delete charge[n]},15000);return null}));
+ const joue=(n,b,quand,pos)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=MARGE;s.loopEnd=MARGE+(o.duree&&o.duree[n]||DUREE[n]);g.gain.value=0;s.connect(g);g.connect(gen);s.start(quand,MARGE+(pos||0));pistes[n]={s,g}};
+ const arrete=(n,d)=>{const p=pistes[n];if(!p)return;delete pistes[n];p.s.stop(c.currentTime+d+.1);p.s.onended=()=>{p.s.disconnect();p.g.disconnect()}};
+ const vers=(p,v,d)=>{const t=c.currentTime,g=p.g.gain,x=g.value;g.cancelScheduledValues(t);g.setValueAtTime(x,t);g.linearRampToValueAtTime(v,t+d)};
+ async function passe(n){
+  const no=++vu;
+  if(n==='boss'){const b=await prend('boss');if(no!==vu)return;if(!b)n='combat';else{if(!pistes.boss)joue('boss',b,c.currentTime+.05);vers(pistes.boss,NIV.boss,.5);for(const k of['calme','combat'])if(pistes[k]){vers(pistes[k],0,.6);arrete(k,.6)}cur='boss';return}}
+  if(!pistes.calme||!pistes.combat){const[a,b]=await Promise.all([prend('calme'),prend('combat')]);if(no!==vu)return;const t=c.currentTime+.08;if(a&&!pistes.calme)joue('calme',a,t);if(b&&!pistes.combat)joue('combat',b,t)}
+  for(const k of['calme','combat'])if(pistes[k])vers(pistes[k],k===n?NIV[k]:0,n==='combat'?.9:2.2);
+  if(pistes.boss){vers(pistes.boss,0,1.6);arrete('boss',1.6)}cur=n}
+ let voulu=null,tient=0;
+ const suit=()=>{if(!o)return;if(!actif()){if(c&&c.state==='running')c.suspend();return}if(!c)return;if(c.state!=='running')c.resume().catch(()=>{});
+  let n='calme';try{n=o.etat()||'calme'}catch(e){}const t=performance.now();
+  if(n===voulu){if(n!==cur&&t>tient+16000){tient=t;passe(n)}return}
+  if(voulu==='boss'&&t<tient+5000)return;voulu=n;tient=t;passe(n)};
+ const reveil=()=>{if(!o||!actif())return;try{if(!c){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(navigator.audioSession)navigator.audioSession.type='ambient';c=new A();gen=c.createGain();gen.gain.value=o.volume||.9;gen.connect(c.destination)}if(c.state!=='running')c.resume().catch(()=>{});suit()}catch(e){}};
+ const maj=()=>document.querySelectorAll('.mus').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/>'+(on?'':'<path d="M3 3l18 18" stroke="#d32f2f"/>')+'</svg> '+(b.dataset.l?on?'Musique activée':'Musique coupée':'Musique');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Couper la musique':'Activer la musique');b.title=on?'Couper la musique':'Activer la musique'});
+ const bascule=()=>{on=!on;try{localStorage.setItem(CLE,on?'1':'0')}catch(e){}if(on)reveil();else if(c)c.suspend();maj()};
+ const lance=q=>{o=q;for(const g of['pointerup','touchend','keydown','click'])addEventListener(g,reveil,{capture:true,passive:true});document.addEventListener('visibilitychange',suit);
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.mus');if(b)bascule()});setInterval(suit,250);maj()};
+ return{lance,bascule,get on(){return on},get joue(){return c&&c.state==='running'?cur:null},get niveaux(){return Object.fromEntries(Object.entries(pistes).map(([k,p])=>[k,+p.g.gain.value.toFixed(3)]))},get ctx(){return c},get sortie(){return gen}}})();
+MUSIQUE.lance({base:'musique/ile/',muet:()=>!SON.on,etat:()=>{const m=$('menu');if(m&&!m.hidden||S.over||S.won&&!S.free)return'calme';return S.running?S.enemies.some(e=>!e.dead&&E[e.t].boss&&!E[e.t].echo)?'boss':'combat':'calme'}});
+window.__orbes={MUSIQUE,costOf,PRIX,doitChoisir,efficace,voie,sceneVoie,VOIES,prendVoie,stat,sbOwn,bilanHTML,useFeuille,feuillePrete,theierable,FEUILLE,valid,isWater,ui,PHASES,hpM,LEN,owned,vaincus,statsText,SON,SPR,yWR,spawnAt,get BLV(){return BLV},INTRO,PROG,introCheck,showModal,landD,nearD,posAt,upgrade,upCost,get THROWS(){return THROWS},CFG,WAVES,tryPlace,get S(){return S},update,startWave,hit,E,T,fresh,set S(v){S=v}};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
