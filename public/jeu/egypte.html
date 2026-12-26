@@ -182,13 +182,22 @@ aside .son,#best,#col,#pdesc,aside>h2{display:none!important}
 #tip{position:absolute!important;top:auto!important;bottom:8px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;z-index:4!important;font-size:14px!important}
 #modal{position:absolute!important}#modal.full{position:fixed!important}
 }</style>
+<script>
+window.ANC=/[?&]anciens\b/.test(location.search);
+window.ancParties=()=>{const r={mondes:[],py:false,profil:false};try{const enCours=t=>{try{const o=JSON.parse(t||'null');return !!o&&Array.isArray(o.towers)&&(o.wave>0||o.towers.length>0)}catch(e){return false}},cur=localStorage.getItem('og.cur');
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let m;
+  if((m=/^orbes2\.run([1-4])(d[13])?$/.exec(k))){if(enCours(localStorage.getItem(k)))r.mondes.push(+m[1])}
+  else if(/^egypte\.r2n1(d[13])?$/.test(k)){if(enCours(localStorage.getItem(k)))r.py=true}
+  else if(k.startsWith('og.p.')&&k!=='og.p.'+cur){try{const o=JSON.parse(localStorage.getItem(k))||{};if(Object.keys(o).some(q=>/^orbes2\.run[1-4](d[13])?$/.test(q)&&enCours(o[q])))r.profil=true}catch(e){}}}}catch(e){}return r};
+</script>
+<script>if(!window.ANC&&!window.__chargeur&&!ancParties().py)location.replace(location.pathname.replace(/\/egypte(\.html)?\/?$/,'')||'/')</script>
 <script src="../menu.js" defer></script>
 </head>
 <body>
 <div id="menu" hidden><div class="mw">
 <h1>Orbes et Gardiens</h1><p class="tag">La Pyramide de Sobek : dix plateaux tirés au hasard, un boss avant chaque changement. Ta progression des autres mondes n’est pas touchée.</p>
 <h2>Choisis ton monde</h2>
-<div class="row"><button id="retourJ">Retour aux autres mondes</button></div><div class="worlds" style="align-items:start">
+<div class="row"><button id="retourJ">Retour au menu</button></div><div class="worlds" style="align-items:start">
 <div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Le Salon (ancien prototype)</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
 <div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>La Pyramide de Sobek</h3><div class="row" id="tr1" style="justify-content:flex-start;gap:4px"></div><p id="rec1"></p><div class="row" id="w1b"></div></div>
 <div class="world"><canvas id="th3" width="480" height="300"></canvas><h3>Monde 2 · Le Port en feu</h3><div class="row" id="tr2" style="justify-content:flex-start;gap:4px"></div><p id="rec2"></p><div class="row" id="w2b"></div></div>
@@ -646,7 +655,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('egypte.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('egypte.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('egypte.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('egypte.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='26/12 n°18';
+const VER='26/12 n°19';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,pl:0,res:[],ord:(()=>{const a=[1,2,3,4,5,6,7,8,9];for(let i=8;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return[0,a[0],a[1],a[2]]})(),id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={res:null,place:null,hover:null,sel:null,drag:null};
@@ -691,7 +700,7 @@ async function copieTxt(ta){ta.focus({preventScroll:true});ta.select();ta.setSel
 function statsText(){bilanJour();let o=lisJ(BILK,null);const pn=nomJ();
  if(!o){// parties jouées avant cette version : la plus récente des trois pages, si elle est de cette page
   const der=p=>lisJ(p+'hist',[]).filter(compte).slice(-1)[0],g=der('egypte.'),L=[['ile.','l’île ou la nouvelle Égypte'],['orbes2.','un ancien monde'],['egypte.','l’ancienne Égypte']].filter(q=>q[0]!=='egypte.').map(q=>[der(q[0]),q[1]]).filter(q=>q[0]&&(!g||q[0].d>g.d)).sort((a,b)=>a[0].d<b[0].d?1:-1);
-  if(L.length)return'Ta dernière partie ('+L[0][0].d+') a été jouée dans '+L[0][1]+'. Ouvre « Copier mes stats » là-bas.';
+  if(L.length)return'Ta dernière partie ('+L[0][0].d+') a été jouée dans '+L[0][1]+(L[0][1].startsWith('l’île')?'. Ouvre « Copier mes stats » là-bas.':'. Ce monde n’est plus dans le menu : joue une partie, son bilan s’affichera ici.');
   if(!g||!g.x)return'Pas encore de bilan. Joue une partie, il s’affichera ici.';o={tete:'joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes',l:detailRun(g,nomG).join('\n')}}
  return'Orbes et Gardiens · dernière partie'+(pn?' de '+pn:'')+' · '+o.tete+'\n\n'+o.l}
 function detailRun(g,nm0){
@@ -1926,11 +1935,11 @@ function showModal(){
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>La pyramide est à toi !</h3><p>Sobek est vaincu, avec ${S.lives} vies restantes. ${DIF===3?'Tu l’as libéré en difficile : il rejoindra bientôt tes héros.':'Bats-le en difficile pour le libérer : il deviendra ton héros.'}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button></div>`;$('mBil').onclick=()=>{S.modal='bilan';showModal()};
-  $('mAgain').onclick=restart;
+  b.innerHTML=`<h3>La pyramide est à toi !</h3><p>Sobek est vaincu, avec ${S.lives} vies restantes. ${DIF===3?'Tu l’as libéré en difficile : il rejoindra bientôt tes héros.':'Bats-le en difficile pour le libérer : il deviendra ton héros.'}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button><button id="mHub">Retour au menu</button></div>`;$('mBil').onclick=()=>{S.modal='bilan';showModal()};$('mHub').onclick=()=>{restart();openMenu()};
+  if(window.ANC)$('mAgain').onclick=restart;else $('mAgain').remove();
  }else{
   b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Sobek est passé':'Les Yokai sont passés'}</h3><p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button><button id="mHub">Retour au menu</button></div>`;$('mBil').onclick=()=>{S.modal='bilan';showModal()};$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
-  $('mAgain').onclick=restart;
+  if(window.ANC)$('mAgain').onclick=restart;else $('mAgain').remove();
  }
  if(S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{const f=S.modal==='stats'&&$('mClose');if(f)return f.onclick();S.modal=null;showModal()};b.prepend(x)}
  {const st=document.querySelector('.stage');if(st)st.style.zIndex=m.hidden?'':'11'}
@@ -2000,12 +2009,13 @@ function choixDif(n){
  const ici=d=>n===LV&&d===DIF,enJeu=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free),cle=d=>'egypte.r2n'+n+(d===2?'':'d'+d);
  const vague=d=>{if(ici(d))return enJeu?(S.running?S.wave:S.wave+1):0;try{const o=JSON.parse(localStorage.getItem(cle(d))||'null');return o&&Array.isArray(o.towers)?o.wave+1:0}catch(e){return 0}};
  const box=$('w'+n+'b'),got=dwin()[n]||[];box.dataset.ch=1;
- box.innerHTML='<b style="width:100%">Choisis la difficulté</b>'+[1,2,3].map(d=>{const v=vague(d);return`<button class="main big dif" data-d="${d}" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;flex:1 0 100%">${trophee(d,got.includes(d),28)}<span>${DIFN[d]} · ${DVG[d]} vagues${v?`<br><small>Continuer à la vague ${v}</small>`:''}</span></button>${v?`<button class="recom" data-d="${d}">Recommencer en ${DIFN[d].toLowerCase()}</button>`:''}`}).join('')+'<button class="ret">Retour</button>';
+ box.innerHTML='<b style="width:100%">'+(window.ANC?'Choisis la difficulté':'Finir ta partie')+'</b>'+[1,2,3].filter(d=>window.ANC||vague(d)).map(d=>{const v=vague(d);return`<button class="main big dif" data-d="${d}" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;flex:1 0 100%">${trophee(d,got.includes(d),28)}<span>${DIFN[d]} · ${DVG[d]} vagues${v?`<br><small>Continuer à la vague ${v}</small>`:''}</span></button>${v&&window.ANC?`<button class="recom" data-d="${d}">Recommencer en ${DIFN[d].toLowerCase()}</button>`:''}`}).join('')+'<button class="ret">Retour</button>';
  const va=(d,neuf)=>{if(ici(d)){if(neuf||S.over||S.won&&!S.free)restart();closeMenu();return}saveRun();try{if(neuf)localStorage.removeItem(cle(d));localStorage.setItem('egypte.dif',String(d));localStorage.setItem('egypte.lvl',String(n));localStorage.setItem('egypte.go','1')}catch(e){}location.reload()};
  box.querySelectorAll('.dif').forEach(b=>b.onclick=()=>va(+b.dataset.d));
  box.querySelectorAll('.recom').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Cette partie sera effacée';return}va(+b.dataset.d,1)});
  box.querySelector('.ret').onclick=openMenu;box.querySelector('.dif').focus({preventScroll:true});box.scrollIntoView({block:'nearest'})}
 function openMenu(){
+ if(!window.ANC&&!window.__chargeur&&!ancParties().py){location.replace(location.pathname.replace(/\/egypte(\.html)?\/?$/,'')||'/');return}
  for(const m of[1,2,3,4])delete $('w'+m+'b').dataset.ch;
  ui.menu=true;ui.place=null;$('menu').hidden=false;
  const gk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};

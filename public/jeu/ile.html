@@ -272,13 +272,22 @@ html.couche #sel{flex-wrap:nowrap;flex-direction:column;align-items:stretch}html
 html.couche #modal h2{margin-top:0!important}html.couche #modal p{margin-block:6px!important}html.couche #modal>div:not(:has(.xclose))>.row:has(button),html.couche #modal>div:not(:has(.xclose))>button{position:sticky;bottom:0;z-index:2}html.couche #modal>div:not(:has(.xclose))>.row:has(button){width:100%;justify-content:center;background:var(--panel);padding:6px 0 14px;margin-bottom:-14px;bottom:-14px;box-shadow:0 14px 0 var(--panel)}html.couche #modal>div:not(:has(.xclose))>button{width:100%!important;justify-self:stretch!important;box-shadow:0 18px 0 var(--panel),0 -6px 0 var(--panel)!important}
 </style>
 <style>.world:not(:nth-child(2)):not(:nth-child(3)),#mTro,#mProf,#bt1,#bt2,#bt3,#bt4{display:none!important}</style>
+<script>
+window.ANC=/[?&]anciens\b/.test(location.search);
+window.ancParties=()=>{const r={mondes:[],py:false,profil:false};try{const enCours=t=>{try{const o=JSON.parse(t||'null');return !!o&&Array.isArray(o.towers)&&(o.wave>0||o.towers.length>0)}catch(e){return false}},cur=localStorage.getItem('og.cur');
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let m;
+  if((m=/^orbes2\.run([1-4])(d[13])?$/.exec(k))){if(enCours(localStorage.getItem(k)))r.mondes.push(+m[1])}
+  else if(/^egypte\.r2n1(d[13])?$/.test(k)){if(enCours(localStorage.getItem(k)))r.py=true}
+  else if(k.startsWith('og.p.')&&k!=='og.p.'+cur){try{const o=JSON.parse(localStorage.getItem(k))||{};if(Object.keys(o).some(q=>/^orbes2\.run[1-4](d[13])?$/.test(q)&&enCours(o[q])))r.profil=true}catch(e){}}}}catch(e){}return r};
+</script>
+<style>#retourR[hidden]{display:none}</style>
 <script src="../menu.js" defer></script>
 </head>
 <body>
 <div id="menu" hidden><div class="mw">
 <h1>Orbes et Gardiens</h1><p class="tag">Des tanukis ont soufflé la grande lanterne pour rire, et l’ombre est entrée. À eux de la rallumer, vague après vague, et de libérer ceux que l’aura noire a attrapés.</p>
 <h2>Choisis ton monde</h2>
-<div class="row"><button id="retourJ">Retour aux autres mondes</button></div><div class="worlds" style="align-items:start">
+<div class="row" id="retourR" hidden><button id="retourJ">Finir ma partie dans un ancien monde</button></div><div class="worlds" style="align-items:start">
 <div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Le Salon (ancien prototype)</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
 <div class="world"><canvas id="th2" width="480" height="300"></canvas><h3>Monde 1 · L’île du grand tournoi</h3><div class="row" id="tr1" style="justify-content:flex-start;gap:4px"></div><p id="rec1"></p><div class="row" id="w1b"></div></div>
 <div class="world"><canvas id="th7" width="480" height="300"></canvas><h3>Monde 2 · Égypte, le parvis des sphinx</h3><div class="row" id="tr7" style="justify-content:flex-start;gap:4px"></div><p id="rec7"></p><div class="row" id="w7b"></div></div>
@@ -1003,7 +1012,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;if(EG)return[['hip',
 function loadSeen(){try{return JSON.parse(localStorage.getItem('ile.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('ile.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('ile.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='île 26/12 n°18';
+const VER='île 26/12 n°19';
 function fresh(){return{ver:VER,farce:farChoix(),money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();migHer();crediteOrbes();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -1049,7 +1058,7 @@ async function copieTxt(ta){ta.focus({preventScroll:true});ta.select();ta.setSel
 function statsText(){bilanJour();let o=lisJ(BILK,null);const pn=nomJ();
  if(!o){// parties jouées avant cette version : la plus récente des trois pages, si elle est de cette page
   const der=p=>lisJ(p+'hist',[]).filter(compte).slice(-1)[0],g=der('ile.'),L=[['ile.','l’île ou la nouvelle Égypte'],['orbes2.','un ancien monde'],['egypte.','l’ancienne Égypte']].filter(q=>q[0]!=='ile.').map(q=>[der(q[0]),q[1]]).filter(q=>q[0]&&(!g||q[0].d>g.d)).sort((a,b)=>a[0].d<b[0].d?1:-1);
-  if(L.length)return'Ta dernière partie ('+L[0][0].d+') a été jouée dans '+L[0][1]+'. Ouvre « Copier mes stats » là-bas.';
+  if(L.length)return'Ta dernière partie ('+L[0][0].d+') a été jouée dans '+L[0][1]+(L[0][1].startsWith('l’île')?'. Ouvre « Copier mes stats » là-bas.':'. Ce monde n’est plus dans le menu : joue une partie, son bilan s’affichera ici.');
   if(!g||!g.x)return'Pas encore de bilan. Joue une partie, il s’affichera ici.';o={tete:'joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes',l:detailRun(g,nomG).join('\n')}}
  return'Orbes et Gardiens · dernière partie'+(pn?' de '+pn:'')+' · '+o.tete+'\n\n'+o.l}
 function detailRun(g,nm0){
@@ -3572,6 +3581,7 @@ function choixDif(n){
  box.querySelectorAll('.recom').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Cette partie sera effacée';return}va(+b.dataset.d,1)});
  box.querySelector('.ret').onclick=openMenu;box.querySelector('.dif').focus({preventScroll:true});box.scrollIntoView({block:'nearest'})}
 function openMenu(){
+ {const a=ancParties();$('retourR').hidden=!(a.mondes.length||a.py||a.profil)}
  for(const m of[1,2,3,4,7])delete $('w'+m+'b').dataset.ch;
  ui.menu=true;ui.place=null;ui.farce=null;$('menu').hidden=false;
  const gk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
