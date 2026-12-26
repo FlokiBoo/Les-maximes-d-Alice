@@ -589,7 +589,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('orbes2.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('orbes2.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('orbes2.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('orbes2.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='26/12 n°16';
+const VER='26/12 n°17';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={place:null,hover:null,sel:null,drag:null};
