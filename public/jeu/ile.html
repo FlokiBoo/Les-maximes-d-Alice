@@ -83,7 +83,7 @@ html.vert #sel .note{color:#d5e3da}html.vert #sel .voie canvas{width:52px}
 #menu .big{min-height:56px;font-size:18px;flex:1}
 #tip{background:var(--panel);color:var(--ink);border:3px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px #0006;display:grid;gap:6px;font-size:15px;line-height:1.35}
 #tip[hidden]{display:none}
-.mp,#mbox canvas.mp{width:46px!important;height:46px!important;flex:none;margin:0}#mbox:has(.bilan)>.row:last-child{position:sticky;bottom:-16px;width:100%;background:var(--panel);padding:8px 0 14px;margin-bottom:-14px;z-index:1}.mps{margin-left:auto;display:flex;flex:none}.mps .mp{width:40px!important;height:40px!important;margin-left:-6px}.dif small{font-weight:700;font-size:13px}.clef{width:100%;margin:2px 0;font-weight:700;font-size:15px}.regle{width:100%;margin:2px 0;font-size:14px}
+.mp,#mbox canvas.mp{width:46px!important;height:46px!important;flex:none;margin:0}#mbox:has(.bilan)>.row:last-child{position:sticky;bottom:-16px;width:100%;background:var(--panel);padding:8px 0 14px;margin-bottom:-14px;z-index:1}.mps{margin-left:auto;display:flex;flex:none}.mps .mp{width:40px!important;height:40px!important;margin-left:-6px}.dif small{font-weight:700;font-size:13px}#guide{background:#f7efdc;color:#17302a;border-radius:16px;padding:10px 16px;margin:0 0 16px;max-width:760px}#guide summary{font-weight:800;font-size:18px;cursor:pointer;min-height:32px;display:list-item}#guide p{margin:8px 0;font-size:16px;line-height:1.45;color:inherit}#guide .et{display:flex;align-items:center;gap:12px;margin:8px 0}#guide .et>span:first-child{flex:0 0 74px;display:flex;justify-content:center}#guide .nd{background:#ffcf3f;border-radius:10px;padding:8px 12px}.clef{width:100%;margin:2px 0;font-weight:700;font-size:15px}.regle{width:100%;margin:2px 0;font-size:14px}
 .gain>div{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}.gain span{flex:none;display:flex}.gain p{margin:4px 0}
 .bilan{text-align:left;margin:10px 0}.bilan h4{margin:0 0 4px;font-size:16px}.bilan ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.bilan li{display:flex;gap:8px;align-items:center}.bilan li>div{flex:1;min-width:0}.bilan small{font-size:13px;line-height:1.25;display:block}.mot{font-size:13px;font-weight:800;padding:1px 7px;border-radius:8px}.mot.b{background:#cdeccb;color:#14532d}.mot.m{background:#ffe9a8;color:#5a4000}.mot.f{background:#ffd0c8;color:#7a1f12}
 .jauge{height:8px;border-radius:5px;background:#0002;margin:3px 0;overflow:hidden}.jauge i{display:block;height:100%;border-radius:5px}.jauge .b{background:#3f9a3e}.jauge .m{background:#e0a800}.jauge .f{background:#d8574a}#tip b{font-size:16px}#tip .row{justify-content:flex-end}#tip button{min-height:40px;font-size:15px;pointer-events:auto}#tip .ok{background:var(--acc);color:#2a2000}
@@ -288,6 +288,7 @@ window.ancParties=()=>{const r={mondes:[],py:false,profil:false};try{const enCou
 <body>
 <div id="menu" hidden><div class="mw">
 <h1>Orbes et Gardiens</h1><p class="tag">Des tanukis ont soufflé la grande lanterne pour rire, et l’ombre est entrée. À eux de la rallumer, vague après vague, et de libérer ceux que l’aura noire a attrapés.</p>
+<details id="guide" open><summary>Facile, moyen, difficile : comment gagner ton équipe</summary><div id="guideT"></div></details>
 <h2>Choisis ton monde</h2>
 <div class="row" id="retourR" hidden><button id="retourJ">Finir ma partie dans un ancien monde</button></div><div class="worlds" style="align-items:start">
 <div class="world" hidden style="display:none"><canvas id="th1" width="480" height="300"></canvas><h3>Le Salon (ancien prototype)</h3><p>Validé. Il se joue sur sa propre page.</p><div class="row"></div></div>
@@ -342,6 +343,13 @@ window.ancParties=()=>{const r={mondes:[],py:false,profil:false};try{const enCou
 </main>
 <script>
 (()=>{let ok=false;try{const k='ile.__t';localStorage.setItem(k,'1');ok=localStorage.getItem(k)==='1';localStorage.removeItem(k)}catch(e){}if(!ok){let m={};try{if((window.name||'').startsWith('OG2S:'))m=JSON.parse(window.name.slice(5))||{}}catch(e){m={}}const sv=()=>{try{window.name='OG2S:'+JSON.stringify(m)}catch(e){}};const st={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]??null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,'localStorage',{value:st,configurable:true})}catch(e){}window.__noStore=1}})();
+function raz(){try{const L=localStorage,g=k=>L.getItem('ile.'+k);if(g('raz'))return;const V=['dwin','rec','karotte','sb','ouv','win','win2','win3','win4','win7','win8','win9','win10','win11'],a={};
+ for(const k of V)if(g(k)!==null)a[k]=g(k);let P=null;try{P=JSON.parse(g('prog')||'null')}catch(e){}
+ if(P&&Array.isArray(P.bb)&&P.bb.length){a.bb=P.bb;P.orbs=(P.orbs||0)+3*P.bb.length;P.bb=[]}
+ if(Object.keys(a).length)L.setItem('ile.avant30',JSON.stringify(a));if(a.bb)L.setItem('ile.prog',JSON.stringify(P));for(const k of V)L.removeItem('ile.'+k);
+ for(const n of['',1,7,8,9,10,11])for(const d of['','d1','d3']){const k='run'+n+d;let o=null;try{o=JSON.parse(g(k)||'null')}catch(e){}if(o&&!(o.wave>0)&&!(o.reg>=30))L.removeItem('ile.'+k)}
+ L.setItem('ile.raz','1')}catch(e){}}
+raz();
 function saveCode(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ile.')&&k!=='ile.go'&&k!=='ile.tour'&&!k.startsWith('ile.run')&&!/^ile\.(hist0|bil)/.test(k))o[k]=localStorage.getItem(k)}if(o['ile.hist'])o['ile.hist']=JSON.stringify(JSON.parse(o['ile.hist']).map(({x,...g})=>g))}catch(e){}return'OG2-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function profList(){try{const a=JSON.parse(localStorage.getItem('ileog.profs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function profCur(){try{let c=localStorage.getItem('ileog.cur');if(!c){c=(localStorage.getItem('ile.name')||'').trim()||'Joueur 1';localStorage.setItem('ileog.cur',c);if(!profList().includes(c))localStorage.setItem('ileog.profs',JSON.stringify([...profList(),c]))}return c}catch(e){return'Joueur 1'}}
@@ -351,7 +359,7 @@ function profSwitch(n){n=(n||'').trim().slice(0,24);if(!n)return;try{const cur=p
  let o={};try{o=JSON.parse(localStorage.getItem('ileog.p.'+n)||'{}')}catch(e){}for(const k in o)localStorage.setItem(k,o[k]);localStorage.setItem('ile.name',n);
  const L=profList();if(!L.includes(n))L.push(n);localStorage.setItem('ileog.profs',JSON.stringify(L));localStorage.setItem('ileog.cur',n)}catch(e){}location.reload()}
 function profDel(n){try{if(n===profCur())return;localStorage.removeItem('ileog.p.'+n);localStorage.setItem('ileog.profs',JSON.stringify(profList().filter(q=>q!==n)))}catch(e){}}
-function loadCode(c){try{c=(c||'').trim().replace(/^OG2-/,'');const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},P0=J('ile.prog')||{},R0=J('ile.rec');const o=JSON.parse(decodeURIComponent(escape(atob(c))));let n=0;for(const k in o)if(k.startsWith('ile.')){localStorage.setItem(k,String(o[k]));n++}return n}catch(e){return 0}}
+function loadCode(c){try{c=(c||'').trim().replace(/^OG2-/,'');const J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},P0=J('ile.prog')||{},R0=J('ile.rec');const o=JSON.parse(decodeURIComponent(escape(atob(c))));let n=0;for(const k in o)if(k.startsWith('ile.')){localStorage.setItem(k,String(o[k]));n++}if(n&&!o['ile.raz']){localStorage.removeItem('ile.raz');raz()}return n}catch(e){return 0}}
 
 {
 const PH=(()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600}catch(e){return false}})();
@@ -940,8 +948,13 @@ const UNLV={};
 const SKINS=[{id:'braise',n:'Braise',f:'hue-rotate(150deg) saturate(1.3)',c:2},{id:'nuit',n:'Nuit',f:'hue-rotate(220deg) saturate(1.4) brightness(.75)',c:3},{id:'or',n:'Or',f:'sepia(1) saturate(3) hue-rotate(-10deg) brightness(1.1)',c:5}];
 let SKIN_FORCE=null;
 const ESSAI0=0;
+const lisRun=k=>{try{return JSON.parse(localStorage.getItem('ile.'+k)||'null')}catch(e){return null}},vieille=o=>!!o&&Array.isArray(o.towers)&&o.wave>0&&!(o.reg>=30),cleRun=(n,d)=>'run'+n+(d===2?'':'d'+d);
+const AN=vieille(lisRun(cleRun(MK,(v=>v>=1&&v<=3?v:2)(+(()=>{try{return localStorage.getItem('ile.dif')}catch(e){return 2}})()))))||vieille((lisRun('tour')||{}).S)?1:0;
+const AV=(()=>{const r={d:{},h:[]};if(!AN)return r;const a=lisRun('avant30')||{};try{const q=JSON.parse(a.dwin||'{}');for(const n in q)r.d[n]=Math.max(0,...q[n]);r.h=JSON.parse(a.rec||'[]')}catch(e){}for(const n in HMK)if(r.d[n]===3)r.h.push(HMK[n]);if(r.d[1]===3||a.karotte==='1')r.h.push('kairo');r.h=[...new Set([...r.h,...(a.bb||[])])].filter(k=>HEROK.includes(k));return r})();
+
+function AV0(){try{const q=JSON.parse((JSON.parse(localStorage.getItem('ile.avant30')||'{}')).dwin||'{}'),r={};for(const n in q)r[n]=Math.max(0,...q[n]);return r}catch(e){return{}}}
 const SBW={mage:[1,1],archer:[1,2],tefnout:[7,1],anubis:[7,2],sedna:[8,1],renarde:[8,2],arachna:[9,1],belladone:[9,2],minotaure:[10,1],hestia:[10,2],hibiki:[11,1],tsuchi:[11,2]},gagneSb=k=>(dwin()[SBW[k][0]]||[]).includes(SBW[k][1]);
-const ORDM=[1,7,8,9,10,11],PRET=ESSAI0&&!(typeof window!=='undefined'&&window.__REEL),SBK=Object.keys(SBW).filter(k=>ORDM.indexOf(SBW[k][0])<=ORDM.indexOf(MK)||gagneSb(k)&&!(T[k].water&&(MK===1||MK===7&&!T[k].amphi))),FEM=['mage','archer','gars','tefnout','moine','sedna','renarde','arachna','belladone','hestia','hibiki'],SBM={1:['mage','archer'],2:['ecaille','umi'],3:['ecaille','kuro'],4:['lave']},HMON=['','kairo','tako','gorgo','shiro'],HWHO={kairo:'karotte',tako:'tako',gorgo:'gorgo',shiro:'shiro'};
+const vieuxSb=k=>AN&&(AV0()[SBW[k][0]]||0)>=SBW[k][1],ORDM=[1,7,8,9,10,11],PRET=ESSAI0&&!(typeof window!=='undefined'&&window.__REEL),SBK=Object.keys(SBW).filter(k=>ORDM.indexOf(SBW[k][0])<=ORDM.indexOf(MK)||(gagneSb(k)||vieuxSb(k))&&!(T[k].water&&(MK===1||MK===7&&!T[k].amphi))),FEM=['mage','archer','gars','tefnout','moine','sedna','renarde','arachna','belladone','hestia','hibiki'],SBM={1:['mage','archer'],2:['ecaille','umi'],3:['ecaille','kuro'],4:['lave']},HMON=['','kairo','tako','gorgo','shiro'],HWHO={kairo:'karotte',tako:'tako',gorgo:'gorgo',shiro:'shiro'};
 function loadSb(){return[]}
 const sbVus=()=>SBK.filter(gagneSb);
 const vaincus=()=>SBK.slice();
@@ -1321,9 +1334,9 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;if(VOL)return[['kas'
 /* ---------- État ---------- */
 function loadSeen(){try{return JSON.parse(localStorage.getItem('ile.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('ile.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('ile.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');const q=dwin();for(const n in HMK)if((q[n]||[]).includes(3)&&!a.includes(HMK[n]))a.push(HMK[n]);if(ESSAI)for(const k of HEROK)if(!a.includes(k))a.push(k);return a}catch(e){return[]}}
-function saveRec(){try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='île 26/12 n°29';
-function fresh(){return{ver:VER,reg:VX?0:29,farce:farChoix(),money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
+function saveRec(){if(AN)return;try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
+const VER='île 26/12 n°30';
+function fresh(){return{ver:VER,reg:30,farce:farChoix(),money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();migHer();crediteOrbes();
 const ui={place:null,hover:null,sel:null,drag:null};
 
@@ -1404,13 +1417,13 @@ function tourne(ts){if(!PH||couchee()!==VT){tourT=0;return false}if(!tourT)tourT
  localStorage.setItem(TOURK,JSON.stringify({at:Date.now(),menu:ui.menu?1:0,EG,PO,EC,GR,VOL,DIF,S:o}));if(!ui.menu)localStorage.setItem('ile.go','1')}catch(e){}saveRun();location.reload()}return true}
 function reprendTour(){let o=null;try{o=JSON.parse(localStorage.getItem(TOURK)||'null');localStorage.removeItem(TOURK)}catch(e){}if(!o||!o.S||!Array.isArray(o.S.towers)||o.EG!==EG||!!o.PO!==PO||!!o.EC!==EC||!!o.GR!==GR||!!o.VOL!==VOL||o.DIF!==DIF||Date.now()-o.at>6e4)return false;
  for(const t of o.S.towers){[t.x,t.y]=p2(t.x,t.y);if(t.mx!==undefined)[t.mx,t.my]=p2(t.mx,t.my)}if(o.S.astre){o.S.astre.x=W/2;o.S.astre.y=H/2}S=o.S;return true}
-function loadRun(){const o=readRun(MK);if(!o)return;if(!o.ver&&o.wave>=NW||o.wave>=NW&&!o.free)o.wave=NW-1;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];if(!o.ver)f.ver='ancienne';if(VX)f.runAdd=[...new Set([...(f.runAdd||[]),...PRETES.filter(k=>!gagneSb(k))])];f.towers=o.towers.filter(t=>T[t.t]).map(t=>{const q={cd:0,ang:0,...t};[q.x,q.y]=p2(q.x,q.y);if(q.mx!==undefined)[q.mx,q.my]=p2(q.mx,q.my);return q});S=f}
+function loadRun(){const o=readRun(MK);if(!o)return;if(!o.ver&&o.wave>=NW||o.wave>=NW&&!o.free)o.wave=NW-1;const f=fresh();for(const k of RUNF)if(o[k]!==undefined)f[k]=o[k];if(!o.ver)f.ver='ancienne';if(AN){f.reg=o.reg||0;f.recruited=[...new Set([...f.recruited,...AV.h])];f.runAdd=[...new Set([...(f.runAdd||[]),...(VX?PRETES:[]),...SBK.filter(vieuxSb)])].filter(k=>!gagneSb(k))}f.towers=o.towers.filter(t=>T[t.t]).map(t=>{const q={cd:0,ang:0,...t};[q.x,q.y]=p2(q.x,q.y);if(q.mx!==undefined)[q.mx,q.my]=p2(q.mx,q.my);return q});S=f}
 const DIFN=['','Facile','Moyen','Difficile'],DVG=[0,20,40,60],DSK=DIF===2?'':'d'+DIF;
 function dwin(){let o=null;const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};try{o=JSON.parse(g('ile.dwin')||'null')}catch(e){}if(!o){o={};if(g('ile.win')==='1')o[1]=[1];for(const n of[2,3,4])if(g('ile.win'+n)==='1')o[n]=[2]}
  for(const n in o){const m=Math.max(0,...o[n]);o[n]=[1,2,3].filter(d=>d<=m)}return o}
 const FLT_={9:6,10:8,11:10},totalF=()=>[1,7,8,9,10,11].reduce((a,n)=>a+Math.max(0,...(dwin()[n]||[])),0);
-const DEJA=(()=>{let L=null;try{L=JSON.parse(localStorage.getItem('ile.ouv')||'null')}catch(e){}if(Array.isArray(L))return L;L=[];try{for(const n of[7,8,9,10,11])if((dwin()[n]||[]).length||['','d1','d3'].some(x=>localStorage.getItem('ile.run'+n+x)||+localStorage.getItem('ile.best'+n+x)>0))L.push(n);localStorage.setItem('ile.ouv',JSON.stringify(L))}catch(e){}return L})();
-const mondeOuvert=n=>PRET||n===1||DEJA.includes(n)||(n===7?flammes(1)>0:n===8?flammes(7)>0:totalF()>=FLT_[n]);
+const mondeOuvert=n=>PRET||n===1||(n===7?flammes(1)>0:n===8?flammes(7)>0:totalF()>=FLT_[n]);
+const aFinir=n=>[1,2,3].filter(d=>vieille(lisRun(cleRun(n,d)))),jouable=n=>mondeOuvert(n)||aFinir(n).length>0||n===MK&&AN;
 const clefTxt=n=>n===7?'Gagne l’île, même en facile, pour ouvrir l’Égypte.':n===8?'Gagne l’Égypte, même en facile, pour ouvrir le Pôle Nord.':`Il faut ${FLT_[n]} flammes pour entrer. Tu en as ${totalF()}. Gagne un monde déjà ouvert en moyen (2 flammes) ou en difficile (3 flammes).`;
 const TROC=['','#d08a4e','#c9d3dc','#ffcf3f'];
 const FLAM='M8 1C10 6 15 9 15 15C15 20 12 23 8 23C4 23 1 20 1 15C1 12 3 10 4 8C5 10 6 11 7 11C8 8 7 4 8 1Z',FLAMI='M8 12C10 15 12 16 12 18.500C12 21 10 22 8 22C6 22 4 21 4 18.500C4 16.500 7 15 8 12Z';
@@ -1431,9 +1444,9 @@ function bilanHTML(){const G={};const add=(k,c,d,m,w,a)=>{const o=G[k]=G[k]||{n:
  const ef=o=>o.d/o.c,D=F.reduce((a,[,o])=>a+o.d,0),C=F.reduce((a,[,o])=>a+o.c,0),moy=D/C||1,mx=Math.max(...F.map(([,o])=>ef(o)),.001);F.sort((a,b)=>ef(b[1])-ef(a[1]));
  const N=v=>Math.round(v).toLocaleString('fr-FR'),nom=NBASE,row=(k,o,q,mot,cl,tx)=>`<li>${mp(k,1)}<div><b>${nom(k)} ×${o.n}</b> <span class="mot ${cl}">${mot}</span><div class="jauge"><i class="${cl}" style="width:${Math.max(3,Math.round(q*100))}%"></i></div><small>${tx}</small></div></li>`;
  return `<div class="bilan"><h4>Tes gardiens, du plus au moins rentable</h4><ul>${F.map(([k,o])=>{const q=ef(o)/moy,tard=q<.7&&o.t>o.c*.5,cl=q>=1.25?'b':q>=.7||tard?'m':'f';return row(k,o,ef(o)/mx,tard?(FEM.includes(k)?'Posée':'Posé')+' trop tard pour juger':cl==='b'?'Très rentable':cl==='m'?'Correct':'Peu rentable',cl,`${N(ef(o)*100)} dégâts ${T[k].buff?'offerts à ses voisins ':''}pour 100 chakra (${N(o.c)} dépensés)${o.t>o.c*.5&&!tard?'. Surtout '+(FEM.includes(k)?'posée vers la fin, elle':'posé vers la fin, il')+' a eu peu de temps.':''}`)}).join('')}${R.map(([k,o])=>{const q=o.m/o.c;return row(k,o,Math.min(1,q/4),q>=1.5?'Très rentable':q>=1?'Remboursé':'Pas remboursé',q>=1.5?'b':q>=1?'m':'f',`${N(o.m)} chakra rapportés pour ${N(o.c)} dépensés`)}).join('')}</ul>${S.saute?'<p>Partie d’essai : des vagues ont été sautées, ces chiffres comptent moins.</p>':''}</div>`}
-if(MK>4&&!mondeOuvert(MK)){try{localStorage.setItem('ile.monde','ile')}catch(e){}location.reload()}
+if(MK>4&&!jouable(MK)){try{localStorage.setItem('ile.monde','ile')}catch(e){}location.reload()}
 const trophees=(n,t)=>{const m=flammes(n);return[1,2,3].map(d=>flammeSVG(1,d<=m,t||26)).join('')+`<b style="margin-left:4px;font-size:14px">${m} flamme${m>1?'s':''} sur 3</b>`};
-function saveRec1(){try{const b=+(localStorage.getItem('ile.best'+SK+DSK)||0);if(S.wave>b)localStorage.setItem('ile.best'+SK+DSK,String(S.wave));if(S.won){const q=dwin();localStorage.setItem('ile.win'+SK,'1');const a=q[MK]||[];const nv=[1,2,3].filter(d=>d<=DIF&&!a.includes(d));if(nv.length)S.tro=nv;q[MK]=a.concat(nv).sort();localStorage.setItem('ile.dwin',JSON.stringify(q))}}catch(e){}}
+function saveRec1(){try{const b=+(localStorage.getItem('ile.best'+SK+DSK)||0);if(S.wave>b)localStorage.setItem('ile.best'+SK+DSK,String(S.wave));if(S.won&&!AN){const q=dwin();localStorage.setItem('ile.win'+SK,'1');const a=q[MK]||[];const nv=[1,2,3].filter(d=>d<=DIF&&!a.includes(d));if(nv.length)S.tro=nv;q[MK]=a.concat(nv).sort();localStorage.setItem('ile.dwin',JSON.stringify(q))}}catch(e){}}
 function startWave(){
  if(S.running||S.over||S.modal)return;
  if(S.won&&!S.free)return;
@@ -1801,7 +1814,7 @@ function update(dt){
  if(S.running&&!S.queue.length&&!S.enemies.length&&!S.over){
   S.running=0;majFureur();bilanJour();for(const t of S.towers){const q=voie(t)&&stat(t).soin||0,v=Math.min(q,CFG.lives-S.lives);if(v>0){S.lives+=v;S.soin=(S.soin||0)+v;FLT.push({x:t.x,y:t.y-30,txt:'+'+v+' vie'+(v>1?'s':''),t:0})}}SON.joue(S.wave===NW&&!S.free?'victoire':'fin');S.money+=Math.round(CFG.bonus(S.wave)*(S.wave>NW?.5:1));finFarce();addXP(20);if(S.wave===NW&&!S.free)addXP(200);
   if(S.wave>=3&&S.wave<NW&&(S.asT||0)<3&&S.wave>=(S.asV||0)&&S.towers.length&&!S.towers.some(t=>t.lv>1)&&S.towers.some(t=>S.money>=upCost(t))){S.asT=(S.asT||0)+1;S.asV=S.wave+3;S.banner={txt:'Astuce : touche un gardien pour l’améliorer',t:6}}
-  if(S.wave===NW&&!S.free){S.won=1;const av=sbVus();saveRec1();S.orbG=gainOrbes();S.gagne=sbVus().filter(k=>!av.includes(k));logRun('victoire');clearRun();const h=EP?HMK[MK]:HMON[LV];if(h&&DIF===3&&(ESSAI||!S.recruited.includes(h))){if(!S.recruited.includes(h))S.recruited.push(h);saveRec();S.recruitK=h;S.gagne.push(h);S.modal='recruit';setTimeout(renderShop,0)}if(!S.modal)S.modal='win'}
+  if(S.wave===NW&&!S.free){S.won=1;const av=sbVus();saveRec1();S.orbG=gainOrbes();S.gagne=sbVus().filter(k=>!av.includes(k));logRun('victoire');clearRun();const h=EP?HMK[MK]:HMON[LV];if(h&&DIF===3&&!AN&&(ESSAI||!S.recruited.includes(h))){if(!S.recruited.includes(h))S.recruited.push(h);saveRec();S.recruitK=h;S.gagne.push(h);S.modal='recruit';setTimeout(renderShop,0)}if(!S.modal)S.modal='win'}
   else if(S.auto)S.autoT=1;
  }
  if(S.autoT>0&&(S.autoT-=dt)<=0){S.autoT=0;if(S.auto&&tut!==2)startWave()}
@@ -4821,6 +4834,7 @@ function showModal(){
   libAnim(b.querySelector('canvas'),rk);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
+  if(AN)setTimeout(()=>{const h=b.querySelector('h3');if(h&&!b.querySelector('.vieux'))h.insertAdjacentHTML('afterend','<p class="vieux"><b>Cette partie a commencé avant le nouveau départ : elle ne donne ni flamme, ni gardien, ni héros.</b></p>')},0);
   b.innerHTML=`<h3>${L4?'La forge est sauvée !':L3?'Le temple est sauvé !':L2?'Le port est sauvé !':EG?'Sobek est vaincu !':PO?'L’ours polaire se rendort !':EC?'Le serpent recrache Basile, sain et sauf !':GR?'Cerbère se couche, les trois têtes calmées !':VOL?'Le tigre se calme, la porte se referme !':''+(DIF===3?'La lanterne brille, et le panda est libre !':'Le panda recule. L’aura noire est encore en lui.')}</h3><p>${L4?'La forge de Homura brûle encore':L3?'Le temple de Kumo-dera tient bon':L2?'Le phare de Shiokaze brille encore':EG?'Le temple tient bon':PO?'L’aurore brille de nouveau au-dessus de l’igloo':EC?'Toutes les fenêtres de l’école sont allumées':GR?'Tous les brasiers de la frise sont allumés':VOL?'Toutes les lanternes de la forge sont allumées':'La grande lanterne est rallumée'}, avec ${S.lives} vies restantes.</p>${(S.tro||[]).length?`<p><b>${S.tro.length>1?'+'+S.tro.length+' flammes':'+1 flamme'}${EP?'':' pour la lanterne'} !</b></p>`:''}<div style="display:flex;gap:4px;justify-content:center;align-items:center">${trophees(MK,34)}</div>${xpBox()}<p><b>+${S.orbG||0} Orbe${S.orbG>1?'s':''}</b> pour cette victoire, à dépenser en farces dans le menu.</p>${gainHTML()}${bilanHTML()}<p>Tu peux aussi continuer ici en mode libre, avec des vagues de plus en plus dures.</p><div class="row"><button class="main" id="mFree">Mode libre</button><button id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button><button id="mHub">Retour au menu</button></div>`;peintMp(b);$('mBil').onclick=()=>{S.modal='bilan';showModal()};$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
   if($('mNext'))$('mNext').onclick=()=>{restart();openMenu();choixDif(LV+1)};
    $('mFree').onclick=()=>{S.free=1;S.modal=null;showModal()};
@@ -4836,7 +4850,7 @@ function showModal(){
 function libAnim(cn,k){const c=cn.getContext('2d'),t0=performance.now(),id=k==='kuro'?'b_kuro':'b_'+k,lent=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const f=()=>{if(!cn.isConnected)return;const t=(performance.now()-t0)/1000,u=lent?1:(t-1.1)/1.5,noir=u<.3;c.clearRect(0,0,320,300);c.save();c.translate(160,272);{const q={tigre:.72,kairo:.82,sobek:.62,ours:.72,cerbere:.7,basile:t<1.9?.72:.95}[k]||.95;c.translate(k==='tigre'||k==='sobek'||k==='ours'||k==='cerbere'?-12:0,0);c.scale(q,q)}
   SPR.D[noir?id:!lent&&t<4.5&&SPR.D[k==='kairo'?'pandaL':k+'L']?(k==='kairo'?'pandaL':k+'L'):k].f(c,{t,a:0,k:0},noir?3:1);if(u>0&&u<1)AURA.libere(c,0,0,1,u,t,{h:200,L:75});c.restore();if(!lent&&t<30)requestAnimationFrame(f)};f()}
-function restart(){if(S.wave>0&&!S.logged)logRun('abandon');clearRun();if(VX){try{localStorage.setItem('ile.go','1')}catch(e){}location.reload();return}setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];MALS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
+function restart(){if(S.wave>0&&!S.logged)logRun('abandon');clearRun();if(VX||AN){try{localStorage.setItem('ile.go','1')}catch(e){}location.reload();return}setTimeout(()=>{S.xpRun=0},0);CURSES=[];THROWS=[];MALS=[];TRAPS=[];setTimeout(renderShop,0);const keepAuto=S.auto,spd=S.speed;S=fresh();S.auto=keepAuto;S.speed=spd;ui.place=ui.sel=null;renderSel();showModal()}
 
 let last=0,acc=0;
 /* ---------- Tutoriel ---------- */
@@ -4902,13 +4916,19 @@ function choixDif(n){
  const ici=d=>n===MK&&d===DIF,enJeu=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free),cle=d=>'ile.run'+n+(d===2?'':'d'+d);
  const vague=d=>{if(ici(d))return enJeu?(S.running?S.wave:S.wave+1):0;try{const o=JSON.parse(localStorage.getItem(cle(d))||'null');return o&&Array.isArray(o.towers)?o.wave+1:0}catch(e){return 0}};
  const box=$('w'+n+'b'),got=dwin()[n]||[];box.dataset.ch=1;
- box.innerHTML='<b style="width:100%">Choisis la difficulté</b>'+[1,2,3].map(d=>{const v=vague(d);return`<button class="main big dif" data-d="${d}" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;flex:1 0 100%">${trophee(d,got.includes(d),28)}<span>${DIFN[d]} · ${DVG[d]} vagues<br><small>${got.includes(d)?'Gagné : ':'À gagner : '}${gtxtDe(n)[d]}</small>${v?`<br><small>Continuer à la vague ${v}</small>`:''}</span><span class="mps">${gainDe(n)[d].map(k=>mp(k,HEROK.includes(k)?bossOwn(k):gagneSb(k))).join('')}</span></button>${v?`<button class="recom" data-d="${d}">Recommencer en ${DIFN[d].toLowerCase()}</button>`:''}`}).join('')+'<p class="regle">Un gardien libéré t’aide jusqu’à la fin de la partie. Pour le garder, il faut gagner. Un gardien gagné te suit dans tous les mondes : reviens en difficile avec une équipe plus forte.</p><button class="ret">Retour</button>';peintMp(box);
+ box.innerHTML='<b style="width:100%">Choisis la difficulté</b>'+(n>4&&!mondeOuvert(n)?[1,2,3].filter(d=>vague(d)>0):[1,2,3]).map(d=>{const v=vague(d);return`<button class="main big dif" data-d="${d}" style="display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;flex:1 0 100%">${trophee(d,got.includes(d),28)}<span>${DIFN[d]} · ${DVG[d]} vagues<br><small>${got.includes(d)?'Gagné : ':'À gagner : '}${gtxtDe(n)[d]}</small>${v?`<br><small>Continuer à la vague ${v}${aFinir(n).includes(d)?' (partie d’avant : elle ne donne ni flamme ni gardien)':''}</small>`:''}</span><span class="mps">${gainDe(n)[d].map(k=>mp(k,HEROK.includes(k)?loadRec().includes(k):gagneSb(k))).join('')}</span></button>${v&&(n<5||mondeOuvert(n))?`<button class="recom" data-d="${d}">Recommencer en ${DIFN[d].toLowerCase()}</button>`:''}`}).join('')+(n>4&&!mondeOuvert(n)?`<p class="clef">🔒 Pour une nouvelle partie ici : ${clefTxt(n)}</p>`:'')+'<p class="regle">Un gardien libéré t’aide jusqu’à la fin de la partie. Pour le garder, il faut gagner. Un gardien gagné te suit dans tous les mondes : reviens en difficile avec une équipe plus forte.</p><button class="ret">Retour</button>';peintMp(box);
  const va=(d,neuf)=>{if(ici(d)){if(neuf||S.over||S.won&&!S.free)restart();closeMenu();return}saveRun();try{if(neuf)localStorage.removeItem(cle(d));localStorage.setItem('ile.dif',String(d));localStorage.setItem('ile.monde',n===7?'egypte':n===8?'pole':n===9?'ecole':n===10?'grece':n===11?'volcan':'ile');localStorage.setItem('ile.go','1')}catch(e){}location.reload()};
  box.querySelectorAll('.dif').forEach(b=>b.onclick=()=>va(+b.dataset.d));
  box.querySelectorAll('.recom').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Cette partie sera effacée';return}va(+b.dataset.d,1)});
  box.querySelector('.ret').onclick=openMenu;box.querySelector('.dif').focus({preventScroll:true});box.scrollIntoView({block:'nearest'})}
+function guide(){const g=$('guide'),av=lisRun('avant30'),vu=(()=>{try{return localStorage.getItem('ile.guide')}catch(e){return null}})();
+ $('guideT').innerHTML=(av&&(av.dwin||av.rec)?'<p class="nd"><b>Nouveau départ pour tout le monde.</b> Le jeu est plus dur, alors les gardiens, les héros et les flammes repartent de zéro. Ton niveau, tes Orbes et tes parties en cours sont gardés.</p>':'')
+ +[[1,'Facile, 20 vagues','un premier gardien te rejoint pour toujours.'],[2,'Moyen, 40 vagues','un deuxième gardien te rejoint.'],[3,'Difficile, 60 vagues','le héros du monde te rejoint, avec son grand pouvoir.']].map(([d,t,x])=>`<div class="et"><span>${flammeSVG(d,1,26)}</span><span><b>${t}</b> : ${x}</span></div>`).join('')
+ +'<p>Tes gardiens te suivent de monde en monde. Gagne d’abord en facile, fais ensuite le tour des mondes en moyen, puis reviens en difficile avec une équipe assez forte.</p><p>Les flammes ouvrent aussi la suite : il en faut 6 pour l’École de sorciers.</p>';
+ g.open=vu!=='1';g.ontoggle=()=>{try{localStorage.setItem('ile.guide',g.open?'0':'1')}catch(e){}}}
 function openMenu(){
  {const a=ancParties();$('retourR').hidden=!(a.mondes.length||a.py||a.profil)}
+ guide();
  for(const m of[1,2,3,4,7,8,9,10,11])delete $('w'+m+'b').dataset.ch;
  ui.menu=true;ui.place=null;ui.farce=null;$('menu').hidden=false;
  const gk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -4919,7 +4939,7 @@ function openMenu(){
  $('rec3').textContent=w2||L3?'Yokai surtout '+domEl(WAVES3):'Termine le port pour débloquer la montagne.';
  $('rec2').textContent=w1||L2?'Yokai surtout '+domEl(WAVES2):'Termine la prairie pour débloquer le port.';
  const inGame=(S.wave>0||S.towers.length>0)&&!S.over&&!(S.won&&!S.free);
- const ouvert={1:1,7:mondeOuvert(7),8:mondeOuvert(8),9:mondeOuvert(9),10:mondeOuvert(10),11:mondeOuvert(11),2:w1||L2,3:w2||L3,4:w3||L4};
+ const ouvert={1:1,7:jouable(7),8:jouable(8),9:jouable(9),10:jouable(10),11:jouable(11),2:w1||L2,3:w2||L3,4:w3||L4};
  for(const n of[1,2,3,4,7,8,9,10,11]){$('w'+n+'b').innerHTML=ouvert[n]?`<button class="main big" id="go${n}">Jouer</button>`:n>4?`<p class="clef">🔒 ${clefTxt(n)}</p>`:'';if(ouvert[n])$('go'+n).onclick=()=>choixDif(n)}
  $('mBest').textContent='Bestiaire '+(S.seen||[]).filter(k=>BORDER.includes(k)).length+'/'+BORDER.length;
  $('mCol').textContent='Collection '+KEYS.concat(SBK).filter(owned).length+'/'+(KEYS.length+SBK.length);menuProg();
