@@ -646,7 +646,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;return[['kit',6+k,.6
 function loadSeen(){try{return JSON.parse(localStorage.getItem('egypte.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('egypte.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('egypte.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');return a}catch(e){return[]}}
 function saveRec(){try{localStorage.setItem('egypte.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='26/12 n°10';
+const VER='26/12 n°18';
 function fresh(){return{ver:VER,money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,pl:0,res:[],ord:(()=>{const a=[1,2,3,4,5,6,7,8,9];for(let i=8;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return[0,a[0],a[1],a[2]]})(),id:1,over:0,won:0,free:0,recruited:loadRec(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();
 const ui={res:null,place:null,hover:null,sel:null,drag:null};
@@ -673,37 +673,27 @@ const FUR=DIF===3?{h:0.15,v:0.055,max:40}:L4?{h:0.15,v:0.055,max:24}:{h:0.15,v:0
 const fureur=()=>S.wave>NW||!S.fur?0:(S.wave===NW?.5:1)*S.fur*Math.max(0,1-((S.lk||{})[S.wave]||0)/8); // elle retombe aussi pendant la vague, dès que des Yokai passent
 function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.avance||0;S.avance=0;if(DIF===1||DIF<3&&!(L3||L4)||S.wave<(DIF===3?10:21)||S.wave>=NW-1)return;S.fur=Math.max(0,Math.min(DIF===3?Math.min(FUR.max,Math.max(0,S.wave-14)*[0, 0.35, 0.5, 0.45, 1][LV]):FUR.max,a+(p>=5?-4:p||av>.9?-1:(DIF===3?av<.75:L4&&S.wave>35&&av<.55)?2:av<.75?1:0)))}
 const WNAME=['','La Prairie','Le Port en feu','La Montagne enneigée','Le Volcan'];
-const LVN=['','Prairie','Port','Montagne','Volcan'];
-function logRun(res){if(S.logged)return;S.logged=1;try{if(S.running)finVague();const h=JSON.parse(localStorage.getItem('egypte.hist')||'[]');h.push(ficheRun(res));while(h.length>40)h.shift();h.slice(0,-10).forEach(g=>delete g.x);localStorage.setItem('egypte.hist',JSON.stringify(h))}catch(e){}bilanVerif({r:res,w:S.wave})}
+const LVN=['','Ancienne Égypte','Port','Montagne','Volcan'];
+function logRun(res){if(S.logged){if(S.free)bilanNote(etatJ());return}S.logged=1;try{if(S.running)finVague()}catch(e){}bilanNote(res)}
 function ficheRun(res){const tm={},sp={};for(const t of S.towers){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{df:DIF,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:LV,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver,rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
   g:[...S.towers.map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0)]),...(S.sold||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),t.x])]}}}
-/* Bilan : toutes les 3 parties, on propose au joueur d'envoyer ses 3 dernières. Copié puis fermé, il repart de zéro ; fermé sans copier, il reste
-   (jamais la progression) ; le dernier bilan reste relisible dans « Copier mes stats » s'il n'a pas été envoyé. */
+/* Bilan : seulement la dernière partie jouée, quelle que soit la page. Il est réécrit à chaque vague ; une nouvelle partie remplace la précédente. */
 const lisJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
-let bilanDu=false;
-const compte=g=>g.r!=='abandon'||g.w>=5; // un départ aussitôt relancé ne compte pas
-const bilanL=k=>lisJ(k||'egypte.hist',[]).filter(compte).slice(-3);
-function bilanVerif(g){try{if(g&&compte(g))localStorage.setItem('egypte.biln',String(lisJ('egypte.biln',0)+1))}catch(e){}bilanDu=lisJ('egypte.biln',0)>=3}
-function bilanFerme(){try{
- if(localStorage.getItem('egypte.bilcop')){const h=localStorage.getItem('egypte.hist');if(h&&h!=='[]')localStorage.setItem('egypte.hist0',h);for(const k of['hist','bilcop'])localStorage.removeItem('egypte.'+k)}
- for(const k of['biln','bilvu'])localStorage.removeItem('egypte.'+k)}catch(e){}bilanDu=false}
+const compte=g=>g.r!=='abandon'||g.w>=5;
+const BILK='orbes.bilan',nomJ=()=>{try{return localStorage.getItem('orbes.nom')||localStorage.getItem('egypte.name')||''}catch(e){return''}},nomEcrit=v=>{try{localStorage.setItem('orbes.nom',v);localStorage.setItem('egypte.name',v)}catch(e){}};
+const nomG=k=>T[k]?T[k].n.split(',')[0]:k;
+function bilanNote(res){if(!S.wave)return;try{S.bid=S.bid||Date.now();localStorage.setItem(BILK,JSON.stringify({bid:S.bid,tete:'joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes',l:detailRun(ficheRun(res),nomG).join('\n')}))}catch(e){}}
+const etatJ=()=>S.logged?'victoire, puis mode libre':'partie en cours';
+function bilanDebut(){if(S.logged&&!S.free)return;bilanNote(etatJ());try{for(const p of['egypte.','ile.','orbes2.','egypte.'])for(const k of['hist','hist0','biln','bilvu','bilcop'])localStorage.removeItem(p+k)}catch(e){}}
+function bilanJour(){if(!S.wave||S.logged&&!S.free)return;const o=lisJ(BILK,null);if(!o||o.bid===S.bid)bilanNote(etatJ())}
 async function copieTxt(ta){ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}
  if(navigator.clipboard)try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){}return ok}
-function statsText(vieux){let h=bilanL(vieux?'egypte.hist0':'');const nm=k=>T[k]?T[k].n.split(',')[0]:k;
- let pn='';try{pn=localStorage.getItem('egypte.name')||''}catch(e){}if(!vieux&&S.wave>0&&!S.logged)h.push(ficheRun('partie en cours'));
- const L=['Orbes et Gardiens · stats'+(pn?' de '+pn:'')+' · joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes · '+h.length+' parties'];
- h.reverse().forEach((g,i)=>{if(g.x&&i<4)return L.push('',...detailRun(g,nm));
-  if(i>=4){if(i===4)L.push('','Parties plus anciennes :');return L.push(g.d.slice(5)+' '+(LVN[g.n]+(g.df?' '+DIFN[g.df].toLowerCase():''))+' '+g.r+' v'+g.w+' '+g.v+' vies'+(g.x?' ('+g.x.ver+')':''))}
-  const tot=Object.values(g.dm).reduce((a,b)=>a+b,0)||1;L.push('');L.push(g.d+' · '+(LVN[g.n]+(g.df?' '+DIFN[g.df].toLowerCase():''))+' · '+g.r+' à la vague '+g.w+' · '+g.v+' vies · niv. joueur '+g.pl+(g.rec?' · '+g.rec+' boss recrutés':'')+(g.pw&&POW[g.pw]?' · pouvoir '+POW[g.pw].n+' ×'+(g.pwu||0):''));
-  L.push('  Équipe : '+(Object.entries(g.tm).map(([k,a])=>nm(k)+' ×'+a.length+' (niv. '+a.join('/')+')').join(', ')||'aucun gardien'));
-  L.push('  Dégâts : '+(Object.entries(g.dm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)+' ('+Math.round(v*100/tot)+' %)').join(', ')||'aucun'));
-  if(g.kl)L.push('  Yokai cassés : '+(Object.entries(g.kl).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+v).join(', ')||'aucun'));
-  if(g.sl&&Object.keys(g.sl).length)L.push('  Ralentissement ajouté : '+Object.entries(g.sl).map(([k,v])=>nm(k)+' '+Math.round(v)+' s de Yokai ralentis').join(', '));
-  if(g.fm&&Object.keys(g.fm).length)L.push('  Chakra produit : '+Object.entries(g.fm).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', '));
-  if(g.bz)L.push('  Tambour de Bao : '+g.bz+' dégâts en plus grâce à la cadence');
-  if(g.left!=null)L.push('  Chakra non dépensé à la fin : '+g.left);if(g.lk&&Object.keys(g.lk).length)L.push('  Vies perdues par vague : '+Object.entries(g.lk).map(([w,v])=>'v'+w+' −'+v).join(', '));if(g.ly&&Object.keys(g.ly).length)L.push('  Vies perdues par Yokai : '+Object.entries(g.ly).sort((a,b)=>b[1]-a[1]).map(([n,v])=>n+' −'+v).join(', '));
-  if(g.sp)L.push('  Chakra investi : '+(Object.entries(g.sp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>nm(k)+' '+Math.round(v)).join(', ')||'rien'))});
- return L.join('\n')}
+function statsText(){bilanJour();let o=lisJ(BILK,null);const pn=nomJ();
+ if(!o){// parties jouées avant cette version : la plus récente des trois pages, si elle est de cette page
+  const der=p=>lisJ(p+'hist',[]).filter(compte).slice(-1)[0],g=der('egypte.'),L=[['ile.','l’île ou la nouvelle Égypte'],['orbes2.','un ancien monde'],['egypte.','l’ancienne Égypte']].filter(q=>q[0]!=='egypte.').map(q=>[der(q[0]),q[1]]).filter(q=>q[0]&&(!g||q[0].d>g.d)).sort((a,b)=>a[0].d<b[0].d?1:-1);
+  if(L.length)return'Ta dernière partie ('+L[0][0].d+') a été jouée dans '+L[0][1]+'. Ouvre « Copier mes stats » là-bas.';
+  if(!g||!g.x)return'Pas encore de bilan. Joue une partie, il s’affichera ici.';o={tete:'joueur niveau '+lvlOf(PROG.xp)+' · '+PROG.orbs+' Orbes',l:detailRun(g,nomG).join('\n')}}
+ return'Orbes et Gardiens · dernière partie'+(pn?' de '+pn:'')+' · '+o.tete+'\n\n'+o.l}
 function detailRun(g,nm0){
  const x=g.x,L=[],nm=k=>nm0(k).split(/ (?:l’|et |no )/)[0],K=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+'k':String(Math.round(n)),par=(o,f)=>Object.entries(o||{}).map(f);
  const vt=x.vt||{},tv=Object.values(vt).reduce((a,b)=>a+b,0);
@@ -723,7 +713,7 @@ function detailRun(g,nm0){
  return L}
 /* Partie en cours : enregistrée entre les vagues, reprise après un rechargement */
 const RUNK=n=>'egypte.r2n'+n+(DIF===2?'':'d'+DIF);let runTxt='',runAt=0;
-const RUNF=['neuf','lib','pl','ord','res','money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt'];
+const RUNF=['bid','neuf','lib','pl','ord','res','money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt'];
 function clearRun(n){runTxt='';try{localStorage.removeItem(RUNK(n||LV))}catch(e){}}
 function saveRun(){
  if(S.running||S.over||(S.won&&!S.free)||(!S.wave&&!S.towers.length))return;
@@ -745,7 +735,7 @@ function startWave(){
  if(S.res.length&&!S.okR){S.okR=1;SON.joue('non');S.banner={txt:'Encore '+S.res.length+' à reposer ! Relance pour partir sans.',t:3.5};return}
  if(S.won&&!S.free)return;
  if(S.wave===0&&!S.pwPicked&&curPow()){S.pwPicked=1;S.pwThenStart=1;ui.place=null;S.modal='pow';return}
- saveRun();S.wave++;saveRec1();S.running=1;SON.joue('vague');(S.chk=S.chk||{})[S.wave]=Math.round(S.money);S.wt=0;S.queue=[];
+ saveRun();S.wave++;saveRec1();S.running=1;SON.joue('vague');(S.chk=S.chk||{})[S.wave]=Math.round(S.money);S.wt=0;S.queue=[];bilanDebut();
  let t=0;
  for(const[ty,n,gap]of waveDef(S.wave)){for(let i=0;i<n;i++){S.queue.push({t:ty,at:t});t+=gap}t+=1}
  warnAhead();
@@ -952,7 +942,7 @@ function update(dt){
  S.shots=S.shots.filter(p=>p.pierce>0&&p.life>0&&p.x>-20&&p.x<W+20&&p.y>-20&&p.y<H+20);
  S.enemies=S.enemies.filter(e=>!e.dead);
  if(S.running&&!S.queue.length&&!S.enemies.length&&!S.over){
-  S.running=0;majFureur();SON.joue(S.wave===NW&&!S.free?'victoire':'fin');S.money+=Math.round(CFG.bonus(S.wave)*(S.wave>NW?.5:1));addXP(20);if(S.wave===NW&&!S.free)addXP(200);
+  S.running=0;majFureur();bilanJour();SON.joue(S.wave===NW&&!S.free?'victoire':'fin');S.money+=Math.round(CFG.bonus(S.wave)*(S.wave>NW?.5:1));addXP(20);if(S.wave===NW&&!S.free)addXP(200);
   if(S.wave>=3&&S.wave<NW&&(S.asT||0)<3&&S.wave>=(S.asV||0)&&S.towers.length&&!S.towers.some(t=>t.lv>1)&&S.towers.some(t=>S.money>=upCost(t))){S.asT=(S.asT||0)+1;S.asV=S.wave+3;S.banner={txt:'Astuce : touche un gardien pour l’améliorer',t:6}}
   if(S.wave===NW&&!S.free){S.won=1;saveRec1();logRun('victoire');clearRun();if(!S.modal)S.modal='win'}
   else if(S.auto)S.autoT=1;
@@ -1917,16 +1907,16 @@ function showModal(){
   $('svL').onclick=()=>{const n=loadCode($('svI').value);if(!n){$('svM').textContent='Code invalide. Vérifie que tu l’as copié en entier.';return}$('svM').textContent='Progression chargée ✓';try{Object.assign(PROG,JSON.parse(localStorage.getItem('egypte.prog')||'{}'))}catch(e){}S.seen=loadSeen();S.recruited=loadRec();renderShop();setTimeout(()=>{S.modal=null;showModal();openMenu()},700)};
   $('mClose').onclick=()=>{S.modal=null;showModal()};
  }else if(S.modal==='stats'){
-  const nmv=(()=>{try{return localStorage.getItem('egypte.name')||''}catch(e){return''}})();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Tes 3 dernières parties, et celle en cours. Une fois copié puis fermé, ce bilan repart de zéro (pas ta progression).</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button>${lisJ('egypte.hist0',[]).length?'<button id="stV">Revoir le bilan précédent</button>':''}<button id="mClose">Fermer</button></div>`;
-  S.stAsk=0;const ta=$('stT'),ni=$('stN');ni.value=nmv;ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('egypte.name',ni.value.trim())}catch(e){}ta.value=statsText(vieux);$('stC').textContent='Copier'};let vieux=false;$('stC').onclick=async()=>{const ok=await copieTxt(ta);if(!$('stC'))return;$('stC').textContent=ok?'Copié ✓':'Copie bloquée : sélectionne le texte';try{if(ok&&!vieux&&bilanL().length)localStorage.setItem('egypte.bilcop','1')}catch(e){}};if($('stV'))$('stV').onclick=()=>{vieux=!vieux;ta.value=statsText(vieux);$('stC').textContent='Copier';$('stV').textContent=vieux?'Revenir au bilan actuel':'Revoir le bilan précédent'};$('mClose').onclick=()=>{try{if(localStorage.getItem('egypte.bilcop'))bilanFerme()}catch(e){}S.modal=null;showModal()};
+  const nmv=nomJ();b.innerHTML=`<h3>${S.stAsk?'Merci d’avoir joué !':'Mes stats'}</h3>${S.stAsk&&window.__noStore?'<p style="color:#b71c1c"><b>⚠ Ce lien ne garde pas ta progression :</b> pense à copier ton « Code de sauvegarde » (menu) avant de fermer la page.</p>':''}${S.stAsk?'<p><b>Aide à équilibrer le jeu :</b> copie tes stats ci-dessous et envoie-les à la personne qui t’a partagé le jeu (SMS, WhatsApp, mail…).</p>':'<p>Ta dernière partie, dans n’importe quel monde. Elle reste ici jusqu’au début de la suivante. Ta progression n’est jamais effacée.</p>'}<p><label>Ton prénom : <input id="stN" maxlength="24" value="" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb"></label></p><textarea id="stT" readonly style="width:100%;height:300px;font:12px/1.4 monospace;border-radius:8px;padding:8px"></textarea><div class="row"><button class="main" id="stC">Copier</button><button id="mClose">Fermer</button></div>`;
+  S.stAsk=0;const ta=$('stT'),ni=$('stN');ni.value=nmv;ta.value=statsText();ni.oninput=()=>{nomEcrit(ni.value.trim());ta.value=statsText();$('stC').textContent='Copier'};$('stC').onclick=async()=>{const ok=await copieTxt(ta);if($('stC'))$('stC').textContent=ok?'Copié ✓':'Copie bloquée : sélectionne le texte'};$('mClose').onclick=()=>{S.modal=null;showModal()};
  }else if(S.modal==='bilan'){
-   b.innerHTML=`<h3>📋 Envoie ton bilan !</h3><p>Voici tes ${bilanL().length} dernières parties. Elles aident à équilibrer le jeu.</p><p><label>Ton prénom : <input id="stN" maxlength="24" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb;max-width:150px"></label></p><textarea id="stT" readonly aria-label="Ton bilan" style="width:100%;height:84px;font:11px/1.35 monospace;border-radius:8px;padding:6px"></textarea><p id="blX" role="status">Ta progression (niveau, Orbes, mondes) n’est jamais effacée.</p><div class="row"><button class="main big" id="blC">Copier et envoyer à Maxime sur WhatsApp</button><a class="lnk main" id="blW" hidden target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mon bilan Orbes et Gardiens :\n')}">Ouvrir WhatsApp</a><button id="mClose">Plus tard</button></div>`;
-   const ta=$('stT'),ni=$('stN');try{ni.value=localStorage.getItem('egypte.name')||''}catch(e){}ta.value=statsText();ni.oninput=()=>{try{localStorage.setItem('egypte.name',ni.value.trim())}catch(e){}ta.value=statsText()};
+   b.innerHTML=`<h3>📋 Envoie ton bilan !</h3><p>Voici ta dernière partie. Elle aide à équilibrer le jeu.</p><p><label>Ton prénom : <input id="stN" maxlength="24" style="font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #bbb;max-width:150px"></label></p><textarea id="stT" readonly aria-label="Ton bilan" style="width:100%;height:84px;font:11px/1.35 monospace;border-radius:8px;padding:6px"></textarea><p id="blX" role="status">Ta progression (niveau, Orbes, mondes) n’est jamais effacée.</p><div class="row"><button class="main big" id="blC">Copier et envoyer à Maxime sur WhatsApp</button><a class="lnk main" id="blW" hidden target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mon bilan Orbes et Gardiens :\n')}">Ouvrir WhatsApp</a><button id="mClose">Plus tard</button></div>`;
+   const ta=$('stT'),ni=$('stN');ni.value=nomJ();ta.value=statsText();ni.oninput=()=>{nomEcrit(ni.value.trim());ta.value=statsText()};
    $('blC').onclick=async()=>{const ok=await copieTxt(ta);if(!$('blX'))return;
     if(!ok){$('blX').innerHTML='<b>La copie automatique est bloquée.</b> Appuie longtemps sur le texte, « Tout sélectionner », puis « Copier ».';ta.style.height='160px'}
     else $('blX').innerHTML='<b>Copié ✓</b> Ouvre WhatsApp, choisis Maxime, puis colle ton bilan dans le message.';
-    try{if(ok)localStorage.setItem('egypte.bilcop','1')}catch(e){}$('blC').textContent=ok?'Copier encore':'Réessayer';$('blC').classList.remove('main');$('blW').hidden=false;$('mClose').textContent=ok?'C’est envoyé, fermer':'Plus tard'};
-   $('mClose').onclick=()=>{bilanFerme();S.modal=null;showModal()};
+    $('blC').textContent=ok?'Copier encore':'Réessayer';$('blC').classList.remove('main');$('blW').hidden=false;$('mClose').textContent=ok?'C’est envoyé, fermer':'Plus tard'};
+   $('mClose').onclick=()=>{S.modal=S.over?'over':S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='passage'){
   const q=PLX[S.ord[S.pl+1]],nb=S.towers.length+S.res.length;b.innerHTML=`${S.neuf?`<canvas width="220" height="220"></canvas><h3>${T[S.neuf].n.split(',')[0]} rejoint tes gardiens !</h3><p>${T[S.neuf].d.replace('Boss libéré. ','')} <b>Le premier est offert</b>, les suivants coûtent ${T[S.neuf].cost} chakra.</p>`:`<h3>${S.pl?'L’escalier est libre !':'La porte s’ouvre !'}</h3>`}<p>Salle tirée au hasard : <b>${q.n}</b>.</p><p>${nb?`Tes <b>${nb} gardien${nb>1?'s':''}</b> te sui${nb>1?'vent':'t'} avec leur niveau et leur cible. Repose-les où tu veux, sans payer et sans limite de temps.`:'Tu n’as aucun gardien à reposer.'}</p><div class="row"><button class="main" id="mOk">Entrer</button></div>`;
   if(S.neuf){const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,S.neuf,52,96,24,0,1)}
@@ -1936,10 +1926,10 @@ function showModal(){
   const c=b.querySelector('canvas').getContext('2d');c.scale(2,2);drawTower(c,rk,55,58,30,0,1);
   $('mOk').onclick=()=>{S.modal=S.won&&!S.free?'win':null;showModal()};
  }else if(S.modal==='win'){
-  b.innerHTML=`<h3>La pyramide est à toi !</h3><p>Sobek est vaincu, avec ${S.lives} vies restantes. ${DIF===3?'Tu l’as libéré en difficile : il rejoindra bientôt tes héros.':'Bats-le en difficile pour le libérer : il deviendra ton héros.'}</p><div class="row"><button class="main" id="mAgain">Rejouer</button></div>`;
+  b.innerHTML=`<h3>La pyramide est à toi !</h3><p>Sobek est vaincu, avec ${S.lives} vies restantes. ${DIF===3?'Tu l’as libéré en difficile : il rejoindra bientôt tes héros.':'Bats-le en difficile pour le libérer : il deviendra ton héros.'}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button></div>`;$('mBil').onclick=()=>{S.modal='bilan';showModal()};
   $('mAgain').onclick=restart;
  }else{
-  b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Sobek est passé':'Les Yokai sont passés'}</h3><p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mHub">Retour au menu</button></div>`;$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
+  b.innerHTML=`<h3>${S.wave===NW&&!S.bossDone?'Sobek est passé':'Les Yokai sont passés'}</h3><p>Tu as tenu jusqu'à la vague ${S.wave}.${S.recruited.length?' Tes pouvoirs de boss restent débloqués pour la prochaine partie.':''}</p><div class="row"><button class="main" id="mAgain">Rejouer</button><button id="mBil">Envoyer mon bilan</button><button id="mHub">Retour au menu</button></div>`;$('mBil').onclick=()=>{S.modal='bilan';showModal()};$('mHub').onclick=()=>{restart();openMenu();if(window.__noStore)S.modal='save';showModal()};
   $('mAgain').onclick=restart;
  }
  if(S.modal==='tro'||S.modal==='best'||S.modal==='col'||S.modal==='team'||S.modal==='stats'||S.modal==='save'||S.modal==='pow'){const x=document.createElement('button');x.className='xclose';x.setAttribute('aria-label','Fermer');x.textContent='✕';x.onclick=()=>{const f=S.modal==='stats'&&$('mClose');if(f)return f.onclick();S.modal=null;showModal()};b.prepend(x)}
@@ -1992,7 +1982,6 @@ addEventListener('resize',fit);try{new ResizeObserver(fit).observe(document.quer
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(!S.paused&&!S.modal&&!ui.menu){S.rt=(S.rt||0)+dt;if(S.running)(S.vt=S.vt||{})[S.speed]=(S.vt[S.speed]||0)+dt;for(let i=0;i<S.speed;i++)update(dt)}
- if(bilanDu&&!S.modal&&!S.running&&!S.over&&!(S.won&&!S.free)){bilanDu=false;S.modal='bilan'}
  if(!S.modal&&!ui.menu&&!S.running&&!S.over&&S.wave>=finPl(S.pl))S.modal='passage';
  draw();voile();hud();showModal();
  if(ts-runAt>700){runAt=ts;saveRun()}
@@ -2046,7 +2035,7 @@ function menuProg(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.r
 function start(d){
  if(d&&d.S&&Array.isArray(d.S.towers))S=d.S;else loadRun();
  if(!Array.isArray(S.recruited))S.recruited=loadRec();if(!S.seen)S.seen=loadSeen();
- try{if(localStorage.getItem('egypte.bilcop'))bilanFerme()}catch(e){}
+
  renderSel();th1();openMenu();try{if(localStorage.getItem('egypte.go')==='1'){localStorage.removeItem('egypte.go');closeMenu()}}catch(e){}fit();requestAnimationFrame(frame);
 }
 /* ---------- Musique : morceaux en MP3 dans musique/<monde>/, chargés au premier geste ----------
