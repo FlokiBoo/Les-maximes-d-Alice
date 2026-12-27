@@ -1397,7 +1397,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;if(VOL)return[['kas'
 function loadSeen(){try{return JSON.parse(localStorage.getItem('ile.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('ile.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('ile.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');const q=dwin();for(const n in HMK)if((q[n]||[]).includes(3)&&!a.includes(HMK[n]))a.push(HMK[n]);return a}catch(e){return[]}}
 function saveRec(){if(AN)return;try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='île 27/12 n°35';
+const VER='île 27/12 n°36';
 function fresh(){return{ver:VER,reg:30,farce:farChoix(),money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();migHer();crediteOrbes();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -1427,7 +1427,7 @@ function majFureur(){finVague();const a=S.fur||0,p=(S.lk||{})[S.wave]||0,av=S.av
 const WNAME=['','L’île du grand tournoi','Le Port en feu','La Montagne enneigée','Le Volcan'];
 const LVN=['','Île du tournoi','Port','Montagne','Volcan'];LVN[7]='Égypte';WNAME[7]='Le parvis des sphinx';LVN[8]='Pôle Nord';WNAME[8]='La banquise';LVN[9]='École de sorciers';WNAME[9]='Le château de livres';LVN[10]='Grèce antique';WNAME[10]='Le temple de la frise';LVN[11]='Volcan';WNAME[11]='La porte des démons';
 function logRun(res){if(S.logged){if(S.free)bilanNote(etatJ());return}S.logged=1;try{if(S.running)finVague()}catch(e){}bilanNote(res)}
-function ficheRun(res){const tm={},sp={};for(const t of S.towers.concat(S.res||[])){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{df:DIF,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:MK,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),ft:Math.round(S.ft||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,fl:S.flN||0,fa:farce(),lk:S.lk||{},ly:S.ly||{},x:{ver:S.ver+(S.saute?', partie d’essai : vagues sautées':''),rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
+function ficheRun(res){const tm={},sp={};for(const t of S.towers.concat(S.res||[])){(tm[t.t]=tm[t.t]||[]).push(t.lv);sp[t.t]=(sp[t.t]||0)+(t.spent||0)}const d=new Date(),z=n=>String(n).padStart(2,'0');return{df:DIF,d:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()),n:MK,r:res,w:S.wave,v:S.lives,pl:lvlOf(PROG.xp),tm,dm:S.dm||{},kl:S.kl||{},sl:S.sl||{},fm:S.fm||{},bz:Math.round(S.bz||0),ft:Math.round(S.ft||0),left:Math.round(S.money),sp,rec:S.recruited.length,pw:curPow(),pwu:S.pwUsed||0,fl:S.flN||0,fa:farce(),lk:S.lk||{},ly:S.ly||{},bpv:S.bpv,x:{ver:S.ver+(S.saute?', partie d’essai : vagues sautées':''),rt:Math.round(S.rt||0),vt:S.vt,rc:S.rc,tr:Object.fromEntries(Object.entries(S.tr||{}).map(([i,a])=>[i,Object.fromEntries(Object.entries(a).map(([k,q])=>[k,q.map(Math.round)]))])),avs:S.avs,fus:S.fus,chk:S.chk,
   sal:EG&&S.pl?S.ord.slice(0,S.pl+1):undefined,g:[...S.towers.concat(S.res||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),0,t.br||'']),...(S.sold||[]).map(t=>[t.t,t.pw,t.up||[],Math.round(t.dg||0),t.x,t.br||''])]}}}
 /* Bilan : seulement la dernière partie jouée, quelle que soit la page. Il est réécrit à chaque vague ; une nouvelle partie remplace la précédente. */
 const lisJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
@@ -1456,6 +1456,7 @@ function detailRun(g,nm0){
  L.push('Part des dégâts/part du chakra posé, en % :');
  for(const i in x.tr){const a=par(x.tr[i],([k,q])=>[k,...q]),D=a.reduce((s,q)=>s+q[1],0)||1,C=a.reduce((s,q)=>s+q[2],0)||1;L.push('- v'+(i*10-9)+'-'+Math.min(i*10,g.w)+' : '+a.sort((p,q)=>q[1]-p[1]).map(q=>nm(q[0])+' '+Math.round(q[1]*100/D)+'/'+Math.round(q[2]*100/C)).join(', '))}
  L.push('Vies perdues : '+(par(g.lk,([w,v])=>'v'+w+' −'+v).join(', ')||'aucune')+(Object.keys(g.ly||{}).length?' ('+par(g.ly,([n,v])=>[n,v]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,v])=>n+' −'+v).join(', ')+')':''));
+ if(g.bpv&&g.bpv.length)L.push('Boss arrivé au refuge : '+g.bpv.map(q=>'v'+q[0]+' '+q[1]+', '+q[2]+' % de vie restante').join(' · '));
  const suite=o=>{let r='',p=-9;for(const w in o){r+=(+w===p+1?' ':(r?' · ':'')+'v'+w+': ')+o[w];p=+w}return r};
  if(x.avs)L.push('Chemin fait par le Yokai le plus avancé, en % : '+suite(x.avs));
  if(x.fus&&Object.keys(x.fus).length)L.push('Fureur : '+suite(x.fus));
@@ -1466,7 +1467,7 @@ function detailRun(g,nm0){
  return L}
 /* Partie en cours : enregistrée entre les vagues, reprise après un rechargement */
 const RUNK=n=>'ile.run'+n+(DIF===2?'':'d'+DIF);let runTxt='',runAt=0;
-const RUNF=['pl','ord','plW','okR','reg','hero','bid','farce','monV','dette','detV','detDue','invVu','vuC','offert','money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','cash','xpRun','pwcd','flcd','flN','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt','saute','soin','ft'];
+const RUNF=['pl','ord','plW','okR','reg','hero','bid','farce','monV','dette','detV','detDue','invVu','vuC','offert','money','lives','wave','id','free','won','logged','gifts','runAdd','dm','kl','sl','fm','bz','lk','ly','bpv','cash','xpRun','pwcd','flcd','flN','pwUsed','pwPicked','bossDone','speed','fur','ver','tr','avs','fus','chk','sold','rc','rt','vt','saute','soin','ft'];
 function clearRun(n){runTxt='';try{localStorage.removeItem(RUNK(n||MK))}catch(e){}}
 function saveRun(){
  if(S.running||S.over||(S.won&&!S.free)||(!S.wave&&!S.towers.length))return;
@@ -1501,7 +1502,7 @@ const GAINE=[[],['tefnout'],['tefnout','anubis','khepri'],['tefnout','anubis','k
 function gainHTML(){const n=S.gagne||[],nom=k=>k==='kairo'?'le panda':NART(k),J=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0]||'';
  const reste=gainDe(MK)[3].filter(k=>!owned(k)||(SBK.includes(k)&&!sbOwn(k))),DEUX={7:'anubis',8:'renarde',9:'belladone',10:'hestia',11:'tsuchi'}[MK],rt=EP?(reste.includes(DEUX)?'Gagne en moyen pour garder '+NART(DEUX)+(EG?' et Khépri':'')+', en difficile pour libérer aussi '+NART(HMK[MK])+'.':reste.length?'Reviens en difficile pour libérer '+NART(HMK[MK])+'.':'Tu as tout gagné dans ce monde.'):reste.includes('archer')?'Gagne en moyen pour garder Yumi et Ama, en difficile pour libérer aussi le panda.':reste.length?'Reviens en difficile pour libérer le panda.':'Tu as tout gagné sur cette île.';
  return `<div class="gain">${n.length?`<div><span>${n.map(k=>mp(k,1)).join('')}</span><p><b>${J(n.map(nom)).replace(/^l/,'L')} ${n.length>1?'sont à toi':'est à toi'}, pour toujours.</b></p></div>`:''}${(S.ouvre||[]).map(n=>'<p class="ouvre">🔓 <b>Nouveau monde ouvert : '+LVN[n]+'</b></p>').join('')}<div>${reste.length?`<span>${reste.map(k=>mp(k,0)).join('')}</span>`:''}<p>${rt}</p></div></div>`}
-function bilanHTML(){const G={};const add=(k,c,d,m,w,a)=>{const o=G[k]=G[k]||{n:0,c:0,d:0,m:0,t:0,e:0,f:0,r:0};if(T[k].buff)d=a||0;o.n++;o.c+=c;o.d+=d;o.m+=m;if((w||0)>S.wave*.7){o.t+=c;o.r++}else{o.e+=c;o.f+=d}};
+function bilanHTML(){const G={};const add=(k,c,d,m,w,a)=>{const o=G[k]=G[k]||{n:0,c:0,d:0,m:0,t:0,e:0,f:0,r:0};if(T[k].buff)d=a||0;o.n++;o.c+=c;o.d+=d;o.m+=m;if((w||0)>Math.max(S.wave-3,S.wave*.7)){o.t+=c;o.r++}else{o.e+=c;o.f+=d}};
  for(const t of S.towers.concat(S.res||[])){add(t.t,t.spent||0,t.dg||0,t.made||0,t.pw,t.aid);if(loin(t))G[t.t].l=(G[t.t].l||0)+1}for(const t of S.sold||[])add(t.t,t.sp||0,t.dg||0,t.md||0,t.pw,t.ad);
  const L=Object.entries(G).filter(([k,o])=>o.c>0);if(!L.length)return'';const F=L.filter(([k])=>!T[k].farm),R=L.filter(([k])=>T[k].farm);
  const ef=o=>o.e?o.f/o.e:o.d/o.c,D=F.reduce((a,[,o])=>a+(o.e?o.f:o.d),0),C=F.reduce((a,[,o])=>a+(o.e||o.c),0),moy=D/C||1,mx=Math.max(...F.map(([,o])=>ef(o)),.001);const tot=o=>!o.e&&ef(o)<moy*.7;F.sort((a,b)=>tot(a[1])-tot(b[1])||ef(b[1])-ef(a[1]));
@@ -1565,6 +1566,7 @@ function alerteInv(){const v=invProch();if(!v||S.invVu||S.modal)return;S.invVu=1
 function warnAhead(){}
 const FUI=(typeof window!=='undefined'&&window.__FUI!==undefined)?window.__FUI:/*FUI*/1/*FIN_FUI*/;
 function prixFuite(e){const v=leakCost(e);if(DIF===1&&!window.__FUIF||DIF===2&&window.__FUI2===0||VX||S.wave>NW||E[e.t].boss&&!E[e.t].echo||!v)return v;return Math.max(1,Math.round(v-e.hp+e.hp/Math.pow(Math.max(1,hpM(e.t)),FUI)))}
+function vieBoss(e){const d=E[e.t],L=PHASES[d.ph||d.who]||[e.t],i=L.indexOf(e.t),pv=t=>Math.ceil((E[t].hp||1)*hpM(t)),m=L.reduce((a,t)=>a+pv(t),0),v=e.hp+(i<0?[]:L.slice(i+1)).reduce((a,t)=>a+pv(t),0);return{n:d.n,v:Math.round(v),m:Math.round(m),p:Math.max(1,Math.min(100,Math.round(v*100/m)))}}
 function leakCost(e){if(E[e.t].decoy)return 0;return e.hp+(E[e.t].next||[]).reduce((s,c)=>s+RBE[c],0)}
 function oniSplit(e){e.spl=1;const c=spawnAt('onibi',Math.max(0,e.d-14),e.s);c.spl=1;const[x,y]=ep(e);S.fx.push({x,y,c:'#4fc3f7',t:0,big:22});FLT.push({x,y:y-14,txt:'×2',t:.3,plain:1})}
 function popFx(x,y,c){S.fx.push({x,y,c,t:0})}
@@ -1806,7 +1808,7 @@ function update(dt){
   if(e.ven>0){e.ven-=dt;e.vc-=dt;if(e.vc<=0){e.vc=.5;VENIN.push(e)}}
   if(e.burn>0){e.burn-=dt;if(e.burn<=0){born.push(e);if(e.burnN>1){e.burnN--;e.burn=.8}else e.burnN=0}}
   if(e.d>(S.avance||0)*LEN)S.avance=Math.min(1,e.d/LEN);
-  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:DIF===1?20:d.duo||d.tas?35:50):prixFuite(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;if(!S.lz||S.lz.w!==S.wave)S.lz={w:S.wave,n:{},t:{}};S.lz.t[d.n]=e.t;S.lz.n[d.n]=(S.lz.n[d.n]||0)+lc;S.lz.b=!!(d.boss&&!d.echo);S.lives-=lc;if(d.boss&&!d.echo&&!d.duo&&SBK.includes(d.who)&&S.lives>0&&!(S.offert||[]).includes(d.who)){(S.offert=S.offert||[]).push(d.who);(S.gifts=S.gifts||[]).push(d.who);S.pulse={k:[d.who],t:10};if(!owned(d.who)){(S.runAdd=S.runAdd||[]).push(d.who);S.banner={txt:OMBN[d.who]+' s’échappe, mais t’aide jusqu’à la fin de la partie',t:4.5}}setTimeout(renderShop,0)}if(lc>0&&S.lives>0)SON.joue('fuite')}if(S.lives<=0&&!S.over){SON.joue('defaite');S.lives=0;S.over=1;S.modal='over';logRun('défaite');clearRun()}continue}
+  if(e.d>=LEN){e.dead=1;{const lc=Math.min(S.lives,d.boss&&!d.echo?(S.wave>=NW?S.lives:DIF===1?20:d.duo||d.tas?35:50):prixFuite(e));S.lk=S.lk||{};S.lk[S.wave]=(S.lk[S.wave]||0)+lc;S.ly=S.ly||{};S.ly[d.n]=(S.ly[d.n]||0)+lc;if(!S.lz||S.lz.w!==S.wave)S.lz={w:S.wave,n:{},t:{}};S.lz.t[d.n]=e.t;S.lz.n[d.n]=(S.lz.n[d.n]||0)+lc;S.lz.b=!!(d.boss&&!d.echo);if(S.lz.b){S.lz.pv=vieBoss(e);(S.bpv=S.bpv||[]).push([S.wave,d.n,S.lz.pv.p])}S.lives-=lc;if(d.boss&&!d.echo&&!d.duo&&SBK.includes(d.who)&&S.lives>0&&!(S.offert||[]).includes(d.who)){(S.offert=S.offert||[]).push(d.who);(S.gifts=S.gifts||[]).push(d.who);S.pulse={k:[d.who],t:10};if(!owned(d.who)){(S.runAdd=S.runAdd||[]).push(d.who);S.banner={txt:OMBN[d.who]+' s’échappe, mais t’aide jusqu’à la fin de la partie',t:4.5}}setTimeout(renderShop,0)}if(lc>0&&S.lives>0)SON.joue('fuite')}if(S.lives<=0&&!S.over){SON.joue('defaite');S.lives=0;S.over=1;S.modal='over';logRun('défaite');clearRun()}continue}
   if(d.gate){e.em=(e.em??d.every)-dt;if(e.em<=0){e.em=d.every;born.push([d.emit,e.d-8])}
    if(d.emit2){e.em2=(e.em2??3)-dt;if(e.em2<=0&&S.enemies.filter(o=>!o.dead&&E[o.t].echo).length>=(S.wave>NW?8:4))e.em2=1.5;if(e.em2<=0){e.em2=d.every2;const L=vaincus();if(L.length){e.ei=(e.ei??Math.floor(Math.random()*L.length)-1)+1;born.push(['o'+d.rank+L[e.ei%L.length],e.d-8])}}}}
   if(!d.boss)continue;
@@ -4979,7 +4981,7 @@ const ouFin=()=>`<p class="oufin">${LVN[MK]} · ${DIFN[DIF]} · vague ${S.wave}$
 const bilanFin=()=>`<details class="voirb"><summary>Voir mon bilan</summary><div class="dbil">${bilanHTML()}<button id="mBil">Envoyer mon bilan</button></div></details>`;
 function finHTML(){const z=S.lz&&S.lz.w===S.wave?S.lz:null,L=z?Object.entries(z.n).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3):[],vies=L.map(([n,v])=>n+' <b>−'+v+'</b>').join(', '),pire=z&&(z.t||{})[(L[0]||[])[0]];
  if(S.free)return`<div class="fin libre"><h3>FIN DU MODE LIBRE</h3>${ouFin()}</div><p>Ta victoire et tes récompenses restent acquises.</p>`;
- return`<div class="fin perdu">${pire?`<canvas id="finC" width="192" height="168" data-t="${pire}" aria-hidden="true"></canvas>`:''}<div><h3>DÉFAITE</h3>${ouFin()}</div></div><p><b>${z&&z.b?'Le boss a atteint '+VNAME+'.':'Trop de monstres ont atteint '+VNAME+'.'}</b>${vies?'<br>Vies perdues à cette vague : '+vies+'.':''}</p>`}
+ return`<div class="fin perdu">${pire?`<canvas id="finC" width="192" height="168" data-t="${pire}" aria-hidden="true"></canvas>`:''}<div><h3>DÉFAITE</h3>${ouFin()}</div></div><p><b>${z&&z.b?'Le boss a atteint '+VNAME+'.'+(z.pv?' Il lui restait '+z.pv.p+' % de sa vie.':''):'Trop de monstres ont atteint '+VNAME+'.'}</b>${vies?'<br>Vies perdues à cette vague : '+vies+'.':''}</p>`}
 function peintFin(b){const q=b.querySelector('#finC');if(!q)return;try{const c=q.getContext('2d'),t=q.dataset.t,z=Math.min(3.1,52/E[t].r);c.scale(z,z);drawOrb(c,96/z,104/z,t,E[t].hp,0,false)}catch(e){q.remove()}}
 function xpBox(){const L=lvlOf(PROG.xp),a=lvlBase(L),z=lvlBase(L+1),pc=Math.round(100*(PROG.xp-a)/(z-a));return`<div class="xpb"><b>+${Math.round(S.xpRun||0)} XP</b> · Niveau ${L} · ${PROG.orbs} Orbe${PROG.orbs>1?'s':''}<div class="bar"><i style="width:${pc}%"></i></div></div>`}
 function showModal(){
