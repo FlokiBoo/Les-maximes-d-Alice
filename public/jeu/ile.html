@@ -1424,6 +1424,17 @@ function vaguesVo(D){const N=NVG[D],hp=(t,w)=>Math.ceil((E[t].hp||1)*FORCE(t,w))
  return V}
 const WAVES=VOL?vaguesVo(DIF):GR?vaguesGr(DIF):EC?vaguesEc(DIF):EG?vaguesEg(DIF):PO?vaguesPo(DIF):vaguesIle(DIF);
 const NW=WAVES.length;
+/* Vagues annoncées juste avant (intermédiaire et difficile), parts en points de vie de la vague, couches comprises :
+   - rapides : au moins 20 porteurs violets (vitesse 132, 2 petits chacun) et 35 % de la vague ;
+   - volants : au moins 25 volants et 33 % de la vague, dans le dernier cinquième de la partie seulement, pour que l'annonce reste rare.
+   ALERTE[w] = {r : rapides, v : volants, el : éléments à renforcer, ids : monstres visés} */
+const ALERTE={};if(DIF>1)WAVES.forEach((L,i)=>{const w=i+1,pv=t=>(E[t].hp||1)*FORCE(t,w)+(E[t].next||[]).reduce((a,c)=>a+pv(c),0);let r=0,pr=0,v=0,pf=0,tot=0;const R=[],V=[];
+ L.forEach(([t,q])=>{const p=pv(t)*q;tot+=p;if(/^(m|br)violet$/.test(t)){r+=q;pr+=p;R.push(t,E[t].next[0])}else if(E[t].fly){v+=q;pf+=p;V.push(t)}});
+ const a=r>=20&&pr>=.35*tot,b=w>.8*NW&&v>=25&&pf>=.33*tot,ids=[...new Set([...(a?R:[]),...(b?V:[])])];
+ if(a||b)ALERTE[w]={r:a?r:0,v:b?v:0,ids,el:[...new Set(ids.map(t=>BEAT[yEl(t)]).filter(Boolean))]}});
+const alerteTxt=w=>{const a=ALERTE[w],n=(a.r?'⚡ '+a.r+' monstres rapides':'')+(a.r&&a.v?' et ':'')+(a.v?(a.r?'':'🐦 ')+a.v+' volants':''),e=a.el.map(e=>({feu:'Feu',eau:'Eau',terre:'Terre',air:'Air'})[e]+' '+ELI[e]).join(', ').replace(/, ([^,]*)$/,' et $1');
+ return VT?n+(e?' : '+e:''):n.replace(/^(\S+) /,'$1 Prochaine vague : ')+(e?'. Renforce '+e:'')};
+const annonce=t=>{const a=ALERTE[S.wave+1];if(!a)return false;S.banner={txt:alerteTxt(S.wave+1),t};S.pulse={k:VIS().filter(k=>a.el.includes(TEL[k])&&a.ids.some(m=>BEAT[yEl(m)]===TEL[k]&&touche(k,m))),t:8};return true};
 function bList(W){const set=new Set();const add=k=>{const d=E[k];if(!d||set.has(k)||d.decoy||d.echo||!DESC[k])return;set.add(k);if(!d.boss)(d.next||[]).forEach(add);if(d.emit)add(d.emit);if(d.spawn)add(d.spawn);if(d.gate&&d.next)d.next.forEach(add)};W.forEach(w=>w.forEach(g=>add(g[0])));return[...set].sort((a,b)=>{const ia=BORDER0.indexOf(a),ib=BORDER0.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib)})}
 const BLV=[null,bList(WAVES),bList(WAVES2),bList(WAVES3),bList(WAVES4)];BORDER=BLV[1];
 /* Économie (provisoire) */
@@ -1434,7 +1445,7 @@ function waveDef(n){if(n<=NW)return WAVES[n-1];const k=n-NW;if(VOL)return[['kas'
 function loadSeen(){try{return JSON.parse(localStorage.getItem('ile.seen')||'[]')}catch(e){return[]}}
 function loadRec(){try{let a=JSON.parse(localStorage.getItem('ile.rec')||'[]');if(!Array.isArray(a))a=[];if(localStorage.getItem('ile.karotte')==='1'&&!a.includes('kairo'))a.push('kairo');const q=dwin();for(const n in HMK)if((q[n]||[]).includes(3)&&!a.includes(HMK[n]))a.push(HMK[n]);return a}catch(e){return[]}}
 function saveRec(){if(AN)return;try{localStorage.setItem('ile.rec',JSON.stringify(S.recruited))}catch(e){}}
-const VER='île 28/12 n°45';
+const VER='île 29/12 n°46';
 function fresh(){return{ver:VER,reg:30,farce:farChoix(),money:CFG.money,lives:CFG.lives,wave:0,running:0,auto:0,speed:1,paused:0,v2:1,towers:[],enemies:[],shots:[],fx:[],queue:[],wt:0,id:1,over:0,won:0,free:0,recruited:loadRec(),sb:loadSb(),seen:loadSeen(),bossDone:0,autoT:0,banner:null,modal:null}}
 let S=fresh();migHer();crediteOrbes();
 const ui={place:null,hover:null,sel:null,drag:null};
@@ -1564,7 +1575,7 @@ const groupes=()=>{const m=new Map();for(const t of S.res||[]){const k=cleR(t);i
 function reprend(t){for(const k of Object.keys(t))if(k[0]==='_'||['stun','stunBy','nezL','rayT','acc','ph','mx','my','ami','pro'].includes(k))delete t[k];t.cd=0;t.anim=0;t.ca=0;S.towers=S.towers.filter(q=>q!==t);S.res.push(t)}
 function suivant(k){const G=groupes(),g=k&&G.find(q=>q[0]===k)||G[0];ui.res=g?g[1][0]:null;ui.place=g?ui.res.t:null}
 function passe(){S.res=S.res||[];for(const t of S.towers.slice())if(t.tmp)S.towers=S.towers.filter(q=>q!==t);else reprend(t);S.pl=(S.pl||0)+1;S.plW=S.wave;S.okR=0;S.autoT=0;S.hb=null;S.shots=[];S.fx=[];S.statue=null;S.laveT=0;S.astre=null;TRAPS=[];CURSES=[];THROWS=[];MALS=[];VENIN.length=0;FLT=[];ui.sel=null;ui.drag=null;ui.farce=null;ui.ami=0;salle();fonduS=performance.now();
- S.banner={txt:'Nouvelle salle : '+PLE.n.replace(/^(La|Le) /,m=>m.toLowerCase()),t:3.5};suivant();renderSel();renderShop();shop.scrollLeft=shop.scrollTop=0;saveRun()}
+ S.banner={txt:'Nouvelle salle : '+PLE.n.replace(/^(La|Le) /,m=>m.toLowerCase()),t:3.5};annonce(8);suivant();renderSel();renderShop();shop.scrollLeft=shop.scrollTop=0;saveRun()}
 let fonduS=-1e9;
 function voileS(){const k=(performance.now()-fonduS)/700;if(k>1||k<0)return;ctx.fillStyle='#120b06';const h=(1-k)*(VT?W:H)/2;if(VT){ctx.fillRect(0,0,h,H);ctx.fillRect(W-h,0,h,H)}else{ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-h,W,h)}}
 function poseRes(t,x,y,auto){[x,y]=EGY.aimante(x,y,t.t);if(!valid(x,y,undefined,t.t))return 0;t.x=x;t.y=y;S.res=S.res.filter(q=>q!==t);S.towers.push(t);if(!auto){SON.joue('pose');suivant(cleR(t));renderShop()}return 1}
@@ -1972,7 +1983,7 @@ function update(dt){
   if(S.wave>=3&&S.wave<NW&&(S.asT||0)<3&&S.wave>=(S.asV||0)&&S.towers.length&&!S.towers.some(t=>t.lv>1)&&S.towers.some(t=>S.money>=upCost(t))){S.asT=(S.asT||0)+1;S.asV=S.wave+3;S.banner={txt:'Astuce : touche un gardien pour l’améliorer',t:6}}
   if(S.wave===NW&&!S.free){S.won=1;const ouA=ORDM.filter(mondeOuvert),av=sbVus();saveRec1();S.orbG=gainOrbes();S.gagne=sbVus().filter(k=>!av.includes(k));S.ouvre=ORDM.filter(n=>mondeOuvert(n)&&!ouA.includes(n));logRun('victoire');clearRun();const h=EP?HMK[MK]:HMON[LV];if(h&&DIF===3&&!AN&&(ESSAI||!S.recruited.includes(h))){if(!S.recruited.includes(h))S.recruited.push(h);saveRec();S.recruitK=h;S.gagne.push(h);S.modal='recruit';setTimeout(renderShop,0)}if(!S.modal)S.modal='win'}
   else if(changeSalle(S.wave))passe();
-  else{if(S.auto)S.autoT=1;if(changeSalle(S.wave+1)&&!S.pl)S.banner={txt:'Après la prochaine vague, tu changes de salle avec tes gardiens',t:4}}
+  else{const an=annonce(6);if(S.auto)S.autoT=an?4:1;if(changeSalle(S.wave+1)&&!S.pl)S.banner={txt:'Après la prochaine vague, tu changes de salle avec tes gardiens',t:4}}
  }
  if(S.autoT>0&&(S.autoT-=dt)<=0){S.autoT=0;if(S.auto&&tut!==2)startWave()}
 }
@@ -5304,7 +5315,7 @@ function hud(){{const v=$('inv'),w=invProch(),on=!ui.menu&&S.modal!=='inv'&&w>0;
  $('hWave').textContent=S.wave>NW?'Vague '+S.wave+' · mode libre':'Vague '+S.wave+' / '+NW+(DIF===2?'':' · '+DIFN[DIF]);
  const go=$('go');go.disabled=!!(S.running||S.over||(S.won&&!S.free));
  const aR=EG&&!S.running&&!S.okR&&(S.res||[]).length;go.classList.toggle('attend',!!aR);
- if(S.over&&ui.sel!=null){ui.sel=null;renderSel()}for(const k of['spd','pause'])$(k).disabled=!!S.over;go.textContent=S.over?'Partie terminée':S.won&&!S.free?'Partie gagnée':aR?(PH?aR+' à reposer':'Encore '+aR+(aR>1?' gardiens':' gardien')+' à reposer'):S.running?(PH?'Vague '+S.wave+(S.wave>NW?' libre':' / '+NW):'Vague en cours…'):PH?'Vague '+(S.wave+1)+' ▶':'Lancer la vague '+(S.wave+1);
+ if(S.over&&ui.sel!=null){ui.sel=null;renderSel()}for(const k of['spd','pause'])$(k).disabled=!!S.over;go.textContent=S.over?'Partie terminée':S.won&&!S.free?'Partie gagnée':aR?(PH?aR+' à reposer':'Encore '+aR+(aR>1?' gardiens':' gardien')+' à reposer'):S.running?(PH?'Vague '+S.wave+(S.wave>NW?' libre':' / '+NW):'Vague en cours…'):PH?'Vague '+(S.wave+1)+(ALERTE[S.wave+1]?' !!':' ▶'):'Lancer la vague '+(S.wave+1)+(ALERTE[S.wave+1]?' !!':'');
  $('col').textContent='Collection '+KEYS.concat(SBK).filter(owned).length+'/'+(KEYS.length+SBK.length);
  if(PH){if($('best').textContent!=='📖')$('best').textContent='📖';$('best').setAttribute('aria-label','Bestiaire')}else $('best').textContent='Bestiaire '+(S.seen||[]).filter(k=>BORDER.includes(k)).length+'/'+BORDER.length;
  $('spd').textContent='x'+S.speed;$('pause').textContent=PH?(S.paused?'▶':'❚❚'):S.paused?'Reprendre':'Pause';if(PH)$('autoL').classList.toggle('on',!!S.auto);$('auto').checked=!!S.auto;
