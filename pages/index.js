@@ -7,6 +7,7 @@ const parties = [
   { url: '/jeu/index.html', nom: 'Orbes et Gardiens', texte: 'Le jeu de défense contre les Yokai', couleur: '#2F8A3A', signe: '●' },
   { url: '/motelo/index.html', nom: 'Motelo', texte: 'Le jeu de lettres contre des bots de ton niveau', couleur: '#2F55E8', signe: 'M' },
   { url: '/carrement/index.html', nom: 'Carrément', texte: 'Le jeu de cartes à quatre défis, en équipes', couleur: '#12352F', signe: 'C' },
+  { url: '/retro-2026/index.html', nom: 'Rétro 2026', texte: 'Le bilan de l’année, Max et Kiki', couleur: '#C8482A', signe: '26' },
 ]
 
 export default function Atelier() {
@@ -14,7 +15,7 @@ export default function Atelier() {
     <>
       <Head>
         <title>L&apos;Atelier de Maxime</title>
-        <meta name="description" content="Des questions pour se découvrir et quatre jeux." />
+        <meta name="description" content="Des questions pour se découvrir et cinq jeux." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <main className="atelier">

@@ -1,0 +1,42 @@
+/* Neuf questions par thème. {autre} devient le prénom de l'autre joueur. */
+const QUESTIONS={
+bilan:[
+'Quelle version de toi as-tu laissée derrière toi en 2026 ?',
+'Quelle décision t’a coûté le plus cette année ? Tu la reprendrais ?',
+'À quel moment de 2026 as-tu eu l’impression d’être exactement à ta place ?',
+'De quoi as-tu eu peur cette année sans jamais le dire à voix haute ?',
+'Qu’est-ce que tu as fait semblant de bien vivre en 2026 ?',
+'Quand as-tu eu besoin de {autre} cette année sans oser le demander ?',
+'Qu’est-ce que {autre} a changé chez toi cette année ?',
+'Quelle fierté de 2026 n’as-tu encore racontée à personne ?',
+'Si 2026 recommençait demain, qu’est-ce que tu arrêterais dès janvier ?'],
+souvenirs:[
+'Quelle journée de 2026 revivrais-tu à l’identique, du réveil au coucher ?',
+'Raconte un moment avec {autre} cette année que {autre} a sûrement oublié.',
+'Quelle phrase entendue cette année te trotte encore dans la tête ? Qui l’a dite ?',
+'Quel a été notre plus gros fou rire de 2026 ? Rejoue la scène.',
+'Quelle odeur, quelle chanson ou quel goût te ramènera toujours à 2026 ?',
+'Ferme les yeux et pense à {autre} cette année. Quelle image vient en premier ?',
+'Quand as-tu pleuré, ou failli pleurer, cette année ? Qu’est-ce qu’il y avait derrière ?',
+'Quel moment tout à fait banal de 2026 est devenu précieux avec le recul ?',
+'Quel souvenir de 2026 effacerais-tu ? Et qu’est-ce que tu perdrais en l’effaçant ?'],
+chiffres:[
+'Combien d’endroits as-tu découverts cette année ? Dans lequel as-tu laissé un bout de toi ?',
+'Combien de fois par mois as-tu dit « ça va » alors que ça n’allait pas ?',
+'Combien de personnes sont vraiment entrées dans ta vie en 2026 ? Et combien en sont sorties ?',
+'Combien de fois as-tu failli tout plaquer ? Raconte la plus sérieuse.',
+'Sur dix choses que tu voulais faire en 2026, combien as-tu faites ? Laquelle te reste en travers ?',
+'Combien de personnes pourrais-tu appeler à 3 h du matin ? Plus ou moins qu’il y a un an ?',
+'Combien de vraies disputes avons-nous eues cette année ? Laquelle a servi à quelque chose ?',
+'Combien de premières fois as-tu vécues en 2026 ? Donne tes trois préférées.',
+'Quelle note sur 10 donnes-tu à ton année ? Qu’est-ce qui lui a manqué pour un point de plus ?'],
+chaud:[
+'Combien de fois avons-nous fait l’amour cette année ? Dites votre chiffre en même temps, à trois.',
+'À quelle nuit de 2026 repenses-tu encore ? {autre} a droit aux détails.',
+'Combien d’orgasmes en 2026, à la louche ? Et quelle part en solo ?',
+'Quel fantasme t’a traversé l’esprit cette année sans que tu oses le raconter ?',
+'Quel geste de {autre} te fait craquer à tous les coups ? Montre-le.',
+'Quel est l’endroit le plus inattendu où nous l’avons fait cette année ? Et celui qui te tente pour 2027 ?',
+'Quand as-tu eu très envie de {autre} au pire moment possible ?',
+'Qu’avons-nous essayé au lit en 2026 qu’il faut absolument refaire ? Et qu’est-ce qu’on peut oublier ?',
+'De quoi veux-tu plus au lit en 2027 ? Et de quoi un peu moins ?']};

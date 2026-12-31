@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<script src="../adresse.js"></script>
+<title>Rétro 2026</title>
+<meta name="description" content="Le bilan de l'année à deux, une question chacun son tour.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c2a78">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Rubik;src:url(../carrement/rubik.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--max:#1c2a78;--maxt:#f3f4ff;--kiki:#ff8c69;--kikit:#2b0d06}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}h1,h2,p{margin:0}
+body{margin:0;min-height:100dvh;background:var(--f,var(--max));color:var(--t,var(--maxt));font:17px/1.45 Rubik,system-ui,sans-serif;transition:background .35s;-webkit-tap-highlight-color:transparent}
+body.kiki{--f:var(--kiki);--t:var(--kikit)}
+button{font:600 17px/1.2 Rubik,system-ui,sans-serif;min-height:54px;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor;touch-action:manipulation}
+button.plein{background:var(--t,var(--maxt));color:var(--f,var(--max));box-shadow:none}
+button:active{transform:translateY(2px)}:focus-visible{outline:3px solid currentColor;outline-offset:3px}h2:focus{outline:0}
+main{max-width:500px;margin:auto;padding:16px 20px max(16px,env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+#accueil{padding-top:84px}
+h1{font-size:clamp(52px,18vw,84px);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.intro{font-size:19px;max-width:26em}
+.choix{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choix button{min-height:150px;font-size:26px;font-weight:700;border-radius:24px;box-shadow:none;background:var(--maxt);color:var(--max)}
+.choix button+button{background:var(--kiki);color:var(--kikit)}.choix small{display:block;font-size:16px;font-weight:400;margin-top:6px}
+.haut{display:flex;justify-content:space-between;align-items:center}.haut button{min-height:44px;padding:8px 0;box-shadow:none}
+.qui{font-size:clamp(44px,15vw,64px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.carte{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:8px 0}
+.carte h2{font-size:clamp(25px,7.4vw,33px);line-height:1.2;font-weight:600;text-wrap:balance}
+.note{border-top:2px solid;padding-top:14px}
+.pile{display:grid;gap:10px}.deux{display:flex;gap:10px}.deux button{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="accueil">
+ <h1>Rétro 2026</h1>
+ <p class="intro">Une question chacun son tour, pour refaire l’année avant minuit. Des souvenirs, des chiffres, des aveux, et ce qui s’est passé sous la couette.</p>
+ <button id="reprendre" class="plein" hidden>Reprendre où on en était</button>
+ <div class="choix"><button data-p="0">Max<small>commence</small></button><button data-p="1">Kiki<small>commence</small></button></div>
+</main>
+<main id="jeu" hidden></main>
+<script src="questions.js"></script>
+<script>
+const $=s=>document.querySelector(s),J=$('#jeu'),A=$('#accueil'),NOMS=['Max','Kiki'],CLE='retro2026.partie';
+const TOTAL=Object.values(QUESTIONS).flat().length;
+let S=null;try{S=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+if(S&&(!Array.isArray(S.o)||S.o.length!==TOTAL||S.o.some(([t,i])=>!QUESTIONS[t]?.[i])))S=null;
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
+const melange=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+/* Par groupes de quatre, un thème de chaque. Le premier groupe finit par la question 18+, pour se mettre en route. */
+function ordre(){const t=Object.keys(QUESTIONS),p=Object.fromEntries(t.map(k=>[k,melange(QUESTIONS[k].map((_,i)=>[k,i]))])),o=[];
+  for(let n=0;n<QUESTIONS.bilan.length;n++)o.push(...(n?melange(t):[...melange(t.filter(k=>k!=='chaud')),'chaud']).map(k=>p[k][n]));return o}
+const qui=()=>(S.p+S.n+(S.r?1:0))%2;
+function pose(p,h,actions){A.hidden=true;J.hidden=false;document.body.className=p?'kiki':'';$('[name=theme-color]').content=p?'#ff8c69':'#1c2a78';
+  J.innerHTML=h;for(const k in actions){const b=$('#'+k);if(b)b.onclick=()=>{actions[k]();garde();S.fin?fin():jeu()}}
+  $('#maison').onclick=accueil;scrollTo(0,0);J.querySelector('h2').focus({preventScroll:true})}
+function jeu(){
+  const p=qui(),moi=NOMS[p],autre=NOMS[1-p],[t,i]=S.o[S.n],q=QUESTIONS[t][i].replaceAll('{autre}',autre);
+  pose(p,`<div class="haut"><button id="maison">Accueil</button><span>${S.n+1} sur ${TOTAL}</span></div>
+   <div class="carte"><p class="qui">${moi}</p><h2 tabindex="-1">${q}</h2>${t==='chiffres'&&!S.r?`<p class="note">${autre} donne son pronostic avant ta réponse.</p>`:''}</div>
+   <div class="pile"><button id="suite" class="plein">Question suivante</button>
+   ${S.r?'':`<button id="retour">Même question pour ${autre}</button>`}
+   <div class="deux"><button id="avant" ${S.n||S.r?'':'hidden'}>Précédente</button><button id="change" ${S.r||S.n>=TOTAL-1?'hidden':''}>Plus tard</button></div>
+   <button id="finir" style="box-shadow:none">Terminer la soirée questions</button></div>`,{
+    suite(){S.r=false;if(S.n<TOTAL-1)S.n++;else S.fin=true},
+    retour(){S.r=true},
+    avant(){if(S.r)S.r=false;else S.n--},
+    change(){S.o.push(...S.o.splice(S.n,1))},
+    finir(){S.fin=true}})}
+function fin(){
+  pose(0,`<div class="haut"><button id="maison">Accueil</button></div>
+   <div class="carte"><h2 tabindex="-1">Pour finir, chacun son tour, les yeux dans les yeux</h2>
+   <p class="note">Résume ton 2026 en un seul mot.</p><p class="note">Dis merci à l’autre pour une chose précise de cette année.</p><p class="note">Fais une promesse pour 2027. Une seule, mais tenable.</p></div>
+   <div class="pile"><button id="encore" class="plein">Revenir aux questions</button></div>`,{encore(){S.fin=false}})}
+function accueil(){J.hidden=true;A.hidden=false;document.body.className='';$('#reprendre').hidden=!S;scrollTo(0,0)}
+$('#reprendre').onclick=()=>S.fin?fin():jeu();
+$('.choix').onclick=e=>{const b=e.target.closest('button');if(b){S={o:ordre(),n:0,p:+b.dataset.p,r:false,fin:false};garde();jeu()}};
+accueil();
+</script>
+<script src="../menu.js" defer></script>
+</body></html>
