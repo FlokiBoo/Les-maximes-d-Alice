@@ -134,10 +134,10 @@ function question(){
 function melange(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function surprises(){
   const n=S.eq.length,[np,ne]={5:[2,1],8:[3,2],12:[5,3]}[S.max]||[2,1],nb=Math.max(np,n);
-  for(let essai=0;essai<400;essai++){
+  for(let essai=0;essai<6000;essai++){
     const qui=melange(S.eq.map((_,i)=>i)),q2=melange(S.eq.map((_,i)=>i)),l=[],t=()=>2+Math.floor(Math.random()*(S.max-1));
     for(let k=0;k<nb;k++)l.push([t(),qui[k%n],'p']);for(let k=0;k<ne;k++)l.push([t(),q2[k%n],'e']);
-    const x=l.map(a=>a[0]*n+a[1]).sort((a,b)=>a-b),ecart=essai<300?2:1;
+    const x=l.map(a=>a[0]*n+a[1]).sort((a,b)=>a-b),ecart=essai<4000?2:1;
     if(x.every((v,i)=>!i||v-x[i-1]>=ecart)){S.pops=l.map(a=>a.join(':'));return}}
   S.pops=[]}
 const duel=()=>(S.hot?PREFERES18:PREFERES)[S.d];
