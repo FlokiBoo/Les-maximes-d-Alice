@@ -38,7 +38,8 @@ details summary::before{content:'+';width:26px;font-size:24px}details[open] summ
 .theme{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--creme);color:var(--ink);border-radius:20px;padding:14px 20px;font-size:25px;line-height:1.05;font-weight:800;text-align:center;max-width:82%;width:max-content;box-shadow:0 0 0 8px var(--fond);pointer-events:none}
 @media(max-width:360px){.carte{aspect-ratio:1/1.3}.carte button{padding:14px;border-radius:24px;font-size:18px}.theme{font-size:20px;padding:12px 14px}}
 @keyframes pose{from{transform:rotate(-5deg) translateY(30px);opacity:0}}
-.qui{background:var(--qui)!important}.mot{background:var(--mot)!important}.ind{background:var(--ind)!important}.liste{background:var(--liste)!important}.eclair{background:var(--creme)!important}
+.qui{background:var(--qui)!important}.mot{background:var(--mot)!important}.ind{background:var(--ind)!important}.liste{background:var(--liste)!important}.eclair{background:var(--creme)!important}.pref{background:#ff9ecb!important}
+.choix2{display:grid;gap:12px;flex:1}.choix2 button{background:#ff9ecb;font-size:25px;line-height:1.15;border-radius:28px;padding:20px;text-wrap:balance;min-height:130px}.choix2 button:nth-of-type(2){background:#8fd8ff}.choix2 span{text-align:center;font-weight:700}
 .lien{display:block;background:var(--fond2);color:var(--creme);text-decoration:none;border-radius:14px;padding:14px 16px}.lien b{display:block;font-size:18px}
 .boite{border-radius:28px;padding:24px 20px;color:var(--ink);display:grid;gap:14px;align-content:center;text-align:center;flex:1;min-height:250px}
 .gros{font-size:clamp(34px,11vw,48px);line-height:1.03;font-weight:800;letter-spacing:-.02em;overflow-wrap:break-word;text-wrap:balance}
@@ -51,22 +52,26 @@ details summary::before{content:'+';width:26px;font-size:24px}details[open] summ
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="accueil">
- <div><h1>Carrément</h1><p class="doux" style="margin-top:10px;font-size:19px">Une carte, un thème, quatre défis. Choisis ton coin.</p></div>
+ <div><h1>Carrément</h1><p class="doux" style="margin-top:10px;font-size:19px">Une carte, un thème, quatre défis. Et des surprises quand tu t’y attends le moins.</p></div>
  <button id="reprendre" class="mot" hidden>Reprendre la partie</button>
  <section><p class="titre">Comment vous jouez</p><div class="duree" id="mode" style="grid-template-columns:1fr 1fr"></div></section>
  <section><p class="titre" id="tqui"></p><div class="eq" id="equipes"></div><button class="nu" id="plus" style="width:100%;margin-top:8px"></button><p class="doux" id="astuce" style="font-size:15px;margin-top:8px"></p></section>
  <section><p class="titre">La durée</p><div class="duree" id="duree"></div></section>
+ <section><p class="titre">La difficulté</p><div class="duree" id="niveau"></div><p class="doux" id="nivtxt" style="font-size:15px;margin-top:8px"></p></section>
+ <button id="adulte" class="nu" aria-pressed="false"></button>
  <button id="go" class="mot">Commencer la partie</button>
  <a class="lien" href="plateau/index.html"><b>Mode parcours</b><span class="doux">Chacun pour soi : 5 secondes par question, un plateau et des cases danger.</span></a>
  <details><summary>Les règles</summary><div class="pile">
   <p><b>Chacun pour soi.</b> À ton tour, l’adversaire tient le téléphone et te fait jouer. Aux mots interdits, si tu trouves, il gagne aussi 1 point pour t’avoir bien aidé.</p>
   <p>À ton tour, tu découvres (ou ton équipe découvre) le thème, puis tu choisis un des quatre défis.</p>
   <ul class="regles">
-   <li><i class="qui"></i><span><b>Qui suis-je ?</b> Tout le monde voit le mot, sauf la personne qui devine. Elle demande « Je suis un animal ? », on lui répond seulement oui ou non. La réponse peut être une personne, un personnage, un animal ou un objet. 2 minutes, 3 propositions, 3 points.</span></li>
-   <li><i class="mot"></i><span><b>Mots interdits.</b> Fais deviner un mot sans dire les cinq mots interdits, ni un mot de la même famille, et en respectant la contrainte tirée au sort. Ni gestes, ni mime, ni traduction. 45 secondes, 3 points.</span></li>
+   <li><i class="qui"></i><span><b>Qui suis-je ?</b> Tout le monde voit le mot, sauf la personne qui devine. Elle demande « Je suis un animal ? », on lui répond seulement oui ou non. La réponse peut être une personne, un personnage, un animal ou un objet. 3 points.</span></li>
+   <li><i class="mot"></i><span><b>Mots interdits.</b> Fais deviner un mot sans dire les cinq mots interdits, ni un mot de la même famille, et en respectant la contrainte tirée au sort. Ni gestes, ni mime, ni traduction. 3 points.</span></li>
    <li><i class="ind"></i><span><b>Trois indices.</b> Une réponse par indice : 3 points au premier, 2 au deuxième, 1 au troisième. Si ton équipe échoue, les autres peuvent voler 1 point.</span></li>
    <li><i class="liste"></i><span><b>La liste.</b> Chaque équipe cite un mot du thème à tour de rôle. Qui se répète, se trompe ou sèche est éliminé. La dernière en jeu gagne 3 points.</span></li></ul>
-  <p><b>Carte éclair, toutes les trois manches.</b> Un joueur donne trois réponses en 5 secondes, pour 2 points. Raté ? L’équipe suivante tente la même question, sans reprendre les réponses déjà dites. Si personne n’y arrive, les 2 points sont pour l’équipe dont c’est le tour.</p>
+  <p><b>Tu préfères ?</b> Surgit au hasard et le chrono part tout seul : 10 secondes pour choisir en secret. 1 point pour avoir choisi à temps, 1 point pour l’adversaire s’il devine ton choix.</p>
+  <p><b>La difficulté</b> change les temps, le nombre de propositions et les questions. En Extrême, à la liste, il faut répéter tous les mots déjà dits avant d’ajouter le sien.</p>
+  <p><b>Carte éclair, toutes les trois manches.</b> Un joueur donne trois réponses en 5 secondes (quatre en Extrême), pour 2 points. Raté ? L’équipe suivante tente la même question, sans reprendre les réponses déjà dites. Si personne n’y arrive, les 2 points sont pour l’équipe dont c’est le tour.</p>
   <p><b>Passe (1 par équipe).</b> Sur une carte éclair, l’équipe suivante répond à ta place. Tu gagnes 2 points quoi qu’il arrive, et elle aussi si elle réussit.</p>
   <p><b>Change (1 par équipe).</b> Remplace une carte qui ne te plaît pas.</p>
   <p><b>Le carré.</b> Réussis les quatre défis différents pour remplir ton carré et gagner 4 points de plus. Un nouveau carré recommence ensuite.</p></div></details>
@@ -75,11 +80,16 @@ details summary::before{content:'+';width:26px;font-size:24px}details[open] summ
 <main id="jeu" hidden></main>
 <script src="cartes.js"></script>
 <script src="plateau/questions.js"></script>
+<script src="surprises.js"></script>
 <script>
 const $=s=>document.querySelector(s),J=$('#jeu'),CLE='carrement.',ech=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(CLE+k))??d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
 const DEFIS={qui:['Qui suis‑je ?','Trouve qui tu es, par oui ou non'],mot:['Mots interdits','Fais deviner sans les dire'],ind:['Trois indices','Moins il en faut, mieux c’est'],liste:['La liste','Citez-en plus que les autres']},TYPES=Object.keys(DEFIS);
-let solo=lire('solo',true),noms=lire('noms',['Joueur 1','Joueur 2']),tours=lire('tours',8),S=lire('partie',null),minuteur,finT,dureeT,verrou;
+const NIV=[
+  {n:'Normal',qui:120,prop:3,mot:45,ct:false,ind:0,lis:8,cite:3,t:'Du temps, et pas de contrainte aux mots interdits.'},
+  {n:'Difficile',qui:90,prop:2,mot:45,ct:true,ind:15,lis:5,cite:3,t:'Moins de temps, une contrainte aux mots interdits, des questions éclair plus dures.'},
+  {n:'Extrême',qui:60,prop:1,mot:30,ct:true,ind:10,lis:6,cite:4,chaine:true,t:'Une seule proposition, quatre réponses en 5 secondes, et une liste à retenir par cœur.'}];
+let adulte=false,niveau=lire('niveau',1),solo=lire('solo',true),noms=lire('noms',['Joueur 1','Joueur 2']),tours=lire('tours',8),S=lire('partie',null),minuteur,finT,dureeT,verrou;
 
 /* accueil */
 function equipes(){
@@ -93,15 +103,19 @@ function equipes(){
   $('#astuce').textContent=solo?'L’adversaire tient le téléphone et te fait jouer. Tu marques tes propres points.':noms.length>1?'Au moins 2 joueurs par équipe. Pour jouer tous ensemble, garde une seule équipe.':'Une seule équipe : vous jouez tous ensemble pour battre votre record. Idéal à 2 ou 3.';
 }
 function duree(){$('#duree').innerHTML=[[5,'Courte'],[8,'Normale'],[12,'Longue']].map(([n,t])=>`<button aria-pressed="${n===tours}" data-n="${n}">${t}<small>${n} cartes ${solo?'chacun':'par équipe'}</small></button>`).join('')}
+function majeurs(){const b=$('#adulte');b.setAttribute('aria-pressed',adulte);b.textContent=adulte?'Questions 18+ activées':'Ajouter les questions 18+';b.style.cssText=adulte?'background:#ff9ecb;color:#1b1530;box-shadow:none':''}
+$('#adulte').onclick=()=>{adulte=!adulte&&confirm('Questions coquines, pour adultes seulement. Tous les joueurs ont plus de 18 ans ?');majeurs()};
+function niveaux(){$('#niveau').innerHTML=NIV.map((x,i)=>`<button aria-pressed="${i===niveau}" data-n="${i}">${x.n}</button>`).join('');$('#nivtxt').textContent=NIV[niveau].t}
+$('#niveau').onclick=e=>{const b=e.target.closest('button');if(b){niveau=+b.dataset.n;niveaux()}};
 $('#duree').onclick=e=>{const b=e.target.closest('button');if(b){tours=+b.dataset.n;duree()}};
 const nom=()=>solo?'Joueur ':'Équipe ';
 $('#plus').onclick=()=>{let k=1;while(noms.includes(nom()+k))k++;noms.push(nom()+k);equipes()};
 $('#mode').onclick=e=>{const b=e.target.closest('button');if(b){solo=b.dataset.v==='true';equipes();duree()}};
-$('#reprendre').onclick=()=>{if(S.ph==='cinq')S.ph='eclair';else if(!['fin','score','flash','eclair'].includes(S.ph))S.ph='choix';jeu()};
+$('#reprendre').onclick=()=>{if(S.ph==='cinq')S.ph='eclair';else if(!['fin','score','flash','eclair','pref','devine'].includes(S.ph))S.ph='choix';jeu()};
 $('#go').onclick=()=>{
-  noms=noms.map((n,i)=>n.trim()||nom()+(i+1));ecrire('noms',noms);ecrire('tours',tours);ecrire('solo',solo);
-  S={eq:noms.map(n=>({n,p:0,c:[],k:0,passe:1,change:1})),la:0,tour:1,max:tours,solo};nouvelle()};
-function accueil(){stop();J.hidden=true;$('#accueil').hidden=false;$('#reprendre').hidden=!S||S.ph==='fin';equipes();duree();scrollTo(0,0)}
+  noms=noms.map((n,i)=>n.trim()||nom()+(i+1));ecrire('noms',noms);ecrire('tours',tours);ecrire('solo',solo);ecrire('niveau',niveau);
+  S={eq:noms.map(n=>({n,p:0,c:[],k:0,passe:1,change:1})),la:0,tour:1,max:tours,solo,niv:niveau,hot:adulte};surprises();nouvelle()};
+function accueil(){stop();J.hidden=true;$('#accueil').hidden=false;$('#reprendre').hidden=!S||S.ph==='fin';equipes();duree();niveaux();majeurs();scrollTo(0,0)}
 
 /* pioche : toutes les cartes passent avant qu'une seule revienne, même d'une partie à l'autre */
 function pioche(){
@@ -111,10 +125,22 @@ function pioche(){
 
 /* cartes éclair : une manche sur trois ; les questions sont partagées avec le mode parcours, celles des joueurs comprises */
 function question(){
-  let l=(k)=>{try{return JSON.parse(localStorage.getItem('troiscoup.'+k))||[]}catch(e){return[]}},tout=[...QUESTIONS,...l('miennes')],p=l('pioche').filter(q=>tout.includes(q));
+  if(S.hot&&Math.random()<.5){let p=lire('cite18',[]).filter(q=>CITE18.includes(q));if(!p.length)p=melange([...CITE18]);S.q=p.pop();return ecrire('cite18',p)}
+  let l=(k)=>{try{return JSON.parse(localStorage.getItem('troiscoup.'+k))||[]}catch(e){return[]}},dur=(S.niv??1)>0,cle=dur?'dures':'pioche',tout=dur?[...DURES,...l('miennes')]:[...QUESTIONS,...l('miennes')],p=l(cle).filter(q=>tout.includes(q));
   if(!p.length){p=tout;for(let i=p.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}
-  S.q=p.pop();try{localStorage.setItem('troiscoup.pioche',JSON.stringify(p))}catch(e){}}
-function nouvelle(){if(S.tour%3===0){question();S.type='eclair';S.qui=S.la;S.passe=S.vol=false;va('flash')}else{pioche();va('choix')}}
+  S.q=p.pop();try{localStorage.setItem('troiscoup.'+cle,JSON.stringify(p))}catch(e){}}
+/* « Tu préfères » : 2 fois en 5 cartes, 3 en 8, 5 en 12, jamais au premier tour ni sur une manche éclair ; un joueur puis un autre */
+function melange(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function surprises(){
+  const n=S.eq.length,m=[];for(let i=2;i<=S.max;i++)if(i%3)m.push(i);melange(m);
+  const qui=melange(S.eq.map((_,i)=>i)),nb=Math.max({5:2,8:3,12:5}[S.max]||2,n);
+  S.pops=Array.from({length:nb},(_,k)=>m[k%m.length]+':'+qui[k%n])}
+const duel=()=>(S.hot?PREFERES18:PREFERES)[S.d];
+function dilemme(){const T=S.hot?PREFERES18:PREFERES,k=S.hot?'preferes18':'preferes';let p=lire(k,[]).filter(i=>T[i]);if(!p.length)p=melange(T.map((_,i)=>i));S.d=p.pop();ecrire(k,p);S.type='pref';S.v=null}
+function nouvelle(){
+  const k=(S.pops||[]).indexOf(S.tour+':'+S.la);
+  if(k>=0){S.pops.splice(k,1);dilemme();return va('pref')}
+if(S.tour%3===0){question();S.type='eclair';S.qui=S.la;S.passe=S.vol=false;va('flash')}else{pioche();va('choix')}}
 function juge(ok){
   const x=S.eq[S.qui],t=S.eq[S.la],fin=m=>{S.bilan=[m];S.bonus='';va('score')};
   if(ok){x.p+=2;if(S.passe){t.p+=2;return fini()}return fin(`${x.n} gagne 2 points.`)}
@@ -127,7 +153,7 @@ function juge(ok){
 
 /* chrono : à zéro il sonne, mais ce sont les joueurs qui tranchent */
 function bip(){try{const a=bip.a||=new AudioContext();[0,.18,.36].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=t>.3?440:660;g.gain.setValueAtTime(.18,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.16);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.17)})}catch(e){}navigator.vibrate?.([150,80,150])}
-function chrono(s){clearInterval(minuteur);dureeT=s*1000;finT=Date.now()+dureeT;const v=()=>{const r=Math.max(0,finT-Date.now()),z=$('#chrono');if(!z)return stop();z.querySelector('i').style.transform=`scaleX(${r/dureeT})`;z.querySelector('.reste').textContent=r?Math.ceil(r/1000)+' s':'Temps écoulé';z.classList.toggle('fini',!r);if(!r){clearInterval(minuteur);bip()}};minuteur=setInterval(v,200);v()}
+function chrono(s,apres){clearInterval(minuteur);dureeT=s*1000;finT=Date.now()+dureeT;const v=()=>{const r=Math.max(0,finT-Date.now()),z=$('#chrono');if(!z)return stop();z.querySelector('i').style.transform=`scaleX(${r/dureeT})`;z.querySelector('.reste').textContent=r?Math.ceil(r/1000)+' s':'Temps écoulé';z.classList.toggle('fini',!r);if(!r){clearInterval(minuteur);bip();apres?.()}};minuteur=setInterval(v,200);v()}
 function stop(){clearInterval(minuteur)}
 const barre='<div id="chrono" class="pile" style="gap:6px"><div class="temps"><i></i></div><div class="reste"></div></div>';
 const carre=e=>`<span class="carre" role="img" aria-label="${e.c.length} défis sur 4 dans le carré">${TYPES.map(t=>`<i${e.c.includes(t)?` class="${t}"`:''}></i>`).join('')}</span>`;
@@ -140,6 +166,7 @@ function gagne(i,p,type,plus=''){
 function rate(){S.bilan=['Raté, pas de point.'];S.bonus='';va('score')}
 function va(ph){S.ph=ph;jeu()}
 function suivant(){
+  if(S.type==='pref')return nouvelle();
   S.la++;if(S.la>=S.eq.length){S.la=0;S.tour++}
   if(S.tour>S.max)return va('fin');
   nouvelle()}
@@ -151,48 +178,55 @@ function pose(h,actions){J.innerHTML=`<div class="haut"><span>${S.ph==='fin'?'Pa
 const tableau=(la)=>`<div class="score">${S.eq.map((e,i)=>({e,i})).sort((a,b)=>b.e.p-a.e.p).map(({e,i})=>`<div${i===la?' class="la"':''}>${carre(e)}<span>${ech(e.n)}</span><b>${e.p}</b></div>`).join('')}</div>`;
 function jeu(){
   stop();$('#accueil').hidden=true;J.hidden=false;ecrire('partie',S);
-  const c=CARTES[S.carte]||{},e=S.eq[S.la],seul=S.eq.length===1,t=S.type,ks=S.solo,N=ech(e.n),ia=(S.la+1)%S.eq.length,A=ech(S.eq[ia].n);
+  const niv=NIV[S.niv??1],c=CARTES[S.carte]||{},e=S.eq[S.la],seul=S.eq.length===1,t=S.type,ks=S.solo,N=ech(e.n),ia=(S.la+1)%S.eq.length,A=ech(S.eq[ia].n);
   if(S.ph==='choix'){
     pose(`<h2>${ech(e.n)}, choisis ton défi</h2><div class="carte">${TYPES.map(x=>`<button id="${x}" class="${x}">${DEFIS[x][0]}<small>${e.c.includes(x)?'Déjà dans ton carré':x==='liste'&&seul?'Un maximum en 40 secondes':DEFIS[x][1]}</small></button>`).join('')}<div class="theme">${c.t}</div></div><div class="haut">${carre(e)}<span style="flex:1">${e.c.length?`Plus que ${4-e.c.length} pour finir ton carré`:'Réussis les quatre défis pour 4 points de plus'}</span></div>${e.change?'<button class="nu" id="ch">Change de carte (1 par partie)</button>':''}<div class="bas">${seul?'':tableau(S.la)}</div>`,
       {ch:()=>{e.change--;pioche();jeu()},...Object.fromEntries(TYPES.map(x=>[x,()=>{S.type=x;va('cache')}]))});
   }else if(S.ph==='cache'){
     const txt={
-      qui:['Une personne devine qui elle est',[`${seul?'Choisissez':N+' choisit'} <b>une personne qui devine</b>. Elle ne regarde plus l’écran.`,'Quelqu’un d’autre prend le téléphone et <b>montre le mot à tous les autres</b> : une personne, un personnage, un animal ou un objet.','Celle qui devine pose des questions : <b>« Je suis un animal ? » « Je suis célèbre ? »</b>','Les autres répondent seulement <b>oui ou non</b>. Elle a 2 minutes et <b>3 propositions</b> pour trouver.']],
-      mot:['Fais deviner un mot',[`${seul?'Une':`Chez ${N}, une`} personne prend le téléphone et <b>cache l’écran à son équipe</b>.`,'Elle voit un mot et le <b>décrit avec des phrases</b> pour le faire deviner.','<b>Cinq mots sont interdits</b>, plus ceux de la même famille. Et il y a <b>une contrainte</b> à respecter. Une faute, c’est raté.','Son équipe a 45 secondes pour trouver.']],
-      ind:['Trouvez grâce aux indices',[`${seul?'Une personne':'Un <b>adversaire</b>'} prend le téléphone et cache l’écran : la réponse est écrite dessus.`,'Il lit <b>un indice à la fois</b>, à voix haute.',`${seul?'Les autres donnent':N+' donne'} <b>une seule réponse par indice</b>.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
-      liste:seul?['Citez un maximum de mots',['Un sujet va s’afficher, par exemple « fruits ».','Dites <b>tous les mots qui vont avec</b> : pomme, poire, kiwi…','Une personne appuie sur le bouton à chaque bon mot.','Vous avez 40 secondes.']]:['Toutes les équipes jouent',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis l’équipe suivante : « poire ». Et ainsi de suite.`,'Un mot faux, déjà dit, ou plus de 8 secondes : l’équipe est <b>éliminée</b>.','La dernière équipe en jeu gagne 3 points.']]}[t];
+      qui:['Une personne devine qui elle est',[`${seul?'Choisissez':N+' choisit'} <b>une personne qui devine</b>. Elle ne regarde plus l’écran.`,'Quelqu’un d’autre prend le téléphone et <b>montre le mot à tous les autres</b> : une personne, un personnage, un animal ou un objet.','Celle qui devine pose des questions : <b>« Je suis un animal ? » « Je suis célèbre ? »</b>',`Les autres répondent seulement <b>oui ou non</b>. Elle a ${niv.qui} secondes et <b>${niv.prop>1?niv.prop+' propositions':'une seule proposition'}</b> pour trouver.`]],
+      mot:['Fais deviner un mot',[`${seul?'Une':`Chez ${N}, une`} personne prend le téléphone et <b>cache l’écran à son équipe</b>.`,'Elle voit un mot et le <b>décrit avec des phrases</b> pour le faire deviner.',`<b>Cinq mots sont interdits</b>, plus ceux de la même famille.${niv.ct?' Et il y a <b>une contrainte</b> à respecter.':''} Une faute, c’est raté.`,`Son équipe a ${niv.mot} secondes pour trouver.`]],
+      ind:['Trouvez grâce aux indices',[`${seul?'Une personne':'Un <b>adversaire</b>'} prend le téléphone et cache l’écran : la réponse est écrite dessus.`,'Il lit <b>un indice à la fois</b>, à voix haute.',`${seul?'Les autres donnent':N+' donne'} <b>une seule réponse par indice</b>${niv.ind?`, en ${niv.ind} secondes`:''}.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
+      liste:seul?['Citez un maximum de mots',['Un sujet va s’afficher, par exemple « fruits ».','Dites <b>tous les mots qui vont avec</b> : pomme, poire, kiwi…','Une personne appuie sur le bouton à chaque bon mot.','Vous avez 40 secondes.']]:['Toutes les équipes jouent',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis l’équipe suivante : « poire ». Et ainsi de suite.${niv.chaine?' <b>Mais il faut d’abord répéter tous les mots déjà dits, dans l’ordre.</b>':''}`,`Un mot faux, déjà dit, ${niv.chaine?'un oubli dans la chaîne':`plus de ${niv.lis} secondes`} : l’équipe est <b>éliminée</b>.`,'La dernière équipe en jeu gagne 3 points.']]}[t];
     if(ks){const x={
-      qui:['Devine qui tu es',[`<b>${A}</b> prend le téléphone. <b>${N} ne regarde plus l’écran.</b>`,`${A} voit ce que ${N} est : <b>une personne, un personnage, un animal ou un objet</b>.`,`${N} pose des questions : <b>« Je suis un animal ? »</b>`,`${A} répond seulement <b>oui ou non</b>. ${N} a 2 minutes et <b>3 propositions</b> pour trouver.`]],
-      mot:['Devine le mot',[`<b>${A}</b> prend le téléphone et le cache à ${N}.`,`${A} <b>décrit le mot avec des phrases</b> pour que ${N} le trouve.`,'<b>Cinq mots sont interdits</b>, plus ceux de la même famille. Et il y a <b>une contrainte</b> à respecter. Une faute, c’est raté.',`Trouvé en 45 secondes : 3 points pour ${N}, et 1 pour ${A} qui a bien aidé.`]],
-      ind:['Trouve grâce aux indices',[`<b>${A}</b> prend le téléphone et le cache : la réponse est écrite dessus.`,`${A} lit <b>un indice à la fois</b>, à voix haute.`,`${N} donne <b>une seule réponse par indice</b>.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
-      liste:['Chacun son tour',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis ${A} : « poire ». Et ainsi de suite.`,'Un mot faux, déjà dit, ou plus de 8 secondes : <b>éliminé</b>.','Le dernier en jeu gagne 3 points.']]}[t];txt[0]=x[0];txt[1]=x[1]}
+      qui:['Devine qui tu es',[`<b>${A}</b> prend le téléphone. <b>${N} ne regarde plus l’écran.</b>`,`${A} voit ce que ${N} est : <b>une personne, un personnage, un animal ou un objet</b>.`,`${N} pose des questions : <b>« Je suis un animal ? »</b>`,`${A} répond seulement <b>oui ou non</b>. ${N} a ${niv.qui} secondes et <b>${niv.prop>1?niv.prop+' propositions':'une seule proposition'}</b> pour trouver.`]],
+      mot:['Devine le mot',[`<b>${A}</b> prend le téléphone et le cache à ${N}.`,`${A} <b>décrit le mot avec des phrases</b> pour que ${N} le trouve.`,`<b>Cinq mots sont interdits</b>, plus ceux de la même famille.${niv.ct?' Et il y a <b>une contrainte</b> à respecter.':''} Une faute, c’est raté.`,`Trouvé en ${niv.mot} secondes : 3 points pour ${N}, et 1 pour ${A} qui a bien aidé.`]],
+      ind:['Trouve grâce aux indices',[`<b>${A}</b> prend le téléphone et le cache : la réponse est écrite dessus.`,`${A} lit <b>un indice à la fois</b>, à voix haute.`,`${N} donne <b>une seule réponse par indice</b>${niv.ind?`, en ${niv.ind} secondes`:''}.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
+      liste:['Chacun son tour',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis ${A} : « poire ». Et ainsi de suite.${niv.chaine?' <b>Mais il faut d’abord répéter tous les mots déjà dits, dans l’ordre.</b>':''}`,`Un mot faux, déjà dit, ${niv.chaine?'un oubli dans la chaîne':`plus de ${niv.lis} secondes`} : <b>éliminé</b>.`,'Le dernier en jeu gagne 3 points.']]}[t];txt[0]=x[0];txt[1]=x[1]}
     if(t==='ind'&&seul)txt[1][1]='Elle lit <b>un indice à la fois</b>, à voix haute.';
-    pose(`<div class="boite ${t}" style="text-align:left"><p style="font-weight:600">${DEFIS[t][0]} · ${c.t}</p><h2>${txt[0]}</h2><ol class="etapes">${txt[1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div><div class="pile bas"><button id="ok">${ks&&t!=='liste'?`Je suis ${A}, voir ${t==='ind'?'l’indice':'le mot'}`:{qui:'Je tiens le téléphone, montrer le mot',mot:'Je fais deviner, voir le mot',ind:'Je lis les indices, voir le premier',liste:'Voir le sujet'}[t]}</button><button class="nu" id="non">Changer de défi</button></div>`,{non:()=>va('choix'),ok:()=>{S.n=0;S.ct=Math.floor(Math.random()*CONTRAINTES.length);S.vifs=S.eq.map((_,i)=>i);S.main=S.la;try{(bip.a||=new AudioContext()).resume()}catch(e){}va('defi')}});
+    pose(`<div class="boite ${t}" style="text-align:left"><p style="font-weight:600">${DEFIS[t][0]} · ${c.t}</p><h2>${txt[0]}</h2><ol class="etapes">${txt[1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div><div class="pile bas"><button id="ok">${ks&&t!=='liste'?`Je suis ${A}, voir ${t==='ind'?'l’indice':'le mot'}`:{qui:'Je tiens le téléphone, montrer le mot',mot:'Je fais deviner, voir le mot',ind:'Je lis les indices, voir le premier',liste:'Voir le sujet'}[t]}</button><button class="nu" id="non">Changer de défi</button></div>`,{non:()=>va('choix'),ok:()=>{S.n=S.mots=0;S.ct=Math.floor(Math.random()*CONTRAINTES.length);S.vifs=S.eq.map((_,i)=>i);S.main=S.la;try{(bip.a||=new AudioContext()).resume()}catch(e){}va('defi')}});
   }else if(S.ph==='defi'){
-    if(t==='qui'){pose(`${barre}<div class="boite qui"><p><b>${ks?(S.eq.length>2?`Montre ce mot à tous, sauf à ${N}`:`${A}, cache l’écran à ${N}`):'Montre ce mot à tous, sauf à la personne qui devine'}</b></p><h2 class="gros">${c.qui}</h2><p>${ks?N:'La personne'} demande : « Je suis… ? »<br>Réponse : seulement oui ou non. 3 propositions maximum.</p></div><div class="deux bas"><button class="nu" id="ko">Pas trouvé</button><button id="ok">Trouvé !</button></div>`,{ok:()=>gagne(S.la,3,t),ko:rate});chrono(120)}
-    if(t==='mot'){pose(`${barre}<div class="boite mot"><p><b>${ks?`${A}, fais deviner à ${N}`:'Fais deviner à ton équipe'}</b></p><h2 class="gros">${c.mot}</h2><p>Sans dire ces mots</p><div class="non">${c.non.map(x=>`<span>${x}</span>`).join('')}</div><p class="ct">${CONTRAINTES[S.ct||0]}</p></div><div class="deux bas"><button class="nu" id="ko">Raté ou faute</button><button id="ok">Trouvé !</button></div>`,{ok:()=>{if(ks)S.eq[ia].p++;gagne(S.la,3,t,ks?`${S.eq[ia].n} aussi, 1 point.`:'')},ko:rate});chrono(45)}
-    if(t==='ind'){pose(`<div class="boite ind"><p>Réponse à garder secrète : <b>${c.rep}</b></p><h2 style="font-size:20px">Lis l’indice ${S.n+1} à voix haute</h2>${c.ind.slice(0,S.n+1).map((x,i)=>`<p class="indice${i<S.n?' vieux':''}"><span>${i+1}</span><span>${x}</span></p>`).join('')}</div><div class="pile bas"><button id="ok">Trouvé ! ${pts(3-S.n)}</button><button class="nu" id="ko">${S.n<2?'Raté, indice suivant':'Raté'}</button></div>`,{ok:()=>gagne(S.la,3-S.n,t),ko:()=>{if(S.n<2){S.n++;jeu()}else seul||ks&&S.eq.length<3?rate():va('vol')}})}
+    if(t==='qui'){pose(`${barre}<div class="boite qui"><p><b>${ks?(S.eq.length>2?`Montre ce mot à tous, sauf à ${N}`:`${A}, cache l’écran à ${N}`):'Montre ce mot à tous, sauf à la personne qui devine'}</b></p><h2 class="gros">${c.qui}</h2><p>${ks?N:'La personne'} demande : « Je suis… ? »<br>Réponse : seulement oui ou non. ${niv.prop>1?`${niv.prop} propositions maximum`:'Une seule proposition'}.</p></div><div class="deux bas"><button class="nu" id="ko">Pas trouvé</button><button id="ok">Trouvé !</button></div>`,{ok:()=>gagne(S.la,3,t),ko:rate});chrono(niv.qui)}
+    if(t==='mot'){pose(`${barre}<div class="boite mot"><p><b>${ks?`${A}, fais deviner à ${N}`:'Fais deviner à ton équipe'}</b></p><h2 class="gros">${c.mot}</h2><p>Sans dire ces mots</p><div class="non">${c.non.map(x=>`<span>${x}</span>`).join('')}</div>${niv.ct?`<p class="ct">${CONTRAINTES[S.ct||0]}</p>`:''}</div><div class="deux bas"><button class="nu" id="ko">Raté ou faute</button><button id="ok">Trouvé !</button></div>`,{ok:()=>{if(ks)S.eq[ia].p++;gagne(S.la,3,t,ks?`${S.eq[ia].n} aussi, 1 point.`:'')},ko:rate});chrono(niv.mot)}
+    if(t==='ind'){pose(`${niv.ind?barre:''}<div class="boite ind"><p>Réponse à garder secrète : <b>${c.rep}</b></p><h2 style="font-size:20px">Lis l’indice ${S.n+1} à voix haute</h2>${c.ind.slice(0,S.n+1).map((x,i)=>`<p class="indice${i<S.n?' vieux':''}"><span>${i+1}</span><span>${x}</span></p>`).join('')}</div><div class="pile bas"><button id="ok">Trouvé ! ${pts(3-S.n)}</button><button class="nu" id="ko">${S.n<2?'Raté, indice suivant':'Raté'}</button></div>`,{ok:()=>gagne(S.la,3-S.n,t),ko:()=>{if(S.n<2){S.n++;jeu()}else seul||ks&&S.eq.length<3?rate():va('vol')}});if(niv.ind)chrono(niv.ind+3)}
     if(t==='liste'&&seul){pose(`${barre}<div class="boite liste"><p>Citez des</p><h2 class="gros">${c.liste}</h2><p class="gros" id="nb">0</p></div><div class="pile bas"><button id="un" style="min-height:76px">Un de plus</button><button class="nu" id="ok">Terminer</button><p class="doux" style="text-align:center;font-size:15px">4 mots : 1 point. 8 : 2 points. 12 : 3 points.</p></div>`,{un:()=>{if(Date.now()<finT)$('#nb').textContent=++S.n},ok:()=>{const p=S.n>=12?3:S.n>=8?2:S.n>=4?1:0;p?gagne(0,p,t):rate()}});chrono(40)}
-    if(t==='liste'&&!seul){const m=S.main;pose(`${barre}<div class="boite liste"><p>Citez des</p><p class="gros" style="font-size:32px">${c.liste}</p><h2>${ks?'À toi':'À vous'}, ${ech(S.eq[m].n)}</h2></div><div class="pile bas"><button id="ok" style="min-height:76px">${ks?'Validé, au suivant':'Validé, équipe suivante'}</button><button class="nu" id="ko">${ks?'Éliminé':'Éliminée'} : répété, faux ou trop tard</button></div>`,{
-      ok:()=>{S.n++;S.main=S.vifs[(S.vifs.indexOf(m)+1)%S.vifs.length];jeu()},
-      ko:()=>{const k=S.vifs.indexOf(m);S.vifs.splice(k,1);S.n++;if(S.vifs.length===1)return gagne(S.vifs[0],3,t);S.main=S.vifs[k%S.vifs.length];jeu()}});chrono(S.n?8:15)}
+    if(t==='liste'&&!seul){const m=S.main;pose(`${barre}<div class="boite liste"><p>Citez des</p><p class="gros" style="font-size:32px">${c.liste}</p>${niv.chaine&&S.mots?`<p>Répète d’abord ${S.mots>1?`les ${S.mots} mots déjà dits`:'le mot déjà dit'}</p>`:''}<h2>${ks?'À toi':'À vous'}, ${ech(S.eq[m].n)}</h2></div><div class="pile bas"><button id="ok" style="min-height:76px">${ks?'Validé, au suivant':'Validé, équipe suivante'}</button><button class="nu" id="ko">${ks?'Éliminé':'Éliminée'} : répété, faux ou trop tard</button></div>`,{
+      ok:()=>{S.n++;S.mots=(S.mots||0)+1;S.main=S.vifs[(S.vifs.indexOf(m)+1)%S.vifs.length];jeu()},
+      ko:()=>{const k=S.vifs.indexOf(m);S.vifs.splice(k,1);S.n++;if(S.vifs.length===1)return gagne(S.vifs[0],3,t);S.main=S.vifs[k%S.vifs.length];jeu()}});chrono(S.n?niv.lis+(niv.chaine?2*(S.mots||0):0):12)}
+  }else if(S.ph==='pref'){
+    const o=duel(),fin=v=>{stop();if(v===null){S.bilan=[`Trop tard, ${e.n} ne sait pas choisir. Pas de point.`];S.bonus='';return va('score')}S.v=v;va('devine')};
+    pose(`<h2>${N}, tu préfères…</h2>${barre}<div class="choix2"><button id="p0">${o[0]}</button><span>ou</span><button id="p1">${o[1]}</button></div><p class="doux bas" style="text-align:center">Lis tout haut, puis touche ton choix sans le montrer.</p>`,{p0:()=>fin(0),p1:()=>fin(1)});
+    bip();chrono(10,()=>fin(null));
+  }else if(S.ph==='devine'){
+    const o=duel(),qui=seul?'Les autres':S.eq[ia].n,dit=g=>{e.p++;const ok=g===S.v;if(ok)S.eq[ia].p++;S.bilan=[`${ok?'Bien vu':'Perdu'} ! ${e.n} : 1 point pour avoir choisi${ok&&!seul?`, ${S.eq[ia].n} : 1 point pour l’avoir deviné`:ok?', et 1 point de plus car vous l’avez deviné':''}.`];S.bonus='';va('score')};
+    pose(`<h2>${ech(qui)}, qu’a choisi ${N} ?</h2><div class="choix2"><button id="p0">${o[0]}</button><span>ou</span><button id="p1">${o[1]}</button></div><p class="doux bas" style="text-align:center">1 point si c’est bien deviné. Ensuite, ${N} doit se justifier.</p>`,{p0:()=>dit(0),p1:()=>dit(1)});
   }else if(S.ph==='flash'){
-    pose(`<div class="boite eclair"><p style="font-weight:600">Carte éclair</p><h2 style="font-size:34px">Trois réponses en 5 secondes</h2><p style="font-size:19px">${ks?`<b>${A}</b> prend le téléphone et lit la question à ${N}.`:`${N}, choisis qui répond. ${seul?'Quelqu’un d’autre':'Un adversaire'} prend le téléphone et lit la question.`}</p></div><div class="pile bas"><button id="ok" class="mot">Voir la question</button></div>`,{ok:()=>va('eclair')});
+    pose(`<div class="boite eclair"><p style="font-weight:600">Carte éclair</p><h2 style="font-size:34px">${niv.cite===4?'Quatre':'Trois'} réponses en 5 secondes</h2><p style="font-size:19px">${ks?`<b>${A}</b> prend le téléphone et lit la question à ${N}.`:`${N}, choisis qui répond. ${seul?'Quelqu’un d’autre':'Un adversaire'} prend le téléphone et lit la question.`}</p></div><div class="pile bas"><button id="ok" class="mot">Voir la question</button></div>`,{ok:()=>va('eclair')});
   }else if(S.ph==='eclair'){
     const x=S.eq[S.qui],mien=!S.vol&&!S.passe;
-    pose(`<div class="boite eclair"><p>${S.vol?'Raté ! Même question pour':S.passe?'Passe ! La question est pour':'Question pour'} <b>${ech(x.n)}</b></p><p>Cite 3</p><h2 class="gros">${ech(S.q)}</h2></div>${S.vol?'<p class="doux" style="text-align:center">Interdit de reprendre une réponse déjà dite.</p>':''}<div class="pile bas"><button id="ok" class="mot" style="min-height:72px">Lancer les 5 secondes</button>${mien&&(e.change||e.passe&&!seul)?`<div class="deux">${e.passe&&!seul?'<button id="pa">Passe</button>':''}${e.change?'<button id="ch">Change</button>':''}</div>`:''}</div>`,{ok:()=>{try{(bip.a||=new AudioContext()).resume()}catch(z){}va('cinq')},pa:()=>{e.passe--;S.passe=true;S.qui=(S.la+1)%S.eq.length;jeu()},ch:()=>{e.change--;question();jeu()}});
+    pose(`<div class="boite eclair"><p>${S.vol?'Raté ! Même question pour':S.passe?'Passe ! La question est pour':'Question pour'} <b>${ech(x.n)}</b></p><p>Cite ${niv.cite}</p><h2 class="gros">${ech(S.q)}</h2></div>${S.vol?'<p class="doux" style="text-align:center">Interdit de reprendre une réponse déjà dite.</p>':''}<div class="pile bas"><button id="ok" class="mot" style="min-height:72px">Lancer les 5 secondes</button>${mien&&(e.change||e.passe&&!seul)?`<div class="deux">${e.passe&&!seul?'<button id="pa">Passe</button>':''}${e.change?'<button id="ch">Change</button>':''}</div>`:''}</div>`,{ok:()=>{try{(bip.a||=new AudioContext()).resume()}catch(z){}va('cinq')},pa:()=>{e.passe--;S.passe=true;S.qui=(S.la+1)%S.eq.length;jeu()},ch:()=>{e.change--;question();jeu()}});
   }else if(S.ph==='cinq'){
-    pose(`${barre}<div class="boite eclair"><p>${ech(S.eq[S.qui].n)}, cite 3</p><h2 class="gros">${ech(S.q)}</h2></div><div class="deux bas"><button class="nu" id="ko" style="min-height:76px">Raté</button><button class="mot" id="ok" style="min-height:76px">Réussi !</button></div>`,{ok:()=>juge(true),ko:()=>juge(false)});chrono(5);
+    pose(`${barre}<div class="boite eclair"><p>${ech(S.eq[S.qui].n)}, cite ${niv.cite}</p><h2 class="gros">${ech(S.q)}</h2></div><div class="deux bas"><button class="nu" id="ko" style="min-height:76px">Raté</button><button class="mot" id="ok" style="min-height:76px">Réussi !</button></div>`,{ok:()=>juge(true),ko:()=>juge(false)});chrono(5);
   }else if(S.ph==='vol'){
     pose(`<div class="boite ind"><h2 style="font-size:32px">${ks?'Quelqu’un d’autre':'Une autre équipe'} a la réponse ?</h2><p style="font-size:19px">Une seule tentative ${ks?'chacun':'par équipe'}, pour 1 point. Ne dis pas encore la réponse.</p></div><div class="pile bas">${S.eq.map((x,i)=>i===S.la||ks&&i===ia?'':`<button id="v${i}">${ech(x.n)} a trouvé</button>`).join('')}<button class="nu" id="ko">Personne</button></div>`,{ko:rate,...Object.fromEntries(S.eq.map((_,i)=>['v'+i,()=>gagne(i,1)]))});
   }else if(S.ph==='score'){
-    const rep={qui:c.qui,mot:c.mot,ind:c.rep}[t],der=S.la===S.eq.length-1&&S.tour===S.max;
-    pose(`<div class="boite ${t}" style="min-height:0;flex:none">${rep?`<p>C’était</p><p class="gros">${rep}</p>`:`<p>${t==='eclair'?'Carte éclair':DEFIS[t][0]}</p>`}<h2>${ech(S.bilan[0])}</h2></div>${S.bonus?`<p class="titre" style="color:var(--mot);font-size:23px;text-align:center">${ech(S.bonus)}</p>`:''}${tableau(-1)}<div class="pile bas"><button id="ok">${der?'Voir le résultat':'Carte suivante'}</button></div>`,{ok:suivant});
+    const rep={qui:c.qui,mot:c.mot,ind:c.rep,pref:S.d!=null&&S.v!=null?duel()[S.v]:''}[t],der=t!=='pref'&&S.la===S.eq.length-1&&S.tour===S.max;
+    pose(`<div class="boite ${t}" style="min-height:0;flex:none">${rep?`<p>${t==='pref'?`${N} préfère`:'C’était'}</p><p class="gros"${t==='pref'?' style="font-size:30px"':''}>${rep}</p>`:`<p>${t==='eclair'?'Carte éclair':t==='pref'?'Tu préfères ?':DEFIS[t][0]}</p>`}<h2>${ech(S.bilan[0])}</h2></div>${S.bonus?`<p class="titre" style="color:var(--mot);font-size:23px;text-align:center">${ech(S.bonus)}</p>`:''}${tableau(-1)}<div class="pile bas"><button id="ok">${der?'Voir le résultat':'Carte suivante'}</button></div>`,{ok:suivant});
   }else{
     const m=Math.max(...S.eq.map(x=>x.p)),g=S.eq.filter(x=>x.p===m).map(x=>x.n);let h;
     if(seul){const k='record'+S.max,r=S.record??=lire(k,0);if(m>r)ecrire(k,m);ecrire('partie',S);h=m>r?`Nouveau record : ${pts(m)} !`:`${pts(m)}. Record à battre : ${r}.`}
     else h=g.length>1?`Égalité entre ${g.slice(0,-1).join(', ')} et ${g.at(-1)}`:`${g[0]} gagne la partie !`;
-    pose(`<div class="boite mot" style="flex:none"><h2 class="gros">${ech(h)}</h2></div>${tableau(-1)}<div class="pile bas"><button id="ok">Rejouer</button></div>`,{ok:()=>{noms=S.eq.map(x=>x.n);tours=S.max;solo=!!S.solo;$('#go').click()}});
+    pose(`<div class="boite mot" style="flex:none"><h2 class="gros">${ech(h)}</h2></div>${tableau(-1)}<div class="pile bas"><button id="ok">Rejouer</button></div>`,{ok:()=>{noms=S.eq.map(x=>x.n);tours=S.max;solo=!!S.solo;niveau=S.niv??1;adulte=!!S.hot;$('#go').click()}});
   }
   veille()}
 /* l'écran reste allumé pendant la partie, si le téléphone l'accepte */

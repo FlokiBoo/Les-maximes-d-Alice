@@ -63,6 +63,8 @@ summary{cursor:pointer;font-weight:600;font-size:19px;min-height:44px;display:fl
 </main>
 <main id="jeu" hidden></main>
 <script src="questions.js"></script>
+<script src="../surprises.js"></script>
+<script>QUESTIONS.push(...DURES)</script>
 <script>
 const $=s=>document.querySelector(s),J=$('#jeu'),CLE='troiscoup.',ech=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(CLE+k))??d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
@@ -77,7 +79,7 @@ function joueurs(){
 function duree(){$('#duree').innerHTML=[[9,'Court'],[14,'Normal'],[19,'Long']].map(([n,t])=>`<button aria-pressed="${n===N}" data-n="${n}">${t}<small>${n} cases</small></button>`).join('')}
 function miennes(){$('#miennes').innerHTML=mienne.map((q,i)=>`<div><span>Cite 3 ${ech(q)}</span><button class="nu" data-i="${i}" aria-label="Supprimer la question ${ech(q)}" style="padding:0;box-shadow:none">×</button></div>`).join('')}
 $('#miennes').onclick=e=>{const b=e.target.closest('button');if(b){mienne.splice(+b.dataset.i,1);ecrire('miennes',mienne);miennes()}};
-$('#ajout').onsubmit=e=>{e.preventDefault();const q=$('#texte').value.trim().replace(/^cite[rz]?\s*(3|trois)\s*(…|\.\.\.)?\s*/i,'');if(!q)return;if(!mienne.includes(q)){mienne.push(q);ecrire('miennes',mienne);ecrire('pioche',[q,...lire('pioche',[])].sort(()=>Math.random()-.5))}$('#texte').value='';miennes()};
+$('#ajout').onsubmit=e=>{e.preventDefault();const q=$('#texte').value.trim().replace(/^cite[rz]?\s*(3|trois)\s*(…|\.\.\.)?\s*/i,'');if(!q)return;if(!mienne.includes(q)){mienne.push(q);ecrire('miennes',mienne);ecrire('melange',[q,...lire('melange',[])].sort(()=>Math.random()-.5))}$('#texte').value='';miennes()};
 $('#duree').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;duree()}};
 $('#plus').onclick=()=>{let k=1;while(noms.includes('Joueur '+k))k++;noms.push('Joueur '+k);joueurs()};
 $('#reprendre').onclick=()=>{if(S.ph==='chrono')S.ph='question';jeu()};
@@ -87,9 +89,9 @@ $('#go').onclick=()=>{
 function accueil(){clearInterval(minuteur);J.hidden=true;$('#accueil').hidden=false;$('#reprendre').hidden=!S||S.ph==='fin';joueurs();duree();miennes();scrollTo(0,0)}
 
 /* pioche : toutes les questions passent avant qu'une seule revienne */
-function pioche(){const tout=[...QUESTIONS,...mienne];let p=lire('pioche',[]).filter(q=>tout.includes(q));
+function pioche(){const tout=[...QUESTIONS,...mienne];let p=lire('melange',[]).filter(q=>tout.includes(q));
   if(!p.length){p=tout;for(let i=p.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}
-  S.q=p.pop();ecrire('pioche',p)}
+  S.q=p.pop();ecrire('melange',p)}
 
 /* règles */
 const danger=(i,n=S.N)=>i>0&&i<n&&i%4===0;
