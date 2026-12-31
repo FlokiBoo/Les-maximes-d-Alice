@@ -53,12 +53,14 @@ details summary::before{content:'+';width:26px;font-size:24px}details[open] summ
 <main id="accueil">
  <div><h1>Carrément</h1><p class="doux" style="margin-top:10px;font-size:19px">Une carte, un thème, quatre défis. Choisis ton coin.</p></div>
  <button id="reprendre" class="mot" hidden>Reprendre la partie</button>
- <section><p class="titre">Les équipes</p><div class="eq" id="equipes"></div><button class="nu" id="plus" style="width:100%;margin-top:8px">Ajouter une équipe</button><p class="doux" id="astuce" style="font-size:15px;margin-top:8px"></p></section>
+ <section><p class="titre">Comment vous jouez</p><div class="duree" id="mode" style="grid-template-columns:1fr 1fr"></div></section>
+ <section><p class="titre" id="tqui"></p><div class="eq" id="equipes"></div><button class="nu" id="plus" style="width:100%;margin-top:8px"></button><p class="doux" id="astuce" style="font-size:15px;margin-top:8px"></p></section>
  <section><p class="titre">La durée</p><div class="duree" id="duree"></div></section>
  <button id="go" class="mot">Commencer la partie</button>
  <a class="lien" href="plateau/index.html"><b>Mode parcours</b><span class="doux">Chacun pour soi : 5 secondes par question, un plateau et des cases danger.</span></a>
  <details><summary>Les règles</summary><div class="pile">
-  <p>À ton tour, ton équipe découvre le thème et choisit un des quatre défis.</p>
+  <p><b>Chacun pour soi.</b> À ton tour, l’adversaire tient le téléphone et te fait jouer. Aux mots interdits, si tu trouves, il gagne aussi 1 point pour t’avoir bien aidé.</p>
+  <p>À ton tour, tu découvres (ou ton équipe découvre) le thème, puis tu choisis un des quatre défis.</p>
   <ul class="regles">
    <li><i class="qui"></i><span><b>Qui suis-je ?</b> Tout le monde voit le mot, sauf la personne qui devine. Elle demande « Je suis un animal ? », on lui répond seulement oui ou non. 90 secondes, 3 points.</span></li>
    <li><i class="mot"></i><span><b>Mots interdits.</b> Fais deviner un mot sans dire les trois mots interdits, ni un mot de la même famille. 45 secondes, 2 points.</span></li>
@@ -77,22 +79,28 @@ details summary::before{content:'+';width:26px;font-size:24px}details[open] summ
 const $=s=>document.querySelector(s),J=$('#jeu'),CLE='carrement.',ech=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(CLE+k))??d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
 const DEFIS={qui:['Qui suis‑je ?','Trouve qui tu es, par oui ou non'],mot:['Mots interdits','Fais deviner sans les dire'],ind:['Trois indices','Moins il en faut, mieux c’est'],liste:['La liste','Citez-en plus que les autres']},TYPES=Object.keys(DEFIS);
-let noms=lire('noms',['Équipe 1','Équipe 2']),tours=lire('tours',8),S=lire('partie',null),minuteur,finT,dureeT,verrou;
+let solo=lire('solo',true),noms=lire('noms',['Joueur 1','Joueur 2']),tours=lire('tours',8),S=lire('partie',null),minuteur,finT,dureeT,verrou;
 
 /* accueil */
 function equipes(){
-  $('#equipes').innerHTML=noms.map((n,i)=>`<div><input maxlength="18" aria-label="Nom de l’équipe ${i+1}" value="${ech(n)}">${noms.length>1?`<button class="nu" aria-label="Retirer l’équipe ${i+1}" style="padding:0">×</button>`:''}</div>`).join('');
+  if(solo)while(noms.length<2)noms.push('Joueur '+(noms.length+1));
+  noms=noms.map(n=>n.replace(solo?/^Équipe (\d)$/:/^Joueur (\d)$/,(solo?'Joueur':'Équipe')+' $1'));
+  $('#mode').innerHTML=[[true,'Chacun pour soi','À partir de 2 joueurs'],[false,'En équipes','À partir de 4 joueurs']].map(([v,t,p])=>`<button aria-pressed="${v===solo}" data-v="${v}">${t}<small>${p}</small></button>`).join('');
+  $('#tqui').textContent=solo?'Les joueurs':'Les équipes';$('#plus').textContent=solo?'Ajouter un joueur':'Ajouter une équipe';
+  $('#equipes').innerHTML=noms.map((n,i)=>`<div><input maxlength="18" aria-label="Nom ${solo?'du joueur':'de l’équipe'} ${i+1}" value="${ech(n)}">${noms.length>(solo?2:1)?`<button class="nu" aria-label="Retirer ${solo?'le joueur':'l’équipe'} ${i+1}" style="padding:0">×</button>`:''}</div>`).join('');
   $('#equipes').querySelectorAll('div').forEach((d,i)=>{d.children[0].oninput=e=>{noms[i]=e.target.value};if(d.children[1])d.children[1].onclick=()=>{noms.splice(i,1);equipes()}});
   $('#plus').hidden=noms.length>=6;
-  $('#astuce').textContent=noms.length>1?'Au moins 2 joueurs par équipe.':'Une seule équipe : vous jouez tous ensemble pour battre votre record. Idéal à 2 ou 3.';
+  $('#astuce').textContent=solo?'L’adversaire tient le téléphone et te fait jouer. Tu marques tes propres points.':noms.length>1?'Au moins 2 joueurs par équipe. Pour jouer tous ensemble, garde une seule équipe.':'Une seule équipe : vous jouez tous ensemble pour battre votre record. Idéal à 2 ou 3.';
 }
-function duree(){$('#duree').innerHTML=[[5,'Courte'],[8,'Normale'],[12,'Longue']].map(([n,t])=>`<button aria-pressed="${n===tours}" data-n="${n}">${t}<small>${n} cartes par équipe</small></button>`).join('')}
+function duree(){$('#duree').innerHTML=[[5,'Courte'],[8,'Normale'],[12,'Longue']].map(([n,t])=>`<button aria-pressed="${n===tours}" data-n="${n}">${t}<small>${n} cartes ${solo?'chacun':'par équipe'}</small></button>`).join('')}
 $('#duree').onclick=e=>{const b=e.target.closest('button');if(b){tours=+b.dataset.n;duree()}};
-$('#plus').onclick=()=>{let k=1;while(noms.includes('Équipe '+k))k++;noms.push('Équipe '+k);equipes()};
+const nom=()=>solo?'Joueur ':'Équipe ';
+$('#plus').onclick=()=>{let k=1;while(noms.includes(nom()+k))k++;noms.push(nom()+k);equipes()};
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(b){solo=b.dataset.v==='true';equipes();duree()}};
 $('#reprendre').onclick=()=>{if(S.ph==='cinq')S.ph='eclair';else if(!['fin','score','flash','eclair'].includes(S.ph))S.ph='choix';jeu()};
 $('#go').onclick=()=>{
-  noms=noms.map((n,i)=>n.trim()||'Équipe '+(i+1));ecrire('noms',noms);ecrire('tours',tours);
-  S={eq:noms.map(n=>({n,p:0,c:[],k:0,passe:1,change:1})),la:0,tour:1,max:tours};nouvelle()};
+  noms=noms.map((n,i)=>n.trim()||nom()+(i+1));ecrire('noms',noms);ecrire('tours',tours);ecrire('solo',solo);
+  S={eq:noms.map(n=>({n,p:0,c:[],k:0,passe:1,change:1})),la:0,tour:1,max:tours,solo};nouvelle()};
 function accueil(){stop();J.hidden=true;$('#accueil').hidden=false;$('#reprendre').hidden=!S||S.ph==='fin';equipes();duree();scrollTo(0,0)}
 
 /* pioche : toutes les cartes passent avant qu'une seule revienne, même d'une partie à l'autre */
@@ -125,8 +133,8 @@ const barre='<div id="chrono" class="pile" style="gap:6px"><div class="temps"><i
 const carre=e=>`<span class="carre" role="img" aria-label="${e.c.length} défis sur 4 dans le carré">${TYPES.map(t=>`<i${e.c.includes(t)?` class="${t}"`:''}></i>`).join('')}</span>`;
 const pts=n=>n+(n>1?' points':' point');
 
-function gagne(i,p,type){
-  const e=S.eq[i];e.p+=p;S.bilan=[`${e.n} gagne ${pts(p)}.`];S.bonus='';
+function gagne(i,p,type,plus=''){
+  const e=S.eq[i];e.p+=p;S.bilan=[`${e.n} gagne ${pts(p)}. ${plus}`.trim()];S.bonus='';
   if(type&&!e.c.includes(type)){e.c.push(type);if(e.c.length===4){e.p+=4;e.k++;e.c=[];S.bonus=`Carré complet pour ${e.n} : 4 points de plus !`}}
   va('score')}
 function rate(){S.bilan=['Raté, pas de point.'];S.bonus='';va('score')}
@@ -143,35 +151,40 @@ function pose(h,actions){J.innerHTML=`<div class="haut"><span>${S.ph==='fin'?'Pa
 const tableau=(la)=>`<div class="score">${S.eq.map((e,i)=>({e,i})).sort((a,b)=>b.e.p-a.e.p).map(({e,i})=>`<div${i===la?' class="la"':''}>${carre(e)}<span>${ech(e.n)}</span><b>${e.p}</b></div>`).join('')}</div>`;
 function jeu(){
   stop();$('#accueil').hidden=true;J.hidden=false;ecrire('partie',S);
-  const c=CARTES[S.carte]||{},e=S.eq[S.la],seul=S.eq.length===1,t=S.type;
+  const c=CARTES[S.carte]||{},e=S.eq[S.la],seul=S.eq.length===1,t=S.type,ks=S.solo,N=ech(e.n),ia=(S.la+1)%S.eq.length,A=ech(S.eq[ia].n);
   if(S.ph==='choix'){
     pose(`<h2>${ech(e.n)}, choisis ton défi</h2><div class="carte">${TYPES.map(x=>`<button id="${x}" class="${x}">${DEFIS[x][0]}<small>${e.c.includes(x)?'Déjà dans ton carré':x==='liste'&&seul?'Un maximum en 40 secondes':DEFIS[x][1]}</small></button>`).join('')}<div class="theme">${c.t}</div></div><div class="haut">${carre(e)}<span style="flex:1">${e.c.length?`Plus que ${4-e.c.length} pour finir ton carré`:'Réussis les quatre défis pour 4 points de plus'}</span></div>${e.change?'<button class="nu" id="ch">Change de carte (1 par partie)</button>':''}<div class="bas">${seul?'':tableau(S.la)}</div>`,
       {ch:()=>{e.change--;pioche();jeu()},...Object.fromEntries(TYPES.map(x=>[x,()=>{S.type=x;va('cache')}]))});
   }else if(S.ph==='cache'){
-    const N=ech(e.n),txt={
+    const txt={
       qui:['Une personne devine qui elle est',[`${seul?'Choisissez':N+' choisit'} <b>une personne qui devine</b>. Elle ne regarde plus l’écran.`,'Quelqu’un d’autre prend le téléphone et <b>montre le mot à tous les autres</b>.','Celle qui devine pose des questions : <b>« Je suis un animal ? » « Je suis célèbre ? »</b>','Les autres répondent seulement <b>oui ou non</b>. Elle a 90 secondes pour trouver.']],
       mot:['Fais deviner un mot',[`${seul?'Une':`Chez ${N}, une`} personne prend le téléphone et <b>cache l’écran à son équipe</b>.`,'Elle voit un mot et le <b>décrit avec des phrases</b> pour le faire deviner.','Trois mots sont <b>interdits</b>. Si elle en dit un, c’est raté.','Son équipe a 45 secondes pour trouver.']],
       ind:['Trouvez grâce aux indices',[`${seul?'Une personne':'Un <b>adversaire</b>'} prend le téléphone et cache l’écran : la réponse est écrite dessus.`,'Il lit <b>un indice à la fois</b>, à voix haute.',`${seul?'Les autres donnent':N+' donne'} <b>une seule réponse par indice</b>.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
       liste:seul?['Citez un maximum de mots',['Un sujet va s’afficher, par exemple « fruits ».','Dites <b>tous les mots qui vont avec</b> : pomme, poire, kiwi…','Une personne appuie sur le bouton à chaque bon mot.','Vous avez 40 secondes.']]:['Toutes les équipes jouent',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis l’équipe suivante : « poire ». Et ainsi de suite.`,'Un mot faux, déjà dit, ou plus de 8 secondes : l’équipe est <b>éliminée</b>.','La dernière équipe en jeu gagne 3 points.']]}[t];
+    if(ks){const x={
+      qui:['Devine qui tu es',[`<b>${A}</b> prend le téléphone. <b>${N} ne regarde plus l’écran.</b>`,`${A} voit un mot : c’est ce que ${N} <b>est, sans le savoir</b>.`,`${N} pose des questions : <b>« Je suis un animal ? »</b>`,`${A} répond seulement <b>oui ou non</b>. ${N} a 90 secondes pour trouver.`]],
+      mot:['Devine le mot',[`<b>${A}</b> prend le téléphone et le cache à ${N}.`,`${A} <b>décrit le mot avec des phrases</b> pour que ${N} le trouve.`,'Trois mots sont <b>interdits</b>. Si l’un est dit, c’est raté.',`Trouvé en 45 secondes : 2 points pour ${N}, et 1 pour ${A} qui a bien aidé.`]],
+      ind:['Trouve grâce aux indices',[`<b>${A}</b> prend le téléphone et le cache : la réponse est écrite dessus.`,`${A} lit <b>un indice à la fois</b>, à voix haute.`,`${N} donne <b>une seule réponse par indice</b>.`,'Trouvé au premier indice : 3 points. Au deuxième : 2. Au troisième : 1.']],
+      liste:['Chacun son tour',['Posez le téléphone au milieu. Un sujet va s’afficher, par exemple « fruits ».',`${N} dit <b>un seul mot</b> : « pomme ». Puis ${A} : « poire ». Et ainsi de suite.`,'Un mot faux, déjà dit, ou plus de 8 secondes : <b>éliminé</b>.','Le dernier en jeu gagne 3 points.']]}[t];txt[0]=x[0];txt[1]=x[1]}
     if(t==='ind'&&seul)txt[1][1]='Elle lit <b>un indice à la fois</b>, à voix haute.';
-    pose(`<div class="boite ${t}" style="text-align:left"><p style="font-weight:600">${DEFIS[t][0]} · ${c.t}</p><h2>${txt[0]}</h2><ol class="etapes">${txt[1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div><div class="pile bas"><button id="ok">${{qui:'Je tiens le téléphone, montrer le mot',mot:'Je fais deviner, voir le mot',ind:'Je lis les indices, voir le premier',liste:'Voir le sujet'}[t]}</button><button class="nu" id="non">Changer de défi</button></div>`,{non:()=>va('choix'),ok:()=>{S.n=0;S.vifs=S.eq.map((_,i)=>i);S.main=S.la;try{(bip.a||=new AudioContext()).resume()}catch(e){}va('defi')}});
+    pose(`<div class="boite ${t}" style="text-align:left"><p style="font-weight:600">${DEFIS[t][0]} · ${c.t}</p><h2>${txt[0]}</h2><ol class="etapes">${txt[1].map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div><div class="pile bas"><button id="ok">${ks&&t!=='liste'?`Je suis ${A}, voir ${t==='ind'?'l’indice':'le mot'}`:{qui:'Je tiens le téléphone, montrer le mot',mot:'Je fais deviner, voir le mot',ind:'Je lis les indices, voir le premier',liste:'Voir le sujet'}[t]}</button><button class="nu" id="non">Changer de défi</button></div>`,{non:()=>va('choix'),ok:()=>{S.n=0;S.vifs=S.eq.map((_,i)=>i);S.main=S.la;try{(bip.a||=new AudioContext()).resume()}catch(e){}va('defi')}});
   }else if(S.ph==='defi'){
-    if(t==='qui'){pose(`${barre}<div class="boite qui"><p><b>Montre ce mot à tous, sauf à la personne qui devine</b></p><h2 class="gros">${c.qui}</h2><p>Elle demande : « Je suis… ? »<br>Vous répondez seulement oui ou non.</p></div><div class="deux bas"><button class="nu" id="ko">Pas trouvé</button><button id="ok">Trouvé !</button></div>`,{ok:()=>gagne(S.la,3,t),ko:rate});chrono(90)}
-    if(t==='mot'){pose(`${barre}<div class="boite mot"><p><b>Fais deviner à ton équipe</b></p><h2 class="gros">${c.mot}</h2><p>Sans dire ces mots</p><div class="non">${c.non.map(x=>`<span>${x}</span>`).join('')}</div></div><div class="deux bas"><button class="nu" id="ko">Raté ou mot interdit</button><button id="ok">Trouvé !</button></div>`,{ok:()=>gagne(S.la,2,t),ko:rate});chrono(45)}
-    if(t==='ind'){pose(`<div class="boite ind"><p>Réponse à garder secrète : <b>${c.rep}</b></p><h2 style="font-size:20px">Lis l’indice ${S.n+1} à voix haute</h2>${c.ind.slice(0,S.n+1).map((x,i)=>`<p class="indice${i<S.n?' vieux':''}"><span>${i+1}</span><span>${x}</span></p>`).join('')}</div><div class="pile bas"><button id="ok">Trouvé ! ${pts(3-S.n)}</button><button class="nu" id="ko">${S.n<2?'Raté, indice suivant':'Raté'}</button></div>`,{ok:()=>gagne(S.la,3-S.n,t),ko:()=>{if(S.n<2){S.n++;jeu()}else seul?rate():va('vol')}})}
+    if(t==='qui'){pose(`${barre}<div class="boite qui"><p><b>${ks?(S.eq.length>2?`Montre ce mot à tous, sauf à ${N}`:`${A}, cache l’écran à ${N}`):'Montre ce mot à tous, sauf à la personne qui devine'}</b></p><h2 class="gros">${c.qui}</h2><p>${ks?N:'La personne'} demande : « Je suis… ? »<br>Réponse : seulement oui ou non.</p></div><div class="deux bas"><button class="nu" id="ko">Pas trouvé</button><button id="ok">Trouvé !</button></div>`,{ok:()=>gagne(S.la,3,t),ko:rate});chrono(90)}
+    if(t==='mot'){pose(`${barre}<div class="boite mot"><p><b>${ks?`${A}, fais deviner à ${N}`:'Fais deviner à ton équipe'}</b></p><h2 class="gros">${c.mot}</h2><p>Sans dire ces mots</p><div class="non">${c.non.map(x=>`<span>${x}</span>`).join('')}</div></div><div class="deux bas"><button class="nu" id="ko">Raté ou mot interdit</button><button id="ok">Trouvé !</button></div>`,{ok:()=>{if(ks)S.eq[ia].p++;gagne(S.la,2,t,ks?`${S.eq[ia].n} aussi, 1 point.`:'')},ko:rate});chrono(45)}
+    if(t==='ind'){pose(`<div class="boite ind"><p>Réponse à garder secrète : <b>${c.rep}</b></p><h2 style="font-size:20px">Lis l’indice ${S.n+1} à voix haute</h2>${c.ind.slice(0,S.n+1).map((x,i)=>`<p class="indice${i<S.n?' vieux':''}"><span>${i+1}</span><span>${x}</span></p>`).join('')}</div><div class="pile bas"><button id="ok">Trouvé ! ${pts(3-S.n)}</button><button class="nu" id="ko">${S.n<2?'Raté, indice suivant':'Raté'}</button></div>`,{ok:()=>gagne(S.la,3-S.n,t),ko:()=>{if(S.n<2){S.n++;jeu()}else seul||ks&&S.eq.length<3?rate():va('vol')}})}
     if(t==='liste'&&seul){pose(`${barre}<div class="boite liste"><p>Citez des</p><h2 class="gros">${c.liste}</h2><p class="gros" id="nb">0</p></div><div class="pile bas"><button id="un" style="min-height:76px">Un de plus</button><button class="nu" id="ok">Terminer</button><p class="doux" style="text-align:center;font-size:15px">4 mots : 1 point. 8 : 2 points. 12 : 3 points.</p></div>`,{un:()=>{if(Date.now()<finT)$('#nb').textContent=++S.n},ok:()=>{const p=S.n>=12?3:S.n>=8?2:S.n>=4?1:0;p?gagne(0,p,t):rate()}});chrono(40)}
-    if(t==='liste'&&!seul){const m=S.main;pose(`${barre}<div class="boite liste"><p>Citez des</p><p class="gros" style="font-size:32px">${c.liste}</p><h2>À vous, ${ech(S.eq[m].n)}</h2></div><div class="pile bas"><button id="ok" style="min-height:76px">Validé, équipe suivante</button><button class="nu" id="ko">Éliminée : répété, faux ou trop tard</button></div>`,{
+    if(t==='liste'&&!seul){const m=S.main;pose(`${barre}<div class="boite liste"><p>Citez des</p><p class="gros" style="font-size:32px">${c.liste}</p><h2>${ks?'À toi':'À vous'}, ${ech(S.eq[m].n)}</h2></div><div class="pile bas"><button id="ok" style="min-height:76px">${ks?'Validé, au suivant':'Validé, équipe suivante'}</button><button class="nu" id="ko">${ks?'Éliminé':'Éliminée'} : répété, faux ou trop tard</button></div>`,{
       ok:()=>{S.n++;S.main=S.vifs[(S.vifs.indexOf(m)+1)%S.vifs.length];jeu()},
       ko:()=>{const k=S.vifs.indexOf(m);S.vifs.splice(k,1);S.n++;if(S.vifs.length===1)return gagne(S.vifs[0],3,t);S.main=S.vifs[k%S.vifs.length];jeu()}});chrono(S.n?8:15)}
   }else if(S.ph==='flash'){
-    pose(`<div class="boite eclair"><p style="font-weight:600">Carte éclair</p><h2 style="font-size:34px">Trois réponses en 5 secondes</h2><p style="font-size:19px">${ech(e.n)}, choisis qui répond. ${seul?'Quelqu’un d’autre':'Un adversaire'} prend le téléphone et lit la question.</p></div><div class="pile bas"><button id="ok" class="mot">Voir la question</button></div>`,{ok:()=>va('eclair')});
+    pose(`<div class="boite eclair"><p style="font-weight:600">Carte éclair</p><h2 style="font-size:34px">Trois réponses en 5 secondes</h2><p style="font-size:19px">${ks?`<b>${A}</b> prend le téléphone et lit la question à ${N}.`:`${N}, choisis qui répond. ${seul?'Quelqu’un d’autre':'Un adversaire'} prend le téléphone et lit la question.`}</p></div><div class="pile bas"><button id="ok" class="mot">Voir la question</button></div>`,{ok:()=>va('eclair')});
   }else if(S.ph==='eclair'){
     const x=S.eq[S.qui],mien=!S.vol&&!S.passe;
     pose(`<div class="boite eclair"><p>${S.vol?'Raté ! Même question pour':S.passe?'Passe ! La question est pour':'Question pour'} <b>${ech(x.n)}</b></p><p>Cite 3</p><h2 class="gros">${ech(S.q)}</h2></div>${S.vol?'<p class="doux" style="text-align:center">Interdit de reprendre une réponse déjà dite.</p>':''}<div class="pile bas"><button id="ok" class="mot" style="min-height:72px">Lancer les 5 secondes</button>${mien&&(e.change||e.passe&&!seul)?`<div class="deux">${e.passe&&!seul?'<button id="pa">Passe</button>':''}${e.change?'<button id="ch">Change</button>':''}</div>`:''}</div>`,{ok:()=>{try{(bip.a||=new AudioContext()).resume()}catch(z){}va('cinq')},pa:()=>{e.passe--;S.passe=true;S.qui=(S.la+1)%S.eq.length;jeu()},ch:()=>{e.change--;question();jeu()}});
   }else if(S.ph==='cinq'){
     pose(`${barre}<div class="boite eclair"><p>${ech(S.eq[S.qui].n)}, cite 3</p><h2 class="gros">${ech(S.q)}</h2></div><div class="deux bas"><button class="nu" id="ko" style="min-height:76px">Raté</button><button class="mot" id="ok" style="min-height:76px">Réussi !</button></div>`,{ok:()=>juge(true),ko:()=>juge(false)});chrono(5);
   }else if(S.ph==='vol'){
-    pose(`<div class="boite ind"><h2 style="font-size:32px">Une autre équipe a la réponse ?</h2><p style="font-size:19px">Une seule tentative par équipe, pour 1 point. Ne dis pas encore la réponse.</p></div><div class="pile bas">${S.eq.map((x,i)=>i===S.la?'':`<button id="v${i}">${ech(x.n)} a trouvé</button>`).join('')}<button class="nu" id="ko">Personne</button></div>`,{ko:rate,...Object.fromEntries(S.eq.map((_,i)=>['v'+i,()=>gagne(i,1)]))});
+    pose(`<div class="boite ind"><h2 style="font-size:32px">${ks?'Quelqu’un d’autre':'Une autre équipe'} a la réponse ?</h2><p style="font-size:19px">Une seule tentative ${ks?'chacun':'par équipe'}, pour 1 point. Ne dis pas encore la réponse.</p></div><div class="pile bas">${S.eq.map((x,i)=>i===S.la||ks&&i===ia?'':`<button id="v${i}">${ech(x.n)} a trouvé</button>`).join('')}<button class="nu" id="ko">Personne</button></div>`,{ko:rate,...Object.fromEntries(S.eq.map((_,i)=>['v'+i,()=>gagne(i,1)]))});
   }else if(S.ph==='score'){
     const rep={qui:c.qui,mot:c.mot,ind:c.rep}[t],der=S.la===S.eq.length-1&&S.tour===S.max;
     pose(`<div class="boite ${t}" style="min-height:0;flex:none">${rep?`<p>C’était</p><p class="gros">${rep}</p>`:`<p>${t==='eclair'?'Carte éclair':DEFIS[t][0]}</p>`}<h2>${ech(S.bilan[0])}</h2></div>${S.bonus?`<p class="titre" style="color:var(--mot);font-size:23px;text-align:center">${ech(S.bonus)}</p>`:''}${tableau(-1)}<div class="pile bas"><button id="ok">${der?'Voir le résultat':'Carte suivante'}</button></div>`,{ok:suivant});
@@ -179,7 +192,7 @@ function jeu(){
     const m=Math.max(...S.eq.map(x=>x.p)),g=S.eq.filter(x=>x.p===m).map(x=>x.n);let h;
     if(seul){const k='record'+S.max,r=S.record??=lire(k,0);if(m>r)ecrire(k,m);ecrire('partie',S);h=m>r?`Nouveau record : ${pts(m)} !`:`${pts(m)}. Record à battre : ${r}.`}
     else h=g.length>1?`Égalité entre ${g.slice(0,-1).join(', ')} et ${g.at(-1)}`:`${g[0]} gagne la partie !`;
-    pose(`<div class="boite mot" style="flex:none"><h2 class="gros">${ech(h)}</h2></div>${tableau(-1)}<div class="pile bas"><button id="ok">Rejouer avec les mêmes équipes</button></div>`,{ok:()=>{noms=S.eq.map(x=>x.n);tours=S.max;$('#go').click()}});
+    pose(`<div class="boite mot" style="flex:none"><h2 class="gros">${ech(h)}</h2></div>${tableau(-1)}<div class="pile bas"><button id="ok">Rejouer</button></div>`,{ok:()=>{noms=S.eq.map(x=>x.n);tours=S.max;solo=!!S.solo;$('#go').click()}});
   }
   veille()}
 /* l'écran reste allumé pendant la partie, si le téléphone l'accepte */
