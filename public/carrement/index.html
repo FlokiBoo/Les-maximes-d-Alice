@@ -86,9 +86,9 @@ const $=s=>document.querySelector(s),J=$('#jeu'),CLE='carrement.',ech=s=>s.repla
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(CLE+k))??d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
 const DEFIS={qui:['Qui suis‑je ?','Trouve qui tu es, par oui ou non'],mot:['Mots interdits','Fais deviner sans les dire'],ind:['Trois indices','Moins il en faut, mieux c’est'],liste:['La liste','Citez-en plus que les autres']},TYPES=Object.keys(DEFIS);
 const NIV=[
-  {n:'Normal',qui:120,prop:3,mot:45,ct:false,ind:0,lis:8,cite:3,t:'Du temps, et pas de contrainte aux mots interdits.'},
-  {n:'Difficile',qui:90,prop:2,mot:45,ct:true,ind:15,lis:5,cite:3,t:'Moins de temps, une contrainte aux mots interdits, des questions éclair plus dures.'},
-  {n:'Extrême',qui:60,prop:1,mot:30,ct:true,ind:10,lis:6,cite:4,chaine:true,t:'Une seule proposition, quatre réponses en 5 secondes, et une liste à retenir par cœur.'}];
+  {n:'Normal',qui:120,prop:3,mot:70,ct:false,ind:0,lis:8,cite:3,t:'Du temps, et pas de contrainte aux mots interdits.'},
+  {n:'Difficile',qui:90,prop:2,mot:70,ct:true,ind:15,lis:5,cite:3,t:'Moins de temps, une contrainte aux mots interdits, des questions éclair plus dures.'},
+  {n:'Extrême',qui:60,prop:1,mot:50,ct:true,ind:10,lis:6,cite:4,chaine:true,t:'Une seule proposition, quatre réponses en 5 secondes, et une liste à retenir par cœur.'}];
 let adulte=false,niveau=lire('niveau',1),solo=lire('solo',true),noms=lire('noms',['Joueur 1','Joueur 2']),tours=lire('tours',8),S=lire('partie',null),minuteur,finT,dureeT,verrou;
 
 /* accueil */
