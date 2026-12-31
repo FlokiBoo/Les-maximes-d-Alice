@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<script src="../../adresse.js"></script>
+<title>Carrément, mode parcours</title>
+<meta name="description" content="Cite trois réponses en cinq secondes pour avancer. Jeu d'ambiance en français, autour d'un seul téléphone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1240">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-title" content="Carrément parcours">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--fond:#3a1240;--fond2:#55235c;--clair:#fbf0ff;--doux:#dbb9e2;--ink:#260a2b;--vif:#d6ff3f;--danger:#ff6a4d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}h1,h2,p{margin:0}
+body{margin:0;min-height:100dvh;background:var(--fond);color:var(--clair);font:17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:600 17px/1.2 Rubik,system-ui,sans-serif}
+button{min-height:52px;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;background:var(--clair);color:var(--ink);touch-action:manipulation}
+button.vif{background:var(--vif)}button.nu{background:none;color:var(--clair);box-shadow:inset 0 0 0 2px #ffffff55}button:active{transform:translateY(2px)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}h2:focus{outline:0}
+main{max-width:480px;margin:auto;padding:16px;min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+#accueil{padding-top:70px;padding-bottom:40px}
+h1{font-size:clamp(38px,12vw,56px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+h2{font-size:28px;line-height:1.12;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}.titre{font-size:19px;font-weight:600;margin-bottom:8px}.doux{color:var(--doux)}.petit{font-size:15px}
+.li{display:grid;gap:8px}.li>div{display:grid;grid-template-columns:22px 1fr 52px;gap:10px;align-items:center}#miennes>div{grid-template-columns:1fr 52px;background:var(--fond2);border-radius:14px;padding-left:14px;overflow-wrap:anywhere}
+input{width:100%;min-height:52px;border:0;border-radius:14px;padding:0 16px;background:var(--fond2);color:var(--clair)}input::placeholder{color:var(--doux);font-weight:400}
+.duree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.duree button{background:var(--fond2);color:var(--clair);padding:8px}.duree small{display:block;font-weight:400;font-size:14px;margin-top:2px}.duree [aria-pressed=true]{background:var(--vif);color:var(--ink)}
+summary{cursor:pointer;font-weight:600;font-size:19px;min-height:44px;display:flex;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'+';width:26px;font-size:24px}[open]>summary::before{content:'−'}
+.pile{display:grid;gap:10px}.bas{margin-top:auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.haut{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--doux);font-size:15px}.haut button{min-height:44px;padding:8px 14px;font-size:15px}
+.pion{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px/1 Rubik,sans-serif;color:#1a0a1d;background:var(--c);flex:none}
+.pion.ko{border-radius:4px;transform:rotate(90deg);opacity:.75}
+/* le plateau serpente : gauche à droite, puis droite à gauche */
+.plateau{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.plateau>div{aspect-ratio:1;border-radius:14px;background:var(--fond2);display:flex;flex-wrap:wrap;gap:2px;place-content:center;align-items:center;position:relative;padding:12px 2px 2px}
+.plateau>div>small{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:11px;line-height:1.1;font-weight:600;color:var(--doux)}
+.plateau .dg{background:repeating-linear-gradient(135deg,#7d2b2f 0 8px,#6a2440 8px 16px)}.plateau .dg small{color:#ffd9cf}.plateau .ar{background:var(--vif)}.plateau .ar small{color:var(--ink)}
+.joueurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;font-size:15px}.joueurs>span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.msg{background:var(--fond2);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.boite{border-radius:28px;padding:24px 20px;background:var(--vif);color:var(--ink);display:grid;gap:10px;align-content:center;text-align:center;flex:1;min-height:220px}
+.boite.al{background:var(--danger)}.gros{font-size:clamp(30px,9.5vw,42px);line-height:1.06;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word}
+.cinq{font-size:130px;line-height:.9;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.cinq.fin{font-size:44px;line-height:117px;color:var(--danger)}
+.alerte{color:#ffb3a1;font-weight:600}
+.serre .pion{width:15px;height:15px;font-size:9px}
+@media(max-width:360px){.plateau.serre .pion{width:12px;height:12px;font-size:8px}.pion{width:16px;height:16px;font-size:10px}.cinq{font-size:96px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="accueil">
+ <div><p style="margin-bottom:14px"><a href="../index.html" style="color:var(--clair);display:inline-block;padding:10px 0">Retour aux quatre défis</a></p><h1>Carrément, le parcours</h1><p class="doux" style="margin-top:10px;font-size:19px">Trois réponses, cinq secondes. Et ton cerveau qui se vide.</p></div>
+ <button id="reprendre" class="vif" hidden>Reprendre la partie</button>
+ <section><p class="titre">Les joueurs</p><div class="li" id="joueurs"></div><button class="nu" id="plus" style="width:100%;margin-top:8px">Ajouter un joueur</button><p class="doux petit" style="margin-top:8px">Le plus jeune en premier, puis dans l’ordre autour de la table.</p></section>
+ <section><p class="titre">Le parcours</p><div class="duree" id="duree"></div></section>
+ <button id="go" class="vif">Commencer la partie</button>
+ <details><summary>Les règles</summary><div class="pile">
+  <p><b>À ton tour,</b> le joueur d’avant prend le téléphone, lit la question et lance le chrono. Donne trois réponses en cinq secondes pour avancer d’une case.</p>
+  <p><b>Raté ?</b> Le suivant tente la même question, sans reprendre les réponses déjà dites. Le premier qui réussit avance. Si personne n’y arrive, c’est toi qui avances.</p>
+  <p><b>Passe (2 par joueur).</b> Le suivant répond à ta place. S’il réussit, vous avancez tous les deux. S’il rate, tu avances seul.</p>
+  <p><b>Change (2 par joueur).</b> La question ne te plaît pas ? Prends-en une autre avant le chrono.</p>
+  <p><b>Case danger.</b> Ta prochaine réponse doit être bonne. Sinon ton pion se couche et tu perds un tour. Ensuite, tu es tranquille sur cette case.</p>
+  <p><b>Réponse contestée ?</b> Elle compte seulement si tout le monde est d’accord.</p>
+  <p><b>Le premier à l’arrivée gagne.</b></p></div></details>
+ <details><summary>Ajouter vos questions</summary><div class="pile"><p class="doux petit">Elles se mélangent aux autres et restent sur ce téléphone.</p><form id="ajout" class="pile"><input id="texte" maxlength="90" aria-label="Ta question, après Cite 3" placeholder="Cite 3… défauts de Papa" autocomplete="off"><button>Ajouter la question</button></form><div class="li" id="miennes"></div></div></details>
+ <p class="doux" style="font-size:14px">Un seul téléphone suffit. Pour jouer sans réseau, ajoute la page à ton écran d’accueil et ouvre-la une fois avec du réseau.</p>
+</main>
+<main id="jeu" hidden></main>
+<script src="questions.js"></script>
+<script>
+const $=s=>document.querySelector(s),J=$('#jeu'),CLE='troiscoup.',ech=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(CLE+k))??d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
+const COUL=['#ff8f6b','#5fd4ff','#ffd23f','#7ff0a8','#ff9fe0','#c3b0ff','#ffffff','#ffb84d'];
+let noms=lire('noms',['Joueur 1','Joueur 2','Joueur 3']),N=lire('cases',14),S=lire('partie',null),mienne=lire('miennes',[]),minuteur,verrou,son;
+
+/* accueil */
+function joueurs(){
+  $('#joueurs').innerHTML=noms.map((n,i)=>`<div><span class="pion" style="--c:${COUL[i]}"></span><input maxlength="14" aria-label="Nom du joueur ${i+1}" value="${ech(n)}"><button class="nu" aria-label="Retirer le joueur ${i+1}" style="padding:0" ${noms.length<3?'disabled':''}>×</button></div>`).join('');
+  $('#joueurs').querySelectorAll('div').forEach((d,i)=>{const p=d.querySelector('input');p.oninput=()=>{noms[i]=p.value};p.onfocus=()=>{if(/^Joueur \d$/.test(p.value))p.select()};d.querySelector('button').onclick=()=>{noms.splice(i,1);joueurs()}});
+  $('#plus').hidden=noms.length>=8}
+function duree(){$('#duree').innerHTML=[[9,'Court'],[14,'Normal'],[19,'Long']].map(([n,t])=>`<button aria-pressed="${n===N}" data-n="${n}">${t}<small>${n} cases</small></button>`).join('')}
+function miennes(){$('#miennes').innerHTML=mienne.map((q,i)=>`<div><span>Cite 3 ${ech(q)}</span><button class="nu" data-i="${i}" aria-label="Supprimer la question ${ech(q)}" style="padding:0;box-shadow:none">×</button></div>`).join('')}
+$('#miennes').onclick=e=>{const b=e.target.closest('button');if(b){mienne.splice(+b.dataset.i,1);ecrire('miennes',mienne);miennes()}};
+$('#ajout').onsubmit=e=>{e.preventDefault();const q=$('#texte').value.trim().replace(/^cite[rz]?\s*(3|trois)\s*(…|\.\.\.)?\s*/i,'');if(!q)return;if(!mienne.includes(q)){mienne.push(q);ecrire('miennes',mienne);ecrire('pioche',[q,...lire('pioche',[])].sort(()=>Math.random()-.5))}$('#texte').value='';miennes()};
+$('#duree').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.n;duree()}};
+$('#plus').onclick=()=>{let k=1;while(noms.includes('Joueur '+k))k++;noms.push('Joueur '+k);joueurs()};
+$('#reprendre').onclick=()=>{if(S.ph==='chrono')S.ph='question';jeu()};
+$('#go').onclick=()=>{
+  noms=noms.map((n,i)=>n.trim()||'Joueur '+(i+1));ecrire('noms',noms);ecrire('cases',N);
+  S={N,j:noms.map(n=>({n,p:0,passe:2,change:2,ko:false,vu:false})),la:0,ph:'tour',msg:[]};jeu()};
+function accueil(){clearInterval(minuteur);J.hidden=true;$('#accueil').hidden=false;$('#reprendre').hidden=!S||S.ph==='fin';joueurs();duree();miennes();scrollTo(0,0)}
+
+/* pioche : toutes les questions passent avant qu'une seule revienne */
+function pioche(){const tout=[...QUESTIONS,...mienne];let p=lire('pioche',[]).filter(q=>tout.includes(q));
+  if(!p.length){p=tout;for(let i=p.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}}
+  S.q=p.pop();ecrire('pioche',p)}
+
+/* règles */
+const danger=(i,n=S.N)=>i>0&&i<n&&i%4===0;
+const enDanger=i=>danger(S.j[i].p)&&!S.j[i].vu;
+function apres(i){for(let k=1;k<S.j.length;k++){const x=(i+k)%S.j.length;if(x===S.la)return -1;if(!S.j[x].ko)return x}return -1}
+function avance(i){const x=S.j[i];x.p=Math.min(S.N,x.p+1);x.vu=false}
+function juge(ok){
+  const avant=JSON.stringify({...S,avant:null,ph:'chrono'}),i=S.qui,x=S.j[i],t=S.j[S.la];S.msg=S.msg.slice(0,0);
+  if(ok){avance(i);if(S.passe){avance(S.la);S.msg.push(`${x.n} réussit : ${t.n} et ${x.n} avancent.`)}else S.msg.push(`${x.n} réussit et avance.`);return fini(avant)}
+  if(enDanger(i)){x.ko=true;x.vu=true;S.chute=(S.chute||[]).concat(`${x.n} rate en zone danger : pion couché, un tour perdu.`)}
+  if(S.passe){avance(S.la);S.msg.push(`${x.n} rate : ${t.n} avance seul.`);return fini(avant)}
+  const s=apres(i);
+  if(s>=0){S.qui=s;S.vol=true;S.ph='question';S.avant=avant;return jeu()}
+  if(t.ko)S.msg.push('Personne ne trouve, personne n’avance.');else{avance(S.la);S.msg.push(`Personne ne trouve : ${t.n} avance.`)}
+  fini(avant)}
+function fini(avant){
+  S.msg.push(...(S.chute||[]));S.chute=[];S.avant=avant;
+  if(S.j.some(x=>x.p>=S.N)){S.ph='fin';return jeu()}
+  S.la=(S.la+1)%S.j.length;
+  while(S.j[S.la].ko){S.j[S.la].ko=false;S.msg.push(`${S.j[S.la].n} passe son tour et relève son pion.`);S.la=(S.la+1)%S.j.length}
+  S.ph='tour';jeu()}
+
+/* sons */
+function note(f,d,v=.15,quand=0){try{const o=son.createOscillator(),g=son.createGain(),t=son.currentTime+quand;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(son.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function chrono(){
+  clearInterval(minuteur);const fin=Date.now()+5000;let vu=6;
+  const v=()=>{const z=$('#cinq');if(!z)return clearInterval(minuteur);const r=Math.ceil((fin-Date.now())/1000);if(r===vu)return;vu=r;
+    if(r>0){z.textContent=r;note(500+(5-r)*110,.12)}else{z.textContent='Stop !';z.className='cinq fin';clearInterval(minuteur);note(180,.5,.3);note(140,.6,.3,.2);navigator.vibrate?.(400)}};
+  minuteur=setInterval(v,50);v()}
+
+/* écrans */
+const pion=(x,i)=>`<span class="pion${x.ko?' ko':''}" style="--c:${COUL[i]}" title="${ech(x.n)}">${ech([...x.n.replace(/^Joueur /,'')][0].toUpperCase())}</span>`;
+function plateau(){const L=[];for(let r=0;r*5<=S.N;r++){const l=[0,1,2,3,4].map(k=>r*5+k);if(r%2)l.reverse();L.push(...l)}
+  return `<div class="plateau${S.j.length>4?' serre':''}" role="img" aria-label="Plateau. ${ech(S.j.map(x=>`${x.n} : case ${x.p} sur ${S.N}`).join(', '))}">${L.map(i=>`<div class="${i===S.N?'ar':danger(i)?'dg':''}"><small>${i===0?'Départ':i===S.N?'Arrivée':danger(i)?'Danger':i}</small>${S.j.map((x,k)=>x.p===i?pion(x,k):'').join('')}</div>`).join('')}</div><div class="joueurs">${S.j.map((x,k)=>`<span>${pion(x,k)}${ech(x.n)}</span>`).join('')}</div>`}
+function pose(gauche,h,actions){J.innerHTML=`<div class="haut"><span>${gauche}</span><button class="nu" id="q">Accueil</button></div>`+h;
+  $('#q').onclick=accueil;for(const k in actions){const b=J.querySelector('#'+k);if(b)b.onclick=actions[k]}
+  scrollTo(0,0);const t=J.querySelector('h2');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
+const defaire=()=>{S=JSON.parse(S.avant);S.ph='chrono';jeu(true)};
+function jeu(muet){
+  clearInterval(minuteur);$('#accueil').hidden=true;J.hidden=false;ecrire('partie',S);
+  const n=S.j.length,t=S.j[S.la],msg=S.msg.length?`<div class="msg" role="status">${S.msg.map(m=>`<p>${ech(m)}</p>`).join('')}</div>`:'',corr=S.avant?'<button class="nu" id="corr">Corriger le dernier jugement</button>':'';
+  if(S.ph==='tour'){
+    pose(`Premier à la case ${S.N}`,`${msg}<h2>Au tour de ${ech(t.n)}</h2>${enDanger(S.la)?'<p class="alerte">Zone danger : réussis, ou tu perds un tour.</p>':''}${plateau()}<div class="pile bas"><button class="vif" id="ok">Je suis ${ech(S.j[(S.la+n-1)%n].n)}, je lis la question</button>${corr}</div>`,
+      {corr:defaire,ok:()=>{try{son||=new AudioContext();son.resume()}catch(e){}pioche();S.qui=S.la;S.vol=S.passe=false;S.chute=[];S.ph='question';S.avant=null;jeu()}});
+  }else if(S.ph==='question'){
+    const x=S.j[S.qui],mien=!S.vol&&!S.passe,s=apres(S.la);
+    pose(S.passe?`${ech(t.n)} a joué Passe`:S.vol?'Raté ! Au suivant':`Question pour ${ech(t.n)}`,`<div class="boite${enDanger(S.qui)?' al':''}"><p>Cite 3</p><h2 class="gros">${ech(S.q)}</h2>${enDanger(S.qui)?`<p><b>Zone danger pour ${ech(x.n)}</b></p>`:''}</div>${S.vol?'<p class="doux" style="text-align:center">Interdit de reprendre une réponse déjà dite.</p>':''}<div class="pile bas"><button class="vif" id="ok" style="min-height:72px">Lancer 5 secondes pour ${ech(x.n)}</button>${mien?`<div class="deux"><button id="passe" ${t.passe&&s>=0?'':'disabled'}>Passe (${t.passe})</button><button id="change" ${t.change?'':'disabled'}>Change (${t.change})</button></div>`:''}${S.vol?corr:''}</div>`,
+      {corr:defaire,ok:()=>{try{son||=new AudioContext();son.resume()}catch(e){}S.ph='chrono';jeu()},passe:()=>{t.passe--;S.passe=true;S.qui=s;jeu()},change:()=>{t.change--;pioche();jeu()}});
+  }else if(S.ph==='chrono'){
+    const x=S.j[S.qui];
+    pose(`À ${ech(x.n)} de répondre`,`<div class="cinq${muet===true?' fin':''}" id="cinq">${muet===true?'Alors ?':5}</div><div class="boite${enDanger(S.qui)?' al':''}"><p>Cite 3</p><h2 class="gros">${ech(S.q)}</h2></div><div class="deux bas"><button class="nu" id="ko" style="min-height:76px">Raté</button><button class="vif" id="ok" style="min-height:76px">Réussi !</button></div>`,{ok:()=>juge(true),ko:()=>juge(false)});
+    if(muet!==true)chrono();
+  }else{
+    const g=S.j.filter(x=>x.p>=S.N).map(x=>x.n);
+    pose('Partie terminée',`<div class="boite" style="flex:none"><h2 class="gros">${ech(g.length>1?`${g.join(' et ')} gagnent ensemble !`:`${g[0]} gagne !`)}</h2></div>${msg}${plateau()}<div class="pile bas"><button class="vif" id="ok">Rejouer</button>${corr}</div>`,{corr:defaire,ok:()=>{noms=S.j.map(x=>x.n);N=S.N;$('#go').click()}});
+  }
+  veille()}
+async function veille(){try{if(!verrou||verrou.released)verrou=await navigator.wakeLock?.request('screen')}catch(e){}}
+accueil();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script src="../../menu.js" defer></script></body></html>
