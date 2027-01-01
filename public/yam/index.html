@@ -20,7 +20,11 @@ button:disabled{opacity:.5;cursor:default}button.or{background:var(--or);color:v
 h1{font-size:40px;line-height:1}
 .panneau{background:var(--carte);color:var(--ink);border-radius:22px;padding:18px;display:grid;gap:14px}.panneau h2{font-size:22px;line-height:1.15}.panneau p{color:var(--ink2)}
 .pile{display:grid;gap:8px}
-.ligne{display:grid;grid-template-columns:1fr 44px;gap:8px}.ligne button{padding:0;font-size:22px;font-weight:400}.ligne:only-child{grid-template-columns:1fr}
+#noms{display:grid;grid-template-columns:1fr 1fr;gap:8px}#noms button{min-height:54px;font-size:18px;box-shadow:inset 0 0 0 2px var(--trait);overflow:hidden;text-overflow:ellipsis}#noms [aria-pressed=true]{background:var(--libre);box-shadow:inset 0 0 0 3px var(--or)}
+.ligne{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.ligne span{font-weight:500;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+#duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;font-size:18px;font-weight:600;margin-bottom:14px}#duel b{font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#duel span{overflow:hidden;text-overflow:ellipsis}#duel small{grid-column:1/-1;font-weight:400;font-size:14px;color:var(--sur2)}
+#bilan :is(th,td),#bilan{border-color:#ffffff38}#bilan thead th{font-weight:400;font-size:14px;color:var(--sur2)}#bilan tbody th{font-size:17px}#bilan td{font-size:17px}
+.parties{list-style:none;margin:0;padding:0}.parties li{display:grid;grid-template-columns:5.2em 1fr;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}.parties small{font-size:14px;line-height:1.7;opacity:.8}.parties b{font-weight:600}
 input{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;border:2px solid var(--trait);border-radius:12px;padding:8px 12px;background:transparent;color:var(--ink);width:100%}input::placeholder{color:var(--ink2);opacity:1}
 #bots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bots button{padding:12px 6px;display:grid;justify-items:center;align-content:start;gap:4px;box-shadow:inset 0 0 0 2px var(--trait)}#bots svg{width:52px;height:52px}
 #bots small{font-weight:400;font-size:13px;line-height:1.25;color:var(--ink2)}#bots [aria-pressed=true]{background:var(--libre);box-shadow:inset 0 0 0 3px var(--or)}
@@ -70,14 +74,16 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:8px}dialog p{color:var(-
  <section class="panneau" id="prep">
   <h2>Qui joue ?</h2>
   <div class="pile" id="noms"></div>
-  <button class="nu" id="plus">Ajouter une personne</button>
+  <button class="nu" id="plus">Gérer les pseudos</button>
   <p>Des bots autour de la table</p>
   <div id="bots"></div>
   <button class="or" id="go"></button>
  </section>
  <button id="regles">Règles et points</button>
+ <section id="suivi" hidden><p class="titre">Victoires et défaites</p><div id="duel"></div><table id="bilan"></table></section>
+ <section id="passe" hidden><p class="titre">Dernières parties</p><ol class="parties" id="recentes"></ol><button class="nu" id="tout" style="width:100%;margin-top:10px">Voir toutes les parties</button></section>
  <section id="best" hidden><p class="titre">Meilleurs scores</p><ol id="records"></ol></section>
- <p class="note">Pour jouer hors ligne, ajoute Yam à ton écran d’accueil depuis le menu de ton navigateur, puis ouvre-le une fois avec du réseau. Les scores sont gardés sur cet appareil seulement.</p>
+ <p class="note">Pour jouer hors ligne, ajoute Yam à ton écran d’accueil depuis le menu de ton navigateur, puis ouvre-le une fois avec du réseau. Les pseudos et l’historique sont gardés sur cet appareil seulement.</p>
 </main>
 <main id="jeu" hidden>
  <div id="tete"><button class="nu" id="retour" aria-label="Retour à l’accueil du jeu">‹</button><button id="scores" aria-label="Voir toutes les feuilles"></button></div>
@@ -91,8 +97,11 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:8px}dialog p{color:var(-
 <script>{
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),CLE='yam-1',MAX=6;
 // pg : partie en cours {j:[{n,b,f}], t:joueur, des, garde, reste:lancers restants, lance:a-t-il lancé, dit:dernier coup}
-let S={noms:[''],bots:['odette'],pg:null,scores:[]},sel=null,neuf=null,jeton=0,vite=false,roule=false;
+// pseudos : tous ceux connus ; noms : ceux qui jouent ; histo : parties finies, la plus récente d’abord {d:date, r:[{n,b,s}]}
+let S={pseudos:['Max','Kiki'],noms:['Max','Kiki'],bots:[],pg:null,scores:[],histo:[]},sel=null,neuf=null,jeton=0,vite=false,roule=false;
 try{S={...S,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){/* stockage refusé ou abîmé */}
+// avant les pseudos, noms contenait le texte des champs, parfois vide
+S.noms=[...new Set(S.noms.map(n=>n.trim()).filter(Boolean))];S.pseudos=[...new Set([...S.pseudos,...S.noms])];if(!S.noms.length)S.noms=S.pseudos.slice(0,2);
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){/* stockage refusé */}};
 const bot=id=>Yam.BOTS.find(b=>b.id===id);
 
@@ -109,20 +118,45 @@ function accueil(){
   if(G){$('encours').innerHTML=`<h2>Partie en cours</h2><p>${G.j.map(j=>`${esc(j.n)} ${Yam.total(j.f)}`).join(', ')}</p><button class="or" id="rep">Reprendre</button><button class="nu" id="stop">Abandonner la partie</button>`;
     $('rep').onclick=ouvrir;$('stop').onclick=()=>{boite('<h2>Abandonner cette partie ?</h2><p>Les scores de cette partie seront perdus.</p><div class="pile"><button class="or" id="oui">Abandonner</button><button class="nu" id="non">Garder la partie</button></div>');$('oui').onclick=()=>{S.pg=null;garder();fermer();accueil()};$('non').onclick=fermer}}
   else preparer();
-  $('best').hidden=!S.scores.length;
-  $('records').innerHTML=S.scores.map(x=>`<li><span>${esc(x.n)}</span><small>${new Date(x.d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}</small><b>${x.s}</b></li>`).join('');
+  historique();$('best').hidden=!S.scores.length;
+  $('records').innerHTML=S.scores.map(x=>`<li><span>${esc(x.n)}</span><small>${jour(x.d,true)}</small><b>${x.s}</b></li>`).join('');
 }
+const jour=(d,an)=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',...(an?{year:'numeric'}:{})});
+
+// ---------- victoires et défaites
+// Être seul en tête est une victoire, à plusieurs une égalité. Une partie en solo ne compte pas.
+function issue(p,n){const x=p.r.find(y=>y.n===n&&!y.b);if(!x||p.r.length<2)return null;const m=Math.max(...p.r.map(y=>y.s));return x.s<m?'d':p.r.filter(y=>y.s===m).length>1?'e':'v'}
+// face à face : qui des deux finit devant, même si d'autres jouent aussi
+function face2(a,b){let x=0,y=0,e=0;for(const p of S.histo){const i=p.r.find(q=>q.n===a&&!q.b),j=p.r.find(q=>q.n===b&&!q.b);if(i&&j){if(i.s>j.s)x++;else if(i.s<j.s)y++;else e++}}return{x,y,e,n:x+y+e}}
+const partie=p=>{const r=[...p.r].sort((a,b)=>b.s-a.s);return`<li><small>${jour(p.d)}</small><span>${r.map(x=>{const t=`${esc(x.n)} ${x.s}`;return x.s===r[0].s?`<b>${t}</b>`:t}).join(', ')}</span></li>`};
+function historique(){
+  const L=S.pseudos.map(n=>{const c={v:0,d:0,e:0};for(const p of S.histo){const i=issue(p,n);if(i)c[i]++}return{n,...c}}).filter(x=>x.v+x.d+x.e).sort((a,b)=>b.v-a.v||a.d-b.d),eg=L.some(x=>x.e);
+  $('suivi').hidden=!L.length;
+  $('bilan').innerHTML=`<thead><tr><th></th><th>Victoires</th><th>Défaites</th>${eg?'<th>Égalités</th>':''}</tr></thead><tbody>${L.map(x=>`<tr><th>${esc(x.n)}</th><td>${x.v}</td><td>${x.d}</td>${eg?`<td>${x.e}</td>`:''}</tr>`).join('')}</tbody>`;
+  const[a,b]=S.noms.length===2?S.noms:S.pseudos,f=a&&b?face2(a,b):{n:0};$('duel').hidden=!f.n;
+  if(f.n)$('duel').innerHTML=`<span>${esc(a)}</span><b>${f.x} à ${f.y}</b><span>${esc(b)}</span><small>Face à face, sur ${f.n} partie${f.n>1?'s':''} ensemble${f.e?`, dont ${f.e} à égalité`:''}</small>`;
+  $('passe').hidden=!S.histo.length;$('recentes').innerHTML=S.histo.slice(0,5).map(partie).join('');$('tout').hidden=S.histo.length<6;
+}
+$('tout').onclick=()=>{boite(`<h2>Toutes les parties</h2><ol class="parties" style="margin-bottom:14px">${S.histo.map(partie).join('')}</ol><button class="or" id="ok" style="width:100%">Fermer</button>`);$('ok').onclick=fermer};
 const nb=()=>S.noms.length+S.bots.length;
 function preparer(){
-  $('noms').innerHTML=S.noms.map((n,i)=>`<div class="ligne"><input data-i="${i}" maxlength="12" autocomplete="off" aria-label="Prénom ${i+1}" placeholder="${S.noms.length>1?'Joueur '+(i+1):'Ton prénom'}" value="${esc(n)}">${S.noms.length>1?`<button class="nu" data-x="${i}" aria-label="Retirer ${esc(n||'joueur '+(i+1))}">×</button>`:''}</div>`).join('');
+  $('noms').innerHTML=S.pseudos.map((n,i)=>`<button data-p="${i}" aria-pressed="${S.noms.includes(n)}"${nb()>=MAX&&!S.noms.includes(n)?' disabled':''}>${esc(n)}</button>`).join('');
   $('bots').innerHTML=Yam.BOTS.map(b=>`<button data-b="${b.id}" aria-pressed="${S.bots.includes(b.id)}"${nb()>=MAX&&!S.bots.includes(b.id)?' disabled':''}>${tete(b.id)}${b.nom}<small>${b.mot}</small><small>${b.moy} points en moyenne</small></button>`).join('');
-  $('plus').disabled=nb()>=MAX;$('go').textContent=nb()>1?`Jouer à ${nb()}`:'Jouer en solo';
+  $('go').disabled=!S.noms.length;$('go').textContent=!S.noms.length?'Choisis au moins un pseudo':nb()>1?`Jouer à ${nb()}`:'Jouer en solo';
 }
-$('noms').oninput=e=>{S.noms[e.target.dataset.i]=e.target.value;garder()};
-$('noms').onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){S.noms.splice(x,1);garder();preparer()}};
-$('plus').onclick=()=>{S.noms.push('');garder();preparer();$('noms').lastChild.firstChild.focus()};
+// l'ordre de jeu suit l'ordre des pseudos
+const choisir=l=>{S.noms=S.pseudos.filter(n=>l.includes(n));garder();preparer();historique()};
+$('noms').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;const n=S.pseudos[b.dataset.p];choisir(S.noms.includes(n)?S.noms.filter(x=>x!==n):[...S.noms,n])};
+$('plus').onclick=()=>{
+  boite(`<h2>Pseudos</h2><form id="fp" class="pile" style="margin-bottom:16px"><input id="np" maxlength="12" autocomplete="off" aria-label="Nouveau pseudo" placeholder="Nouveau pseudo"><button class="or">Ajouter</button></form><div class="pile">${S.pseudos.map((n,i)=>`<div class="ligne"><span>${esc(n)}</span><button class="nu" data-x="${i}" aria-label="Retirer ${esc(n)}">Retirer</button></div>`).join('')}</div><p style="margin:14px 0">Retirer un pseudo ne supprime pas ses parties. Ajoute-le de nouveau pour revoir son bilan.</p><button class="nu" id="ok" style="width:100%">Fermer</button>`);
+  $('ok').onclick=fermer;
+  $('fp').onsubmit=e=>{e.preventDefault();const n=$('np').value.trim();if(!n)return;
+    const deja=S.pseudos.find(x=>x.toLowerCase()===n.toLowerCase())||S.histo.flatMap(p=>p.r).find(x=>!x.b&&x.n.toLowerCase()===n.toLowerCase())?.n||n; // « kiki » retrouve « Kiki »
+    if(!S.pseudos.includes(deja))S.pseudos.push(deja);choisir(nb()<MAX?[...S.noms,deja]:S.noms);fermer()};
+  $('dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.pseudos.splice(b.dataset.x,1);choisir(S.noms);$('plus').onclick()});
+};
 $('bots').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const id=b.dataset.b;S.bots=S.bots.includes(id)?S.bots.filter(x=>x!==id):[...S.bots,id];garder();preparer()};
-$('go').onclick=()=>commencer([...S.noms.map((n,i)=>({n:n.trim()||(S.noms.length>1?'Joueur '+(i+1):'Toi')})),...Yam.BOTS.filter(b=>S.bots.includes(b.id)).map(b=>({n:b.nom,b:b.id}))]);
+$('go').onclick=()=>commencer([...S.noms.map(n=>({n})),...Yam.BOTS.filter(b=>S.bots.includes(b.id)).map(b=>({n:b.nom,b:b.id}))]);
 function commencer(j){S.pg={j:j.map(x=>({...x,f:Array(13).fill(null)})),t:0,dit:''};debutTour();ouvrir()}
 
 function boite(html,bloque){const d=$('dlg');d.innerHTML=html;d.oncancel=e=>{if(bloque)e.preventDefault()};if(!d.open)d.showModal();d.scrollTop=0}
@@ -261,9 +295,11 @@ function fin(){
   const G=S.pg,R=G.j.map(j=>({n:j.n,b:j.b,s:Yam.total(j.f)})).sort((a,b)=>b.s-a.s),h=R.filter(x=>!x.b),avant=S.scores[0]?.s||0,record=h[0].s>avant&&avant>0,g=R.filter(x=>x.s===R[0].s);
   const seul=R.length===1,titre=seul?`${R[0].s} points`:g.length>1?'Égalité':g[0].n==='Toi'?'Tu gagnes':`${esc(g[0].n)} gagne`;
   const detail=record?`Nouveau record de cet appareil${h[0].n==='Toi'||seul?'':`, par ${esc(h[0].n)}`}. L’ancien était de ${avant}.`:seul&&avant?`Le record de cet appareil est de ${avant}.`:'';
+  S.histo=[{d:Date.now(),r:R.map(({n,b,s})=>b?{n,b,s}:{n,s})},...S.histo].slice(0,1000);
+  const f=h.length===2?face2(h[0].n,h[1].n):null,suite=f&&f.n>1?(f.x===f.y?`${esc(h[0].n)} et ${esc(h[1].n)} sont à ${f.x} partout.`:`${esc((f.x>f.y?h[0]:h[1]).n)} mène ${Math.max(f.x,f.y)} à ${Math.min(f.x,f.y)} contre ${esc((f.x>f.y?h[1]:h[0]).n)}.`):'';
   S.scores=[...S.scores,...h.map(x=>({n:x.n,s:x.s,d:Date.now()}))].sort((a,b)=>b.s-a.s).slice(0,5);S.pg=null;garder();
   const table=tableau(G);
-  boite(`<h2>${titre}</h2>${detail?`<p>${detail}</p>`:''}${seul?'':`<ol class="rang">${R.map(x=>`<li><span>${R.findIndex(y=>y.s===x.s)+1}</span><span>${esc(x.n)}</span><b>${x.s}</b></li>`).join('')}</ol>`}${table}<div class="pile"><button class="or" id="re">Rejouer</button><button class="nu" id="ac">Retour à l’accueil</button></div>`,true);
+  boite(`<h2>${titre}</h2>${suite||detail?`<p>${[suite,detail].filter(Boolean).join(' ')}</p>`:''}${seul?'':`<ol class="rang">${R.map(x=>`<li><span>${R.findIndex(y=>y.s===x.s)+1}</span><span>${esc(x.n)}</span><b>${x.s}</b></li>`).join('')}</ol>`}${table}<div class="pile"><button class="or" id="re">Rejouer</button><button class="nu" id="ac">Retour à l’accueil</button></div>`,true);
   // le premier à jouer change à chaque revanche
   $('re').onclick=()=>{fermer();const j=G.j.map(({n,b})=>b?{n,b}:{n});commencer([...j.slice(1),j[0]])};$('ac').onclick=()=>{fermer();accueil()};
 }
