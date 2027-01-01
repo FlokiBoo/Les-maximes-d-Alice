@@ -24,7 +24,7 @@ h1{font-size:40px;line-height:1}
 .ligne{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.ligne span{font-weight:500;font-size:18px;overflow:hidden;text-overflow:ellipsis}
 #duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;font-size:20px;font-weight:600}#duel>b{font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#duel>span{overflow:hidden;text-overflow:ellipsis}#duel>:is(small,ol,button){grid-column:1/-1}#duel>small{font-weight:400;font-size:14px;color:var(--sur2)}#duel ol{text-align:left;font-size:16px;font-weight:400}
 #bilan :is(th,td),#bilan{border-color:#ffffff38}#bilan thead th{font-weight:400;font-size:14px;color:var(--sur2)}#bilan tbody th{font-size:17px}#bilan td{font-size:17px}
-.parties{list-style:none;margin:0;padding:0}.parties li{display:grid;grid-template-columns:5.2em 1fr;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}.parties small{font-size:14px;line-height:1.7;opacity:.8}.parties b{font-weight:600}
+.parties{list-style:none;margin:0;padding:0}.parties li{display:grid;grid-template-columns:4em 1fr auto;gap:8px;align-items:center;min-height:45px;padding:0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}.parties small{font-size:14px;line-height:1.7;opacity:.8}.parties b{font-weight:600}.parties button{background:none;color:inherit;font-weight:500;font-size:14px;padding:0 0 0 8px;text-decoration:underline;text-underline-offset:3px}
 input{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;border:2px solid var(--trait);border-radius:12px;padding:8px 12px;background:transparent;color:var(--ink);width:100%}input::placeholder{color:var(--ink2);opacity:1}
 #bots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bots button{padding:12px 6px;display:grid;justify-items:center;align-content:start;gap:4px;box-shadow:inset 0 0 0 2px var(--trait)}#bots svg{width:52px;height:52px}
 #bots small{font-weight:400;font-size:13px;line-height:1.25;color:var(--ink2)}#bots [aria-pressed=true]{background:var(--libre);box-shadow:inset 0 0 0 3px var(--or)}
@@ -135,14 +135,23 @@ const jour=(d,an)=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'
 function issue(p,n){const x=p.r.find(y=>y.n===n&&!y.b);if(!x||p.r.length<2)return null;const m=Math.max(...p.r.map(y=>y.s));return x.s<m?'d':p.r.filter(y=>y.s===m).length>1?'e':'v'}
 // face à face : qui des deux finit devant, même si d'autres jouent aussi
 function face2(a,b){let e=0,x=0,y=0;const av=a!==b&&a in AVANT&&b in AVANT;if(av){x=AVANT[a];y=AVANT[b]}for(const p of S.histo){const i=p.r.find(q=>q.n===a&&!q.b),j=p.r.find(q=>q.n===b&&!q.b);if(i&&j){if(i.s>j.s)x++;else if(i.s<j.s)y++;else e++}}return{x,y,e,n:x+y+e,av:av?AV:0}}
-const partie=p=>{const r=[...p.r].sort((a,b)=>b.s-a.s);return`<li><small>${jour(p.d)}</small><span>${r.map(x=>{const t=`${esc(x.n)} ${x.s}`;return x.s===r[0].s?`<b>${t}</b>`:t}).join(', ')}</span></li>`};
+const gens=p=>p.r.filter(x=>!x.b),corriger=p=>gens(p).length>1?`<button data-cor="${p.d}" aria-label="Corriger la partie du ${jour(p.d)}">Corriger</button>`:'';
+// deux personnes ont joué l'une à la place de l'autre : on échange leurs noms, ici et dans les meilleurs scores
+function echanger(p,a,b){const autre=n=>n===a?b:n===b?a:n;
+  for(const x of S.scores)if((x.n===a||x.n===b)&&Math.abs(x.d-p.d)<1000)x.n=autre(x.n);
+  for(const x of gens(p))x.n=autre(x.n);garder()}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cor]');if(!c)return;const p=S.histo.find(x=>x.d===+c.dataset.cor),g=gens(p);
+  const P=g.flatMap((x,i)=>g.slice(i+1).map(y=>[x.n,y.n]));
+  boite(`<h2>Corriger cette partie</h2><p>${jour(p.d,true)} : ${p.r.map(x=>`${esc(x.n)} ${x.s}`).join(', ')}</p><p>Si vous avez joué l’un à la place de l’autre, échange les noms. Les scores restent les mêmes, et tu peux refaire l’échange pour annuler.</p><div class="pile">${P.map(([a,b],i)=>`<button class="or" data-ech="${i}">Échanger ${esc(a)} et ${esc(b)}</button>`).join('')}<button class="nu" id="non">Ne rien changer</button></div>`);
+  $('non').onclick=fermer;$('dlg').querySelectorAll('[data-ech]').forEach(x=>x.onclick=()=>{echanger(p,...P[x.dataset.ech]);fermer();accueil()})});
+const partie=p=>{const r=[...p.r].sort((a,b)=>b.s-a.s);return`<li><small>${jour(p.d)}</small><span>${r.map(x=>{const t=`${esc(x.n)} ${x.s}`;return x.s===r[0].s?`<b>${t}</b>`:t}).join(', ')}</span>${corriger(p)}</li>`};
 function historique(){
   const L=S.pseudos.map(n=>{const c={v:AVANT[n]||0,d:n in AVANT?AV-AVANT[n]:0,e:0};for(const p of S.histo){const i=issue(p,n);if(i)c[i]++}return{n,...c}}).filter(x=>x.v+x.d+x.e).sort((a,b)=>b.v-a.v||a.d-b.d),eg=L.some(x=>x.e);
   $('suivi').hidden=!L.length;
   $('bilan').innerHTML=`<thead><tr><th></th><th>Victoires</th><th>Défaites</th>${eg?'<th>Égalités</th>':''}</tr></thead><tbody>${L.map(x=>`<tr><th>${esc(x.n)}</th><td>${x.v}</td><td>${x.d}</td>${eg?`<td>${x.e}</td>`:''}</tr>`).join('')}</tbody>`;
   // toujours les deux premiers pseudos, même à 0 partout
   const[a,b]=S.pseudos,f=a&&b?face2(a,b):null,ens=f?S.histo.filter(p=>[a,b].every(n=>p.r.some(x=>x.n===n&&!x.b))):[];$('duel').hidden=!f;
-  const manche=p=>{const[x,y]=[a,b].map(n=>p.r.find(q=>q.n===n&&!q.b).s);return`<li><small>${jour(p.d)}</small><span>${x===y?`Égalité, ${x} partout`:`<b>${esc(x>y?a:b)}</b> gagne ${Math.max(x,y)} à ${Math.min(x,y)}`}</span></li>`};
+  const manche=p=>{const[x,y]=[a,b].map(n=>p.r.find(q=>q.n===n&&!q.b).s);return`<li><small>${jour(p.d)}</small><span>${x===y?`Égalité, ${x} partout`:`<b>${esc(x>y?a:b)}</b> gagne ${Math.max(x,y)} à ${Math.min(x,y)}`}</span>${corriger(p)}</li>`};
   if(f){$('duel').innerHTML=`<span>${esc(a)}</span><b>${f.x} à ${f.y}</b><span>${esc(b)}</span><small>${f.n?`${f.n} partie${f.n>1?'s':''} ensemble${f.av?`, dont ${f.av} avant l’historique`:''}${f.e?`, ${f.e} à égalité`:''}`:'Aucune partie finie ensemble pour l’instant'}</small>${ens.length?`<ol class="parties">${ens.slice(0,3).map(manche).join('')}</ol>`:''}${ens.length>3?'<button class="nu" id="tousduel">Voir tout l’historique</button>':''}`;
     if(ens.length>3)$('tousduel').onclick=()=>{boite(`<h2>${esc(a)} ${f.x} à ${f.y} ${esc(b)}</h2><ol class="parties" style="margin-bottom:14px">${ens.map(manche).join('')}</ol><button class="or" id="ok" style="width:100%">Fermer</button>`);$('ok').onclick=fermer}}
   $('passe').hidden=S.histo.every(p=>ens.includes(p)&&p.r.length===2);$('recentes').innerHTML=S.histo.slice(0,5).map(partie).join('');$('tout').hidden=S.histo.length<6;
