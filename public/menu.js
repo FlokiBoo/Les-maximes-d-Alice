@@ -9,6 +9,7 @@ const PAGES=[
  {id:'pattes-et-legendes',url:'pattes-et-legendes/index.html',nom:'Pattes & Légendes',txt:'Quatre héros contre les monstres des légendes',c:'#e2662a',s:'P'},
  {id:'motelo',url:'motelo/index.html',nom:'Motelo',txt:'Le jeu de lettres contre des bots de ton niveau',c:'#2f55e8',s:'M'},
  {id:'carrement',url:'carrement/index.html',nom:'Carrément',txt:'Le jeu de cartes à quatre défis, en équipes',c:'#12352f',s:'C'},
+ {id:'yam',url:'yam/index.html',nom:'Yam',txt:'Le jeu de dés classique, seul ou à plusieurs',c:'#8a1c46',s:'Y'},
  {id:'retro-2026',url:'retro-2026/index.html',nom:'Rétro 2026',txt:'Le bilan de l’année, Max et Kiki',c:'#c8482a',s:'26'}];
 const rel=location.href.startsWith(base)?location.href.slice(base.length):'';
 const ici=(PAGES.find((p,i)=>i&&rel.startsWith(p.id))||PAGES[0]).id;
@@ -30,10 +31,10 @@ function pose(){
   #ms b{display:block;font-size:17px}#ms small{display:block;font-size:14px;color:#5c5c58}`;
   document.head.append(css);
   const b=document.createElement('button');b.id='ms-btn';b.type='button';b.innerHTML='<i></i>Menu';b.setAttribute('aria-haspopup','dialog');
-  if(ici==='jeu'||ici==='pattes-et-legendes'||ici==='motelo'||ici==='carrement'||ici==='retro-2026')b.lastChild.data='Autres pages';
+  if(ici==='jeu'||ici==='pattes-et-legendes'||ici==='motelo'||ici==='carrement'||ici==='yam'||ici==='retro-2026')b.lastChild.data='Autres pages';
   const d=document.createElement('dialog');d.id='ms';d.setAttribute('aria-label','Autres pages');
   d.innerHTML='<div class="h">Aller à<button type="button" aria-label="Fermer">×</button></div><nav>'+PAGES.map(p=>`<a href="${base+p.url}"${p.id===ici?' aria-current="page"':''}><span style="background:${p.c}">${p.s}</span><div><b>${p.nom}</b><small>${p.id===ici?'Tu es ici':p.txt}</small></div></a>`).join('')+'</nav>';
-  (ici==='jeu'&&document.getElementById('menu')||ici==='pattes-et-legendes'&&document.getElementById('ecran')||(ici==='motelo'||ici==='carrement'||ici==='retro-2026')&&document.getElementById('accueil')||document.body).append(b);document.body.append(d);
+  (ici==='jeu'&&document.getElementById('menu')||ici==='pattes-et-legendes'&&document.getElementById('ecran')||(ici==='motelo'||ici==='carrement'||ici==='yam'||ici==='retro-2026')&&document.getElementById('accueil')||document.body).append(b);document.body.append(d);
   b.onclick=()=>d.showModal();
   d.onclick=e=>{const a=e.target.closest('a');if(e.target===d||e.target.closest('button')||(a&&a.hasAttribute('aria-current'))){e.preventDefault();d.close()}};
   d.addEventListener('keydown',e=>e.stopPropagation()); // les raccourcis du jeu ne réagissent pas derrière le panneau
