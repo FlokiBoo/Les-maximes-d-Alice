@@ -28,13 +28,13 @@ input{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;border:2px solid 
 .titre{font-size:20px;font-weight:600;margin-bottom:8px}#records{margin:0;padding:0;list-style:none}#records li{display:grid;grid-template-columns:1fr auto 3em;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff38}#records small{color:var(--sur2);font-size:14px}#records b{text-align:right;font-size:20px;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--sur2)}
 
-#jeu{height:100%;height:100dvh;min-height:545px;max-width:560px;margin:auto;padding:8px 8px 10px;display:flex;flex-direction:column;gap:8px}
+#jeu{height:100%;height:100dvh;min-height:560px;max-width:560px;margin:auto;padding:8px 8px 10px;display:flex;flex-direction:column;gap:8px}
 #tete{display:grid;grid-template-columns:44px 1fr;gap:6px}#tete>button{padding:0;font-size:22px}
 #scores{display:flex;gap:4px;padding:0;background:transparent;color:inherit;border-radius:12px}
 #scores span{flex:1 1 0;border-radius:12px;padding:4px 6px;font-weight:400;font-size:13px;line-height:1.15;color:var(--sur2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 #scores b{display:block;color:var(--sur);font-size:21px;font-variant-numeric:tabular-nums}#scores .la{background:var(--or);color:var(--encre)}#scores .la b{color:inherit}
-#feuille{flex:1 1 auto;max-height:420px;background:var(--carte);color:var(--ink);border-radius:18px;padding:6px;display:grid;grid-template:repeat(7,1fr)/1fr 1fr;grid-auto-flow:column;gap:4px 6px}
-#feuille>*{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:38px;padding:0 10px 0 8px;border-radius:10px;background:transparent;font-weight:500;font-size:16px;text-align:left;opacity:1;color:var(--ink);line-height:1.1}
+#feuille{flex:1 1 290px;max-height:350px;background:var(--carte);color:var(--ink);border-radius:18px;padding:6px;display:grid;grid-template:repeat(7,1fr)/1fr 1fr;grid-auto-flow:column;gap:4px 6px}
+#feuille>*{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:32px;padding:0 10px 0 8px;border-radius:10px;background:transparent;font-weight:500;font-size:16px;text-align:left;opacity:1;color:var(--ink);line-height:1.1}
 #feuille>.bas{grid-template-columns:1fr auto}#feuille svg{width:24px;height:24px}
 #feuille b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 #feuille .vide{color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--trait)}#feuille .vide b{font-weight:400}
@@ -42,23 +42,25 @@ input{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;border:2px solid 
 #feuille .sel{background:var(--or);color:var(--encre)!important;box-shadow:none}
 #feuille .neuf{animation:neuf 1s ease-out}@keyframes neuf{0%,40%{background:var(--or);color:var(--encre)}}
 #feuille .prime{color:var(--ink2);font-size:15px;border-top:1.5px solid var(--trait);border-radius:0}#feuille .prime b{font-size:16px}#feuille .prime.fait,#feuille .prime.fait b{color:var(--ink);font-weight:600}
-#dit{min-height:44px;display:grid;place-items:center;text-align:center;font-size:16px;line-height:1.3;padding:0 8px;text-wrap:balance}
-#des{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:420px;width:100%;margin:0 auto}
-#des button{--t:min(56px,13vw);background:transparent;padding:10px 0 4px;color:var(--sur);display:grid;justify-items:center;gap:6px;border-radius:14px;font-size:13px;font-weight:500;opacity:1;min-height:0}
-#des i{display:block;font-style:normal;height:18px;line-height:18px;visibility:hidden}#des [aria-pressed=true] i{visibility:visible;color:var(--or)}
-.support{width:var(--t);height:var(--t);perspective:420px;transition:transform .15s;border-radius:24%}[aria-pressed=true] .support{transform:translateY(-6px);box-shadow:0 0 0 4px var(--or)}
-.cube{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.25,1)}
+#dit{min-height:40px;display:grid;place-items:center;text-align:center;font-size:16px;line-height:1.3;padding:0 8px;text-wrap:balance}
+#des{--t:min(50px,13vw);flex:2 1 110px;min-height:110px;max-height:300px;position:relative;overflow:hidden;border-radius:18px;background:light-dark(#6a1033,#23060f);box-shadow:inset 0 0 0 3px light-dark(#b2466f,#6b2340),inset 0 8px 18px #0006}
+#des button{position:absolute;left:0;top:0;width:calc(var(--t) + 10px);height:calc(var(--t) + 10px);margin:calc(var(--t)/-2 - 5px) 0 0 calc(var(--t)/-2 - 5px);padding:5px;min-height:0;background:none;border-radius:16px;opacity:1}
+.ombre{position:absolute;inset:5px;border-radius:30%;background:#0007;filter:blur(4px)}
+.support{display:block;position:relative;width:var(--t);height:var(--t);perspective:420px}
+.support::after{content:"";position:absolute;inset:-4px;border-radius:27%;transform:rotate(var(--a,0deg));box-shadow:0 0 0 3px var(--or);opacity:0;scale:1.3;transition:opacity .15s,scale .15s}
+[aria-pressed=true] .support::after{opacity:1;scale:1}#des [aria-pressed=true] rect:first-child{fill:#ffdf8f}
+.cube{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .cube svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.repos .support{opacity:.35}
+.repos .support{opacity:.45}
 .fete .support{animation:fete .5s ease-out 2}#des button:nth-child(2n) .support{animation-delay:.1s}@keyframes fete{50%{transform:translateY(-18px)}}
-#cmd{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cmd button{min-height:54px;font-size:17px;padding:6px 8px}#cmd button:only-child,#cmd button[hidden]~button,#cmd button:has(~button[hidden]){grid-column:1/-1}
+#cmd{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cmd button{min-height:50px;font-size:17px;padding:6px 8px}#cmd button:only-child,#cmd button[hidden]~button,#cmd button:has(~button[hidden]){grid-column:1/-1}
 dialog{border:0;border-radius:20px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto;background:var(--carte);color:var(--ink)}dialog::backdrop{background:#1d0410b0}
 dialog h2{font-size:24px;line-height:1.15;margin-bottom:8px}dialog p{color:var(--ink2);margin-bottom:12px}
 .rang{list-style:none;margin:0 0 16px;padding:0}.rang li{display:grid;grid-template-columns:1.6em 1fr auto;align-items:baseline;gap:8px;padding:8px 0;border-top:1px solid var(--trait);font-size:18px}.rang b{font-size:24px;font-variant-numeric:tabular-nums}.rang li:first-child{border:0}.rang li:first-child b{font-size:36px;line-height:1}
 .defile{overflow-x:auto;margin:0 0 14px}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:4px 6px;border-bottom:1px solid var(--trait);text-align:center}th:first-child{text-align:left;font-weight:500;white-space:nowrap}thead th{font-weight:600}tfoot :is(th,td){font-weight:700;font-size:17px;border:0}
 .regles{margin:0 0 14px;padding:0;list-style:none}.regles li{padding:7px 0;border-top:1px solid var(--trait)}.regles b{display:block}
 @media(max-height:600px) and (min-aspect-ratio:1/1){ /* téléphone couché : feuille à gauche, dés à droite */
-  #jeu{min-height:320px;max-width:980px;display:grid;grid-template:auto 1fr auto auto/1.15fr 1fr;gap:6px 14px}#tete{grid-column:1/-1}#feuille{grid-row:2/-1;max-height:none;gap:3px 6px}#feuille>*{min-height:0;font-size:15px}#dit{align-self:center}
+  #jeu{min-height:320px;max-width:980px;display:grid;grid-template:auto auto 1fr auto/1.15fr 1fr;gap:6px 14px}#tete{grid-column:1/-1}#feuille{grid-row:2/-1;max-height:none;gap:3px 6px}#feuille>*{min-height:0;font-size:15px}#des{max-height:none;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -125,25 +127,85 @@ function commencer(j){S.pg={j:j.map(x=>({...x,f:Array(13).fill(null)})),t:0,dit:
 
 function boite(html,bloque){const d=$('dlg');d.innerHTML=html;d.oncancel=e=>{if(bloque)e.preventDefault()};if(!d.open)d.showModal();d.scrollTop=0}
 const fermer=()=>$('dlg').close();
-$('regles').onclick=()=>{boite(`<h2>Règles et points</h2><p>À ton tour, lance les cinq dés, puis relance ceux que tu veux, deux fois au plus. Inscris ensuite le résultat dans une case libre. Si rien ne convient, il faut barrer une case, qui vaut alors 0. La partie finit quand toutes les feuilles sont pleines.</p><ul class="regles">${Yam.CASES.map((c,i)=>i&&i<6?'':`<li><b>${i?c.nom:'As à Six'}</b>${i?c.aide:'Additionne les dés de la valeur choisie.'}</li>`).join('')}<li><b>Bonus</b>${Yam.BONUS} points de plus si les cases As à Six atteignent ${Yam.SEUIL} points, soit trois dés de chaque en moyenne.</li></ul><button class="or" id="ok" style="width:100%">Compris</button>`);$('ok').onclick=fermer};
+$('regles').onclick=()=>{boite(`<h2>Règles et points</h2><p>À ton tour, lance les cinq dés, fige ceux que tu veux garder en les touchant, puis relance les autres, deux fois au plus. Inscris ensuite le résultat dans une case libre. Si rien ne convient, il faut barrer une case, qui vaut alors 0. La partie finit quand toutes les feuilles sont pleines.</p><ul class="regles">${Yam.CASES.map((c,i)=>i&&i<6?'':`<li><b>${i?c.nom:'As à Six'}</b>${i?c.aide:'Additionne les dés de la valeur choisie.'}</li>`).join('')}<li><b>Bonus</b>${Yam.BONUS} points de plus si les cases As à Six atteignent ${Yam.SEUIL} points, soit trois dés de chaque en moyenne.</li></ul><button class="or" id="ok" style="width:100%">Compris</button>`);$('ok').onclick=fermer};
 
 // ---------- partie
 const moi=()=>S.pg.j[S.pg.t];
 function debutTour(){Object.assign(S.pg,{des:S.pg.des||[1,2,3,4,5],garde:[0,0,0,0,0],reste:3});sel=null;garder()}
 function ouvrir(){
   $('accueil').hidden=true;$('jeu').hidden=false;scrollTo(0,0);sel=neuf=null;roule=vite=false;const k=++jeton;
-  poserDes(false);dessiner();if(S.pg.j.every(j=>Yam.finie(j.f)))return fin();if(moi().b)tourBot(k);
+  dessiner();poserDes();if(S.pg.j.every(j=>Yam.finie(j.f)))return fin();if(moi().b)tourBot(k);
 }
-// chaque dé est un cube : on ajoute des tours complets à l'orientation qui montre la bonne face
-const ORI=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]],COTE=['','rotateX(90deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(-90deg)','rotateY(180deg)'],tours=[0,0,0,0,0];
-$('des').innerHTML=[0,1,2,3,4].map(i=>`<button data-d="${i}"><span class="support"><span class="cube">${[1,2,3,4,5,6].map(v=>face(v).replace('<svg',`<svg style="transform:${COTE[v-1]} translateZ(calc(var(--t)/2))"`)).join('')}</span></span><i>Gardé</i></button>`).join('');
-const DES=[...$('des').children];
-function poserDes(anime){DES.forEach((b,i)=>{if(anime&&!S.pg.garde[i])tours[i]++;const[x,y]=ORI[S.pg.des[i]-1],c=b.querySelector('.cube');c.style.transitionDuration=anime?.5+i*.07+'s':'0s';
-  c.style.transform=`translateZ(calc(var(--t)/-2)) rotateX(${x+tours[i]*360}deg) rotateY(${y+tours[i]*360*(i%2?1:-1)}deg)`})}
+// ---------- les dés roulent dans le plateau
+// Le tirage est fait avant : on simule le trajet à plat (rebonds sur les bords et entre dés), puis on remonte la
+// rotation depuis la face tirée. Le dé roule donc vraiment jusqu'à cette face, sans correction à la fin.
+const COTE=['','rotateX(90deg)','rotateY(90deg)','rotateY(-90deg)','rotateX(-90deg)','rotateY(180deg)'],PLAT=$('des'),RAD=Math.PI/180;
+PLAT.innerHTML=[0,1,2,3,4].map(i=>`<button data-d="${i}"><span class="ombre"></span><span class="support"><span class="cube">${[1,2,3,4,5,6].map(v=>face(v).replace('<svg',`<svg style="transform:${COTE[v-1]} translateZ(calc(var(--t)/2))"`)).join('')}</span></span></button>`).join('');
+const DES=[...PLAT.children],CUBES=DES.map(b=>b.querySelector('.cube')),OMBRES=DES.map(b=>b.firstChild);
+const mul=(A,B)=>A.map(l=>[0,1,2].map(c=>l[0]*B[0][c]+l[1]*B[1][c]+l[2]*B[2][c]));
+function tourne(x,y,z,a){const c=Math.cos(a),s=Math.sin(a),k=1-c;return[[c+x*x*k,x*y*k-z*s,x*z*k+y*s],[y*x*k+z*s,c+y*y*k,y*z*k-x*s],[z*x*k-y*s,z*y*k+x*s,c+z*z*k]]}
+const ORI=[[0,0],[-90,0],[0,-90],[0,90],[90,0],[0,180]].map(([x,y])=>mul(tourne(1,0,0,x*RAD),tourne(0,1,0,y*RAD)));
+const pose3d=(v,a)=>mul(tourne(0,0,1,a*RAD),ORI[v-1]);
+let anim=0;
+const mesure=()=>({L:PLAT.clientWidth,H:PLAT.clientHeight,t:CUBES[0].offsetWidth});
+function montrer(i,x,y,M,h=0){
+  DES[i].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;OMBRES[i].style.transform=`translate(${(3+h*.5).toFixed(1)}px,${(4+h*.7).toFixed(1)}px)`;
+  const[a,b,c]=M;CUBES[i].style.transform=`translateZ(calc(var(--t)/-2 + ${h.toFixed(1)}px)) matrix3d(${[a[0],b[0],c[0],0,a[1],b[1],c[1],0,a[2],b[2],c[2],0,0,0,0,1].map(n=>n.toFixed(4))})`;
+}
+const loin=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+// place les dés immobiles ; les positions sont gardées en fractions du plateau, et rangées en ligne si elles ne conviennent plus
+function poserDes(){
+  anim++;const{L,H,t}=mesure(),G=S.pg;if(!G||!L)return;const m=t*.66;
+  let p=G.pos?.map(q=>({x:m+q.x*(L-2*m),y:m+q.y*(H-2*m),a:q.a}));
+  if(!p||p.some((a,i)=>p.some((b,j)=>j>i&&loin(a,b)<t*1.15))){p=[0,1,2,3,4].map(i=>({x:L*(i+.5)/5,y:m,a:0}));G.pos=p.map(q=>fraction(q,L,H,m))}
+  p.forEach((q,i)=>{DES[i].style.setProperty('--a',q.a+'deg');montrer(i,q.x,q.y,pose3d(G.des[i],q.a))});
+}
+const fraction=(q,L,H,m)=>({x:+((q.x-m)/(L-2*m)).toFixed(4),y:+((q.y-m)/(H-2*m)).toFixed(4),a:q.a});
+function simuler(L,H,t,fixes,n){ // trajets [[{x,y}…]…] à 60 images par seconde, ou null si l'arrivée ne convient pas
+  const r=t*.66,cx=L*(.3+Math.random()*.4),B=[];
+  for(let k=0;k<n;k++){const T=1.3+Math.random()*.4,D=Math.max(H,150)*(1.8+Math.random()*1.3),v=2*D/T,g=(-90+(Math.random()*2-1)*50)*RAD;
+    B.push({x:Math.max(r,Math.min(L-r,cx+(k-(n-1)/2)*t*1.4)),y:H+t*(.8+Math.random()*.9),vx:Math.cos(g)*v,vy:Math.sin(g)*v,f:2*D/T/T,dedans:false,tr:[]})}
+  for(let s=0;s<190;s++){
+    let bouge=false;
+    for(const b of B){const v=Math.hypot(b.vx,b.vy),w=Math.max(0,v-b.f/60);if(w){b.vx*=w/v;b.vy*=w/v;bouge=true}else b.vx=b.vy=0;b.x+=b.vx/60;b.y+=b.vy/60;
+      if(b.y<H-r)b.dedans=true;if(b.x<r){b.x=r;b.vx=Math.abs(b.vx)*.75}if(b.x>L-r){b.x=L-r;b.vx=-Math.abs(b.vx)*.75}if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)*.75}if(b.dedans&&b.y>H-r){b.y=H-r;b.vy=-Math.abs(b.vy)*.75}}
+    for(let i=0;i<n;i++)for(const q of[...B.slice(i+1),...fixes]){const b=B[i],d=loin(b,q)||.01;if(d>=2*r)continue;
+      const fixe=!q.tr,nx=(b.x-q.x)/d,ny=(b.y-q.y)/d,e=2*r-d,vn=(b.vx-(q.vx||0))*nx+(b.vy-(q.vy||0))*ny,k=fixe?1:.5;
+      b.x+=nx*e*k;b.y+=ny*e*k;if(!fixe){q.x-=nx*e*k;q.y-=ny*e*k}
+      if(vn<0){const j=vn*1.7*k;b.vx-=j*nx;b.vy-=j*ny;if(!fixe){q.vx+=j*nx;q.vy+=j*ny}}}
+    for(const b of B)b.tr.push({x:b.x,y:b.y});if(!bouge)break;
+  }
+  const tous=[...B,...fixes],ok=B.every(b=>!b.vx&&!b.vy&&b.x>=r-1&&b.x<=L-r+1&&b.y>=r-1&&b.y<=H-r+1&&tous.every(q=>q===b||loin(b,q)>t*1.22));
+  return ok?B.map(b=>b.tr):null;
+}
+function toutDroit(L,H,t,fixes,n){ // secours, quand les dés gardés ne laissent presque pas de place : chacun roule droit vers un endroit libre
+  const r=t*.66,pris=[...fixes],R=[];
+  for(let k=0;k<n;k++){let best=null,bd=-1;for(let e=0;e<300;e++){const q={x:r+Math.random()*(L-2*r),y:r+Math.random()*(H-2*r)},d=Math.min(1e3,...pris.map(p=>loin(p,q)));if(d>bd){bd=d;best=q}if(d>t*1.5)break}
+    pris.push(best);R.push(Array.from({length:66},(_,s)=>{const u=(1-(s+1)/66)**2;return{x:best.x,y:best.y+(H+t-best.y)*u}}))}
+  return R;
+}
+function rouler(){ // renvoie la durée en ms
+  poserDes();const{L,H,t}=mesure(),G=S.pg,m=t*.66,libres=[0,1,2,3,4].filter(i=>!G.garde[i]),ici=G.pos.map(q=>({x:m+q.x*(L-2*m),y:m+q.y*(H-2*m)})),fixes=ici.filter((_,i)=>G.garde[i]);
+  let T=null;for(let e=0;e<80&&!T;e++)T=simuler(L,H,t,fixes,libres.length);T??=toutDroit(L,H,t,fixes,libres.length);
+  const plan=libres.map((i,k)=>{const tr=T[k],a=Math.round(Math.random()*60-30);let M=pose3d(G.des[i],a);const R=Array(tr.length);
+    for(let s=tr.length-1;s>=0;s--){R[s]=M;if(s){const dx=tr[s].x-tr[s-1].x,dy=tr[s].y-tr[s-1].y,d=Math.hypot(dx,dy);if(d>.001)M=mul(tourne(-dy/d,dx/d,0,-d/(t/2)),M)}}
+    G.pos[i]=fraction({...tr.at(-1),a},L,H,m);return{i,tr,R,de:ici[i]}});
+  if(vite||matchMedia('(prefers-reduced-motion:reduce)').matches){poserDes();return 0}
+  const n=Math.max(...T.map(x=>x.length)),PRISE=170,k=++anim,t0=performance.now();
+  const image=now=>{if(k!==anim)return;const ms=now-t0;
+    for(const{i,tr,R,de}of plan){
+      if(ms<PRISE){const u=Math.max(0,ms/PRISE);montrer(i,de.x,de.y+(H+t-de.y)*u*u,pose3d(G.des[i],0),12*u);continue} // la main ramasse les dés
+      const f=Math.min(tr.length-1,(ms-PRISE)*.06),s=f|0,u=f-s,p=tr[s],q=tr[Math.min(s+1,tr.length-1)],x=f/(tr.length-1);
+      montrer(i,p.x+(q.x-p.x)*u,p.y+(q.y-p.y)*u,R[u<.5?s:Math.min(s+1,tr.length-1)],Math.abs(Math.cos(x*Math.PI*2.5))*34*(1-x)**2);
+    }
+    if(ms<PRISE+n/.06)requestAnimationFrame(image);else poserDes()};
+  requestAnimationFrame(image);return PRISE+n/.06+60;
+}
+new ResizeObserver(()=>{if(!$('jeu').hidden&&S.pg&&!roule)poserDes()}).observe(PLAT);
 function lancer(){
-  const G=S.pg;G.des=G.des.map((d,i)=>G.garde[i]?d:Yam.de());G.reste--;G.dit='';sel=null;garder(); // gardé tout de suite : recharger la page ne relance pas
-  roule=true;poserDes(true);dessiner();const k=jeton;
-  return attendre(vite?0:820).then(()=>{if(k!==jeton)return false;roule=false;dessiner();if(new Set(G.des).size===1){$('des').classList.add('fete');setTimeout(()=>$('des').classList.remove('fete'),1200)}return true});
+  const G=S.pg;G.des=G.des.map((d,i)=>G.garde[i]?d:Yam.de());G.reste--;G.dit='';sel=null; // gardé tout de suite : recharger la page ne relance pas
+  roule=true;dessiner();const ms=rouler(),k=jeton;garder();
+  return attendre(ms).then(()=>{if(k!==jeton)return false;roule=false;poserDes();dessiner();if(new Set(G.des).size===1){$('des').classList.add('fete');setTimeout(()=>$('des').classList.remove('fete'),1200)}return true});
 }
 let reveil=null;const attendre=ms=>new Promise(f=>{const t=setTimeout(f,ms);reveil=()=>{clearTimeout(t);f()}});
 function dessiner(){
@@ -156,14 +218,14 @@ function dessiner(){
   $('des').classList.toggle('repos',!lance);
   const tous=G.garde.every(Boolean),L=$('lancer'),I=$('inscrire');
   if(!h){L.hidden=false;L.disabled=vite;L.textContent='Accélérer';L.className='nu';I.hidden=true}
-  else{L.hidden=lance&&!G.reste;L.disabled=roule||tous;L.className=sel===null||!lance?'or':'nu';L.textContent=!lance?'Lancer les dés':tous?'Tout est gardé':`Relancer, reste ${G.reste}`;
+  else{L.hidden=lance&&!G.reste;L.disabled=roule||tous;L.className=sel===null||!lance?'or':'nu';L.textContent=!lance?'Lancer les dés':tous?'Tout est figé':`Relancer, reste ${G.reste}`;
     I.hidden=!lance||(sel===null&&G.reste>0);I.disabled=sel===null||roule;
     const p=sel===null?0:Yam.points(sel,G.des);I.textContent=sel===null?'Choisis une case':p?`Inscrire ${p}`:'Barrer la case'}
   const tour=j.n==='Toi'?'À toi de jouer':multi?`À ${j.n} de jouer`:'';
   $('dit').textContent=roule?'':sel!==null?`${Yam.CASES[sel].nom} : ${Yam.CASES[sel].aide.replace(/^./,c=>c.toLowerCase())}`
     :!lance?[G.dit,h?tour||(G.dit?'':'À toi de jouer'):`${j.n} va jouer`].filter(Boolean).join('. ')
     :new Set(G.des).size===1&&j.f[11]===null?'Yam !'
-    :!h?G.dit:G.reste?'Touche les dés à garder, ou une case pour inscrire':'Choisis une case à remplir';
+    :!h?G.dit:G.reste?'Touche les dés à figer, ou choisis une case':'Choisis une case à remplir';
 }
 $('des').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;const i=b.dataset.d;S.pg.garde[i]=S.pg.garde[i]?0:1;garder();dessiner()};
 $('feuille').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled||roule)return;const c=+b.dataset.c;sel=sel===c?null:c;dessiner();$('feuille').querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
