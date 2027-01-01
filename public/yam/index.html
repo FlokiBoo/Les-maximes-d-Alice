@@ -22,7 +22,7 @@ h1{font-size:40px;line-height:1}
 .pile{display:grid;gap:8px}
 #noms{display:grid;grid-template-columns:1fr 1fr;gap:8px}#noms button{min-height:54px;font-size:18px;box-shadow:inset 0 0 0 2px var(--trait);overflow:hidden;text-overflow:ellipsis}#noms [aria-pressed=true]{background:var(--libre);box-shadow:inset 0 0 0 3px var(--or)}
 .ligne{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.ligne span{font-weight:500;font-size:18px;overflow:hidden;text-overflow:ellipsis}
-#duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;font-size:18px;font-weight:600;margin-bottom:14px}#duel b{font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#duel span{overflow:hidden;text-overflow:ellipsis}#duel small{grid-column:1/-1;font-weight:400;font-size:14px;color:var(--sur2)}
+#duel{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;text-align:center;font-size:20px;font-weight:600}#duel>b{font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#duel>span{overflow:hidden;text-overflow:ellipsis}#duel>:is(small,ol,button){grid-column:1/-1}#duel>small{font-weight:400;font-size:14px;color:var(--sur2)}#duel ol{text-align:left;font-size:16px;font-weight:400}
 #bilan :is(th,td),#bilan{border-color:#ffffff38}#bilan thead th{font-weight:400;font-size:14px;color:var(--sur2)}#bilan tbody th{font-size:17px}#bilan td{font-size:17px}
 .parties{list-style:none;margin:0;padding:0}.parties li{display:grid;grid-template-columns:5.2em 1fr;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}.parties small{font-size:14px;line-height:1.7;opacity:.8}.parties b{font-weight:600}
 input{font:500 16px Rubik,system-ui,sans-serif;min-height:46px;border:2px solid var(--trait);border-radius:12px;padding:8px 12px;background:transparent;color:var(--ink);width:100%}input::placeholder{color:var(--ink2);opacity:1}
@@ -70,6 +70,7 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:8px}dialog p{color:var(-
 </style></head><body>
 <main id="accueil" hidden>
  <h1>Yam</h1>
+ <section id="duel" aria-label="Face à face"></section>
  <section class="panneau" id="encours" hidden></section>
  <section class="panneau" id="prep">
   <h2>Qui joue ?</h2>
@@ -80,7 +81,7 @@ dialog h2{font-size:24px;line-height:1.15;margin-bottom:8px}dialog p{color:var(-
   <button class="or" id="go"></button>
  </section>
  <button id="regles">Règles et points</button>
- <section id="suivi" hidden><p class="titre">Victoires et défaites</p><div id="duel"></div><table id="bilan"></table></section>
+ <section id="suivi" hidden><p class="titre">Victoires et défaites</p><table id="bilan"></table></section>
  <section id="passe" hidden><p class="titre">Dernières parties</p><ol class="parties" id="recentes"></ol><button class="nu" id="tout" style="width:100%;margin-top:10px">Voir toutes les parties</button></section>
  <section id="best" hidden><p class="titre">Meilleurs scores</p><ol id="records"></ol></section>
  <p class="note">Pour jouer hors ligne, ajoute Yam à ton écran d’accueil depuis le menu de ton navigateur, puis ouvre-le une fois avec du réseau. Les pseudos et l’historique sont gardés sur cet appareil seulement.</p>
@@ -101,7 +102,13 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'
 let S={pseudos:['Max','Kiki'],noms:['Max','Kiki'],bots:[],pg:null,scores:[],histo:[]},sel=null,neuf=null,jeton=0,vite=false,roule=false;
 try{S={...S,...JSON.parse(localStorage.getItem(CLE)||'{}')}}catch(e){/* stockage refusé ou abîmé */}
 // avant les pseudos, noms contenait le texte des champs, parfois vide
-S.noms=[...new Set(S.noms.map(n=>n.trim()).filter(Boolean))];S.pseudos=[...new Set([...S.pseudos,...S.noms])];if(!S.noms.length)S.noms=S.pseudos.slice(0,2);
+// « kiki » et « Kiki » sont la même personne : tout est rangé sous la première écriture connue
+const connus=new Map(),nomme=n=>{const k=n.trim().toLowerCase();if(!connus.has(k))connus.set(k,n.trim());return connus.get(k)};
+S.pseudos=[...new Set(S.pseudos.map(nomme))];S.noms=[...new Set(S.noms.filter(n=>n.trim()).map(nomme))];S.pseudos=[...new Set([...S.pseudos,...S.noms])];
+for(const x of[...S.histo.flatMap(p=>p.r),...S.scores,...(S.pg?.j||[])])if(!x.b)x.n=nomme(x.n);
+// parties finies avant l'historique : retrouvées si les deux scores sont encore dans les meilleurs (même instant)
+if(!S.repris){S.repris=1;const[a,b]=S.pseudos;for(const x of S.scores.filter(q=>q.n===a)){const y=S.scores.find(q=>q.n===b&&Math.abs(q.d-x.d)<50);if(y&&!S.histo.some(p=>Math.abs(p.d-x.d)<1000))S.histo.push({d:x.d,r:[{n:a,s:x.s},{n:b,s:y.s}],anc:1})}S.histo.sort((p,q)=>q.d-p.d)}
+if(!S.noms.length)S.noms=S.pseudos.slice(0,2);
 const garder=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){/* stockage refusé */}};
 const bot=id=>Yam.BOTS.find(b=>b.id===id);
 
@@ -125,7 +132,8 @@ const jour=(d,an)=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'
 
 // ---------- victoires et défaites
 // Être seul en tête est une victoire, à plusieurs une égalité. Une partie en solo ne compte pas.
-function issue(p,n){const x=p.r.find(y=>y.n===n&&!y.b);if(!x||p.r.length<2)return null;const m=Math.max(...p.r.map(y=>y.s));return x.s<m?'d':p.r.filter(y=>y.s===m).length>1?'e':'v'}
+// Une partie retrouvée (anc) ne dit pas si des bots jouaient : elle ne compte que dans le face à face.
+function issue(p,n){const x=p.r.find(y=>y.n===n&&!y.b);if(!x||p.r.length<2||p.anc)return null;const m=Math.max(...p.r.map(y=>y.s));return x.s<m?'d':p.r.filter(y=>y.s===m).length>1?'e':'v'}
 // face à face : qui des deux finit devant, même si d'autres jouent aussi
 function face2(a,b){let x=0,y=0,e=0;for(const p of S.histo){const i=p.r.find(q=>q.n===a&&!q.b),j=p.r.find(q=>q.n===b&&!q.b);if(i&&j){if(i.s>j.s)x++;else if(i.s<j.s)y++;else e++}}return{x,y,e,n:x+y+e}}
 const partie=p=>{const r=[...p.r].sort((a,b)=>b.s-a.s);return`<li><small>${jour(p.d)}</small><span>${r.map(x=>{const t=`${esc(x.n)} ${x.s}`;return x.s===r[0].s?`<b>${t}</b>`:t}).join(', ')}</span></li>`};
@@ -133,9 +141,12 @@ function historique(){
   const L=S.pseudos.map(n=>{const c={v:0,d:0,e:0};for(const p of S.histo){const i=issue(p,n);if(i)c[i]++}return{n,...c}}).filter(x=>x.v+x.d+x.e).sort((a,b)=>b.v-a.v||a.d-b.d),eg=L.some(x=>x.e);
   $('suivi').hidden=!L.length;
   $('bilan').innerHTML=`<thead><tr><th></th><th>Victoires</th><th>Défaites</th>${eg?'<th>Égalités</th>':''}</tr></thead><tbody>${L.map(x=>`<tr><th>${esc(x.n)}</th><td>${x.v}</td><td>${x.d}</td>${eg?`<td>${x.e}</td>`:''}</tr>`).join('')}</tbody>`;
-  const[a,b]=S.noms.length===2?S.noms:S.pseudos,f=a&&b?face2(a,b):{n:0};$('duel').hidden=!f.n;
-  if(f.n)$('duel').innerHTML=`<span>${esc(a)}</span><b>${f.x} à ${f.y}</b><span>${esc(b)}</span><small>Face à face, sur ${f.n} partie${f.n>1?'s':''} ensemble${f.e?`, dont ${f.e} à égalité`:''}</small>`;
-  $('passe').hidden=!S.histo.length;$('recentes').innerHTML=S.histo.slice(0,5).map(partie).join('');$('tout').hidden=S.histo.length<6;
+  // toujours les deux premiers pseudos, même à 0 partout
+  const[a,b]=S.pseudos,f=a&&b?face2(a,b):null,ens=f?S.histo.filter(p=>[a,b].every(n=>p.r.some(x=>x.n===n&&!x.b))):[];$('duel').hidden=!f;
+  const manche=p=>{const[x,y]=[a,b].map(n=>p.r.find(q=>q.n===n&&!q.b).s);return`<li><small>${jour(p.d)}</small><span>${x===y?`Égalité, ${x} partout`:`<b>${esc(x>y?a:b)}</b> gagne ${Math.max(x,y)} à ${Math.min(x,y)}`}</span></li>`};
+  if(f){$('duel').innerHTML=`<span>${esc(a)}</span><b>${f.x} à ${f.y}</b><span>${esc(b)}</span><small>${f.n?`${f.n} partie${f.n>1?'s':''} ensemble${f.e?`, dont ${f.e} à égalité`:''}`:'Aucune partie finie ensemble pour l’instant'}</small>${f.n?`<ol class="parties">${ens.slice(0,3).map(manche).join('')}</ol>`:''}${f.n>3?'<button class="nu" id="tousduel">Voir tout l’historique</button>':''}`;
+    if(f.n>3)$('tousduel').onclick=()=>{boite(`<h2>${esc(a)} ${f.x} à ${f.y} ${esc(b)}</h2><ol class="parties" style="margin-bottom:14px">${ens.map(manche).join('')}</ol><button class="or" id="ok" style="width:100%">Fermer</button>`);$('ok').onclick=fermer}}
+  $('passe').hidden=S.histo.every(p=>ens.includes(p)&&p.r.length===2);$('recentes').innerHTML=S.histo.slice(0,5).map(partie).join('');$('tout').hidden=S.histo.length<6;
 }
 $('tout').onclick=()=>{boite(`<h2>Toutes les parties</h2><ol class="parties" style="margin-bottom:14px">${S.histo.map(partie).join('')}</ol><button class="or" id="ok" style="width:100%">Fermer</button>`);$('ok').onclick=fermer};
 const nb=()=>S.noms.length+S.bots.length;
@@ -306,6 +317,9 @@ function fin(){
 const tableau=G=>`<div class="defile"><table><thead><tr><th></th>${G.j.map(j=>`<th>${esc(j.n)}</th>`).join('')}</tr></thead><tbody>${Yam.CASES.map((c,i)=>`<tr><th>${c.nom}</th>${G.j.map(j=>`<td>${j.f[i]??''}</td>`).join('')}</tr>${i===5?`<tr><th>Bonus</th>${G.j.map(j=>`<td>${Yam.bonus(j.f)||(Yam.finie(j.f)?0:Yam.haut(j.f)+'/'+Yam.SEUIL)}</td>`).join('')}</tr>`:''}`).join('')}</tbody><tfoot><tr><th>Total</th>${G.j.map(j=>`<td>${Yam.total(j.f)}</td>`).join('')}</tr></tfoot></table></div>`;
 $('scores').onclick=()=>{if(!S.pg)return;boite(`<h2>Toutes les feuilles</h2>${tableau(S.pg)}<button class="or" id="ok" style="width:100%">Fermer</button>`);$('ok').onclick=fermer};
 accueil();
+// l'appli de l'écran d'accueil reste ouverte en mémoire : au retour, on recharge si une nouvelle version est en ligne
+const version=()=>fetch('index.html',{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag'):null).catch(()=>null);let servie=version();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;const a=await servie,n=await version();if(!a)servie=Promise.resolve(n);else if(n&&n!==a&&!$('accueil').hidden&&!$('dlg').open)location.reload()});
 }</script>
 <script src="../menu.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
